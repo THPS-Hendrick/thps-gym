@@ -1,21 +1,17 @@
-// Paste your Firebase Web App config here when ready.
-// Until you replace these placeholder strings, the app runs automatically
-// in Local Mode (saving all workouts in your browser's localStorage).
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyAzDiMDULLrPlLcgHA5QS5yGYAEFx2HZs0",
+  authDomain: "thps-gym.firebaseapp.com",
+  projectId: "thps-gym",
+  storageBucket: "thps-gym.firebasestorage.app",
+  messagingSenderId: "992966539313",
+  appId: "1:992966539313:web:9b981a61085b3ce16f7d10"
 };
 
-export function isFirebaseConfigured() {
-  return (
-    firebaseConfig.apiKey &&
-    firebaseConfig.apiKey !== "YOUR_API_KEY" &&
-    firebaseConfig.projectId &&
-    firebaseConfig.projectId !== "YOUR_PROJECT_ID"
-  );
-}
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);

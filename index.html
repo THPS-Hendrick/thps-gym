@@ -128,6 +128,12 @@
         <div id="history-list" class="history-list"></div>
       </section>
     </main>
+    <!-- Bottom Fail Wizard Trigger -->
+    <footer class="app-footer">
+      <button id="open-fail-wizard-btn" class="btn fail-wizard-trigger full-width">
+        ⚡ Fail Wizard — Why did I miss my reps?
+      </button>
+    </footer>
   </div>
 
   <!-- GUIDED METRONOME PLAYER MODAL -->
@@ -352,6 +358,87 @@
         <div class="prep-row">
           <input type="number" id="prep-seconds-input" min="3" max="15" value="5" />
           <span>seconds</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- FAIL WIZARD MODAL -->
+  <div id="fail-wizard-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="fw-title">
+    <div class="modal-surface fw-surface">
+      <div class="modal-header">
+        <div>
+          <span class="pill-badge warning">Fail Wizard</span>
+          <h2 id="fw-title">Why Did I Fail?</h2>
+        </div>
+        <button id="fw-close-btn" class="icon-btn" aria-label="Close Fail Wizard">✕</button>
+      </div>
+
+      <!-- Step 1: Rep Range -->
+      <div class="fw-step">
+        <span class="fw-step-label">1. What rep did you fail on?</span>
+        <div class="fw-grid-4" id="fw-rep-group">
+          <button type="button" class="fw-choice" data-fw-rep="0">0</button>
+          <button type="button" class="fw-choice" data-fw-rep="1-5">1–5</button>
+          <button type="button" class="fw-choice" data-fw-rep="6-15">6–15</button>
+          <button type="button" class="fw-choice" data-fw-rep="15+">15+</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Readiness -->
+      <div class="fw-step">
+        <span class="fw-step-label">2. How did you feel starting the set?</span>
+        <div class="fw-grid-2" id="fw-state-group">
+          <button type="button" class="fw-choice" data-fw-state="fresh">Fresh</button>
+          <button type="button" class="fw-choice" data-fw-state="fatigued">Fatigued</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Instant Result Card -->
+      <div id="fw-result-wrap" class="fw-result-wrap hidden">
+        <div class="fw-result-card">
+          <h3 id="fw-result-heading" class="fw-result-heading"></h3>
+
+          <div class="fw-section">
+            <span class="fw-section-title">Failure Types</span>
+            <ul id="fw-failure-types" class="fw-list"></ul>
+          </div>
+
+          <div class="fw-section">
+            <span class="fw-section-title">What To Do</span>
+            <p id="fw-action-text" class="fw-action-text"></p>
+          </div>
+
+          <div id="fw-modifier-note" class="fw-modifier-note hidden"></div>
+          <div id="fw-rom-note" class="fw-rom-note hidden"></div>
+        </div>
+
+        <!-- Optional 1-Tap Modifiers -->
+        <div class="fw-refine-box">
+          <span class="fw-refine-title">Optional — Tap to refine:</span>
+
+          <div class="fw-refine-row">
+            <span class="fw-mini-label">Exercise Type</span>
+            <div class="fw-grid-2" id="fw-ex-type-group">
+              <button type="button" class="fw-chip" data-fw-extype="compound">Compound</button>
+              <button type="button" class="fw-chip" data-fw-extype="isolation">Isolation</button>
+            </div>
+          </div>
+
+          <div class="fw-refine-row">
+            <span class="fw-mini-label">Where in the rep did you stall?</span>
+            <div class="fw-grid-3" id="fw-rom-group">
+              <button type="button" class="fw-chip" data-fw-rom="start">Start</button>
+              <button type="button" class="fw-chip" data-fw-rom="middle">Middle</button>
+              <button type="button" class="fw-chip" data-fw-rom="end">End</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fw-footer-actions">
+          <button type="button" id="fw-reset-btn" class="btn btn-secondary">Reset</button>
+          <button type="button" id="fw-done-btn" class="btn btn-primary">Got It</button>
         </div>
       </div>
     </div>

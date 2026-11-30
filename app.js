@@ -1596,6 +1596,200 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
 }
 
+
+// ============================================================
+// 9B. FAIL WIZARD DECISION TREE
+// ============================================================
+const FAIL_WIZARD_DATA = {
+  "0": {
+    fresh: {
+      heading: "Structural & Neural Ceiling",
+      types: [
+        "Structural cross-bridge ceiling (load exceeds current 1RM)",
+        "Neural drive limit & protective tendon inhibition"
+      ],
+      restMin: 180,
+      restMax: 240,
+      actionTemplate: "The load is above your current max. Drop the weight by 5–10%, rest {REST}, and try again."
+    },
+    fatigued: {
+      heading: "Severe PCr Depletion & CNS Fatigue",
+      types: [
+        "Severe local phosphocreatine (PCr) depletion",
+        "Central nervous system (CNS) fatigue"
+      ],
+      restMin: 240,
+      restMax: 300,
+      actionTemplate: "You don't have enough juice left for this weight. Drop the load by 10–15% for remaining sets (after resting {REST}), or end the exercise here."
+    }
+  },
+  "1-5": {
+    fresh: {
+      heading: "Immediate ATP-PCr Drain & Neural Dip",
+      types: [
+        "Immediate ATP-PCr drain (zero margin for fatigue)",
+        "Transient high-threshold neural drop-off"
+      ],
+      restMin: 180,
+      restMax: 240,
+      actionTemplate: "You hit a high-tension strength limit. Rest {REST} to replenish phosphocreatine, then repeat the weight."
+    },
+    fatigued: {
+      heading: "Incomplete PCr Recovery & Motor Unit Fatigue",
+      types: [
+        "Incomplete phosphocreatine (PCr) recovery",
+        "High-threshold motor unit fatigue"
+      ],
+      restMin: 240,
+      restMax: 300,
+      actionTemplate: "Rest {REST} before your next set, or drop the weight by 5–10% to hit your target reps cleanly."
+    }
+  },
+  "6-15": {
+    fresh: {
+      heading: "Peripheral Metabolic Fatigue",
+      types: [
+        "Inorganic phosphate (Pi) & hydrogen ion (H+) buildup",
+        "Potassium (K+) efflux blunting muscle contraction"
+      ],
+      restMin: 120,
+      restMax: 180,
+      actionTemplate: "Prime hypertrophy stimulus. Rest {REST} to clear metabolic byproducts, then repeat the weight."
+    },
+    fatigued: {
+      heading: "Glycolytic Exhaustion & Afferent Fatigue",
+      types: [
+        "Local glycolytic fuel depletion",
+        "Afferent central fatigue (brain dialing down motor drive)"
+      ],
+      restMin: 150,
+      restMax: 180,
+      actionTemplate: "Rest {REST} and drop the weight by 5–10% if you have sets left, or log it and move on."
+    }
+  },
+  "15+": {
+    fresh: {
+      heading: "Metabolic Acidosis & Effort Ceiling",
+      types: [
+        "Metabolic acidosis (intense local burn)",
+        "Perceived effort / afferent ceiling"
+      ],
+      restMin: 90,
+      restMax: 120,
+      actionTemplate: "Rest {REST} and focus on steady breathing. If strength is your goal, increase the weight next session."
+    },
+    fatigued: {
+      heading: "Muscular Endurance & Cardio Limit",
+      types: [
+        "Local muscular endurance depletion",
+        "Cardiovascular / breathing limit"
+      ],
+      restMin: 120,
+      restMax: 180,
+      actionTemplate: "Rest {REST} until your breathing settles, or wrap up the exercise—extra sets here mostly add junk volume."
+    }
+  }
+};
+
+const FAIL_WIZARD_ROM_TIPS = {
+  start: "Stalled at Start (Bottom / Stretched): Weakness in the lengthened position or lost tightness/bracing. Control the last inch of the descent and brace hard before driving.",
+  middle: "Stalled in Middle (Mid-Range): Normal mechanical sticking point (worst leverage). Accelerate faster out of the bottom to carry momentum through.",
+  end: "Stalled at End (Lockout): A smaller synergist muscle gave out first (e.g., triceps on bench, grip/biceps on chin-ups) or shortened-range fatigue. Note which muscle failed in your log."
+};
+
+const fwState = {
+  rep: null,
+  readiness: null,
+  exType: null,
+  rom: null
+};
+
+function openFailWizard() {
+  document.getElementById("fail-wizard-modal").classList.remove("hidden");
+  renderFailWizard();
+}
+
+function closeFailWizard() {
+  document.getElementById("fail-wizard-modal").classList.add("hidden");
+}
+
+function resetFailWizard() {
+  fwState.rep = null;
+  fwState.readiness = null;
+  fwState.exType = null;
+  fwState.rom = null;
+  renderFailWizard();
+}
+
+function formatRestRange(minSec, maxSec) {
+  const lo = Math.max(45, minSec);
+  const hi = Math.max(60, maxSec);
+  return `${lo}–${hi}s`;
+}
+
+function renderFailWizard() {
+  document.querySelectorAll("[data-fw-rep]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.fwRep === fwState.rep);
+  });
+  document.querySelectorAll("[data-fw-state]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.fwState === fwState.readiness);
+  });
+  document.querySelectorAll("[data-fw-extype]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.fwExtype === fwState.exType);
+  });
+  document.querySelectorAll("[data-fw-rom]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.fwRom === fwState.rom);
+  });
+
+  const resultWrap = document.getElementById("fw-result-wrap");
+  if (!fwState.rep || !fwState.readiness) {
+    resultWrap.classList.add("hidden");
+    return;
+  }
+
+  const entry = FAIL_WIZARD_DATA[fwState.rep][fwState.readiness];
+  resultWrap.classList.remove("hidden");
+
+  let restMin = entry.restMin;
+  let restMax = entry.restMax;
+  const modNoteEl = document.getElementById("fw-modifier-note");
+
+  if (fwState.exType === "compound") {
+    restMin += 60;
+    restMax += 60;
+    modNoteEl.textContent = "Compound lift (+60s rest): Systemic & CNS fatigue is higher on multi-joint lifts—take the extra minute.";
+    modNoteEl.classList.remove("hidden");
+  } else if (fwState.exType === "isolation") {
+    restMin -= 30;
+    restMax -= 60;
+    modNoteEl.textContent = "Isolation lift (−30–60s rest): Local muscles clear metabolites faster than whole-body lifts.";
+    modNoteEl.classList.remove("hidden");
+  } else {
+    modNoteEl.classList.add("hidden");
+  }
+
+  document.getElementById("fw-result-heading").textContent = entry.heading;
+
+  const listEl = document.getElementById("fw-failure-types");
+  listEl.innerHTML = "";
+  entry.types.forEach((t) => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    listEl.appendChild(li);
+  });
+
+  const restLabel = formatRestRange(restMin, restMax);
+  document.getElementById("fw-action-text").textContent = entry.actionTemplate.replace("{REST}", restLabel);
+
+  const romNoteEl = document.getElementById("fw-rom-note");
+  if (fwState.rom && FAIL_WIZARD_ROM_TIPS[fwState.rom]) {
+    romNoteEl.textContent = FAIL_WIZARD_ROM_TIPS[fwState.rom];
+    romNoteEl.classList.remove("hidden");
+  } else {
+    romNoteEl.classList.add("hidden");
+  }
+}
+
 // ============================================================
 // 10. EVENT WIRING
 // ============================================================
@@ -1799,6 +1993,43 @@ function wireEvents() {
       showToast("Signed out");
     }
   });
+
+  // Fail Wizard
+  document.getElementById("open-fail-wizard-btn").addEventListener("click", openFailWizard);
+  document.getElementById("fw-close-btn").addEventListener("click", closeFailWizard);
+  document.getElementById("fw-done-btn").addEventListener("click", closeFailWizard);
+  document.getElementById("fw-reset-btn").addEventListener("click", resetFailWizard);
+
+  document.querySelectorAll("[data-fw-rep]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      fwState.rep = btn.dataset.fwRep;
+      renderFailWizard();
+    });
+  });
+
+  document.querySelectorAll("[data-fw-state]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      fwState.readiness = btn.dataset.fwState;
+      renderFailWizard();
+    });
+  });
+
+  document.querySelectorAll("[data-fw-extype]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = btn.dataset.fwExtype;
+      fwState.exType = fwState.exType === val ? null : val;
+      renderFailWizard();
+    });
+  });
+
+  document.querySelectorAll("[data-fw-rom]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = btn.dataset.fwRom;
+      fwState.rom = fwState.rom === val ? null : val;
+      renderFailWizard();
+    });
+  });
+
 }
 
 wireEvents();

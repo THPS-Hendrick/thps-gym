@@ -3,7 +3,7 @@ import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
 // ============================================================
 // 1. DEFAULT 6-DAY WORKOUT PLAN (Matches Your Equipment & Plan)
 // ============================================================
-const WORKOUT_PLAN = [
+const DEFAULT_WORKOUT_PLAN = [
   {
     id: "sun",
     dayIndex: 0,
@@ -121,7 +121,7 @@ const WORKOUT_PLAN = [
         name: "Assault Bike (Steady Zone 2)",
         type: "timed",
         sets: 1,
-        reps: 1200, // 20 minutes in seconds
+        reps: 1200,
         weight: 0,
         rpe: 6,
         secPerRep: 1,
@@ -271,7 +271,7 @@ const WORKOUT_PLAN = [
         name: "Assault Bike Intervals (20s / 100s)",
         type: "timed",
         sets: 8,
-        reps: 20, // 20s sprint
+        reps: 20,
         weight: 0,
         rpe: 8.5,
         secPerRep: 1,
@@ -294,10 +294,6 @@ const WORKOUT_PLAN = [
   }
 ];
 
-const ALL_EXERCISES = WORKOUT_PLAN.flatMap((d) =>
-  d.exercises.map((ex) => ({ ...ex, dayTitle: d.short + " — " + d.tag }))
-);
-
 const RPE_DESCRIPTIONS = {
   1: "1.0 — Very light, warm-up effort",
   2: "2.0 — Easy, effortless movement",
@@ -311,14 +307,33 @@ const RPE_DESCRIPTIONS = {
   10: "10.0 — Max vein-straining effort, zero reps left"
 };
 
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function buildDefaultLibrary() {
+  const lib = {};
+  DEFAULT_WORKOUT_PLAN.forEach((day) => {
+    day.exercises.forEach((ex) => {
+      lib[ex.id] = { ...deepClone(ex), originDayId: day.id };
+    });
+  });
+  return lib;
+}
+
 // ============================================================
 // 2. STATE & STORAGE (LocalStorage + Optional Firebase Firestore)
 // ============================================================
 const LOCAL_LOGS_KEY = "strength_journal_logs_v1";
 const LOCAL_SETTINGS_KEY = "strength_journal_settings_v1";
+const LOCAL_PLAN_KEY = "strength_journal_plan_v2";
+const LOCAL_LIBRARY_KEY = "strength_journal_library_v2";
 
 const state = {
   selectedDayId: getInitialDayId(),
+  editMode: false,
+  plan: loadLocalPlan(),
+  library: loadLocalLibrary(),
   logs: [],
   settings: loadSettings(),
   chartMetric: "weight",
@@ -336,7 +351,7 @@ const state = {
 
 function getInitialDayId() {
   const todayIdx = new Date().getDay(); // 0=Sun..6=Sat
-  const match = WORKOUT_PLAN.find((d) => d.dayIndex === todayIdx);
+  const match = DEFAULT_WORKOUT_PLAN.find((d) => d.dayIndex === todayIdx);
   return match ? match.id : "sun";
 }
 
@@ -353,6 +368,37 @@ function saveSettings() {
   localStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(state.settings));
 }
 
+function loadLocalPlan() {
+  try {
+    const raw = localStorage.getItem(LOCAL_PLAN_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // fall through
+  }
+  return deepClone(DEFAULT_WORKOUT_PLAN);
+}
+
+function loadLocalLibrary() {
+  const base = buildDefaultLibrary();
+  try {
+    const raw = localStorage.getItem(LOCAL_LIBRARY_KEY);
+    if (raw) {
+      return { ...base, ...JSON.parse(raw) };
+    }
+  } catch {
+    // fall through
+  }
+  return base;
+}
+
+function saveLocalPlanAndLibrary() {
+  localStorage.setItem(LOCAL_PLAN_KEY, JSON.stringify(state.plan));
+  localStorage.setItem(LOCAL_LIBRARY_KEY, JSON.stringify(state.library));
+}
+
 function loadLocalLogs() {
   try {
     const raw = localStorage.getItem(LOCAL_LOGS_KEY);
@@ -366,8 +412,61 @@ function saveLocalLogs() {
   localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(state.logs));
 }
 
+function syncLibraryFromPlan() {
+  state.plan.forEach((day) => {
+    day.exercises.forEach((ex) => {
+      state.library[ex.id] = {
+        ...(state.library[ex.id] || {}),
+        ...deepClone(ex),
+        originDayId: state.library[ex.id]?.originDayId || day.id
+      };
+    });
+  });
+}
+
+async function persistPlanAndLibrary() {
+  syncLibraryFromPlan();
+  saveLocalPlanAndLibrary();
+
+  const { db, user, fsModule } = state.firebase;
+  if (db && user) {
+    try {
+      const docRef = fsModule.doc(db, "users", user.uid, "routine", "activePlan");
+      await fsModule.setDoc(docRef, {
+        plan: state.plan,
+        library: state.library,
+        updatedAt: Date.now()
+      });
+    } catch (err) {
+      console.warn("Could not sync routine to Firestore (update rules if needed):", err);
+    }
+  }
+}
+
+async function fetchCloudPlanAndLibrary() {
+  const { db, user, fsModule } = state.firebase;
+  if (!db || !user) return;
+  try {
+    const docRef = fsModule.doc(db, "users", user.uid, "routine", "activePlan");
+    const snap = await fsModule.getDoc(docRef);
+    if (snap.exists()) {
+      const data = snap.data();
+      if (Array.isArray(data.plan) && data.plan.length > 0) {
+        state.plan = data.plan;
+      }
+      if (data.library && typeof data.library === "object") {
+        state.library = { ...buildDefaultLibrary(), ...data.library };
+      }
+      saveLocalPlanAndLibrary();
+    }
+  } catch (err) {
+    console.warn("Routine cloud fetch skipped:", err);
+  }
+}
+
 async function initFirebaseIfConfigured() {
   state.logs = loadLocalLogs();
+  syncLibraryFromPlan();
   renderAll();
 
   if (!isFirebaseConfigured()) {
@@ -398,6 +497,7 @@ async function initFirebaseIfConfigured() {
       state.firebase.user = user;
       if (user) {
         updateSyncBadge("Cloud Synced", true);
+        await fetchCloudPlanAndLibrary();
         await fetchCloudLogs();
       } else {
         updateSyncBadge("Sign In to Sync", false);
@@ -469,8 +569,55 @@ async function deleteLog(logId) {
 }
 
 // ============================================================
-// 3. HELPERS (Duration, Latest Stats, E1RM, Formatting)
+// 3. HELPERS (Catalog, Duration, Latest Stats, E1RM, Formatting)
 // ============================================================
+function getCurrentDay() {
+  return state.plan.find((d) => d.id === state.selectedDayId) || state.plan[0];
+}
+
+function getAllTrackableExercises() {
+  const map = new Map();
+
+  // 1. Active exercises in the current plan
+  state.plan.forEach((day) => {
+    day.exercises.forEach((ex) => {
+      if (!map.has(ex.id)) {
+        map.set(ex.id, {
+          ...ex,
+          dayTitle: `${day.short} — ${day.tag}`,
+          archived: false
+        });
+      }
+    });
+  });
+
+  // 2. Removed/archived exercises in library
+  Object.values(state.library).forEach((ex) => {
+    if (!map.has(ex.id)) {
+      map.set(ex.id, {
+        ...ex,
+        dayTitle: "Archived / Library",
+        archived: true
+      });
+    }
+  });
+
+  // 3. Any orphaned logs
+  state.logs.forEach((l) => {
+    if (!map.has(l.exerciseId)) {
+      map.set(l.exerciseId, {
+        id: l.exerciseId,
+        name: l.exerciseName || l.exerciseId,
+        type: "reps",
+        dayTitle: "Past History",
+        archived: true
+      });
+    }
+  });
+
+  return Array.from(map.values());
+}
+
 function getLatestLogForExercise(exerciseId) {
   const matches = state.logs.filter((l) => l.exerciseId === exerciseId);
   return matches.length ? matches[matches.length - 1] : null;
@@ -496,9 +643,9 @@ function getEffectiveTarget(ex) {
 
 function calcExpectedDurationSec(ex) {
   const prep = state.settings.prepSeconds || 5;
-  const workPerSet = ex.type === "timed" ? ex.reps : Math.round(ex.reps * ex.secPerRep);
+  const workPerSet = ex.type === "timed" ? ex.reps : Math.round(ex.reps * (ex.secPerRep || 4));
   const totalWork = ex.sets * (prep + workPerSet);
-  const totalRest = Math.max(0, ex.sets - 1) * ex.restSec;
+  const totalRest = Math.max(0, ex.sets - 1) * (ex.restSec || 60);
   return totalWork + totalRest;
 }
 
@@ -526,6 +673,15 @@ function calcE1RM(weight, reps) {
 function getRpeDescription(val) {
   const rounded = Math.min(10, Math.max(1, Math.round(val)));
   return RPE_DESCRIPTIONS[rounded] || `${val} / 10`;
+}
+
+function slugifyId(name) {
+  const base = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "")
+    .slice(0, 32);
+  return `${base || "exercise"}_${Date.now().toString(36)}`;
 }
 
 // ============================================================
@@ -607,7 +763,7 @@ const player = {
   active: false,
   paused: false,
   exercise: null,
-  phase: "prep", // "prep" | "work" | "rest"
+  phase: "prep",
   currentSet: 1,
   setsCompleted: 0,
   repsCompletedInCurrentSet: 0,
@@ -622,7 +778,7 @@ const player = {
   wakeLock: null
 };
 
-const RING_CIRCUMFERENCE = 2 * Math.PI * 98; // 615.75
+const RING_CIRCUMFERENCE = 2 * Math.PI * 98;
 
 async function requestWakeLock() {
   try {
@@ -630,7 +786,7 @@ async function requestWakeLock() {
       player.wakeLock = await navigator.wakeLock.request("screen");
     }
   } catch {
-    // Ignore if unsupported or denied
+    // Ignore if unsupported
   }
 }
 
@@ -801,7 +957,6 @@ function updatePlayerUI() {
       }
       player.repsCompletedInCurrentSet = Math.round(player.phaseElapsedMs / 1000);
     } else {
-      // Strength rep metronome
       const beatsPerRep = Math.max(2, Math.round(player.secPerRep));
       const beatMs = (player.secPerRep * 1000) / beatsPerRep;
       const totalBeatIdx = Math.floor(player.phaseElapsedMs / beatMs);
@@ -848,7 +1003,6 @@ function advancePlayerPhase() {
   if (player.phase === "prep") {
     startPhase("work");
   } else if (player.phase === "work") {
-    // Record set completion
     player.setsCompleted += 1;
     const completedReps = player.repsCompletedInCurrentSet || ex.reps;
     player.totalRepsAcrossSets.push(completedReps);
@@ -870,7 +1024,6 @@ function finishPlayerAndOpenLog() {
   const ex = player.exercise;
   const elapsedSec = Math.max(1, Math.round((Date.now() - player.startedAtMs) / 1000));
 
-  // If user tapped finish mid-work set, count that set if at least 1 rep was done
   let setsDone = player.setsCompleted;
   const repsList = [...player.totalRepsAcrossSets];
   if (player.phase === "work" && player.repsCompletedInCurrentSet > 0) {
@@ -936,7 +1089,195 @@ function updateRpePreview(val) {
 }
 
 // ============================================================
-// 7. RENDERING WORKOUT VIEW & PROGRESS CHARTS
+// 7. CUSTOM EXERCISE EDITOR (Add, Edit, Remove & Restore)
+// ============================================================
+let editingExerciseId = null;
+
+function setEditorTypeUI(type) {
+  const isTimed = type === "timed";
+  document.getElementById("ed-reps-label").textContent = isTimed ? "Duration (sec)" : "Target Reps";
+  document.getElementById("ed-tempo-wrap").classList.toggle("hidden", isTimed);
+}
+
+function switchEditorTab(tabName) {
+  document.querySelectorAll(".sub-tab-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.editorTab === tabName);
+  });
+  document.getElementById("editor-tab-library").classList.toggle("hidden", tabName !== "library");
+  document.getElementById("ex-editor-form").classList.toggle("hidden", tabName !== "custom");
+}
+
+function openAddExerciseModal() {
+  editingExerciseId = null;
+  const day = getCurrentDay();
+  document.getElementById("ex-editor-badge").textContent = day.short + " — " + day.tag;
+  document.getElementById("ex-editor-title").textContent = "Add or Restore Exercise";
+  document.getElementById("editor-mode-tabs").classList.remove("hidden");
+  document.getElementById("ed-remove-btn").classList.add("hidden");
+  document.getElementById("ed-save-btn").textContent = "Add to Routine";
+
+  // Reset form defaults
+  document.getElementById("ed-name").value = "";
+  document.getElementById("ed-type").value = "reps";
+  document.getElementById("ed-sets").value = 3;
+  document.getElementById("ed-reps").value = 8;
+  document.getElementById("ed-weight").value = 20;
+  document.getElementById("ed-rpe").value = 7;
+  document.getElementById("ed-rest").value = 90;
+  document.getElementById("ed-tempo").value = 4;
+  document.getElementById("ed-cue").value = "";
+  setEditorTypeUI("reps");
+
+  renderLibraryList();
+
+  // Default to Restore/Library if there are removed exercises for this day, otherwise Create New
+  const hasRestorable = getRestorableExercisesForDay(day).removedFromHere.length > 0;
+  switchEditorTab(hasRestorable ? "library" : "custom");
+
+  document.getElementById("ex-editor-modal").classList.remove("hidden");
+}
+
+function openEditExerciseModal(ex) {
+  editingExerciseId = ex.id;
+  const day = getCurrentDay();
+  document.getElementById("ex-editor-badge").textContent = "Edit Exercise";
+  document.getElementById("ex-editor-title").textContent = ex.name;
+  document.getElementById("editor-mode-tabs").classList.add("hidden");
+  document.getElementById("editor-tab-library").classList.add("hidden");
+  document.getElementById("ex-editor-form").classList.remove("hidden");
+  document.getElementById("ed-remove-btn").classList.remove("hidden");
+  document.getElementById("ed-save-btn").textContent = "Save Changes";
+
+  document.getElementById("ed-name").value = ex.name;
+  document.getElementById("ed-type").value = ex.type || "reps";
+  document.getElementById("ed-sets").value = ex.sets;
+  document.getElementById("ed-reps").value = ex.reps;
+  document.getElementById("ed-weight").value = ex.weight;
+  document.getElementById("ed-rpe").value = ex.rpe;
+  document.getElementById("ed-rest").value = ex.restSec || 60;
+  document.getElementById("ed-tempo").value = ex.secPerRep || 4;
+  document.getElementById("ed-cue").value = ex.cue || "";
+  setEditorTypeUI(ex.type || "reps");
+
+  document.getElementById("ex-editor-modal").classList.remove("hidden");
+}
+
+function closeExerciseEditor() {
+  document.getElementById("ex-editor-modal").classList.add("hidden");
+  editingExerciseId = null;
+}
+
+function getRestorableExercisesForDay(day) {
+  const activeIdsOnDay = new Set(day.exercises.map((e) => e.id));
+  const activeAnywhereIds = new Set(
+    state.plan.flatMap((d) => d.exercises.map((e) => e.id))
+  );
+
+  const removedFromHere = [];
+  const otherLibrary = [];
+
+  Object.values(state.library).forEach((ex) => {
+    if (activeIdsOnDay.has(ex.id)) return;
+    if (ex.originDayId === day.id || !activeAnywhereIds.has(ex.id)) {
+      removedFromHere.push(ex);
+    } else {
+      otherLibrary.push(ex);
+    }
+  });
+
+  return { removedFromHere, otherLibrary };
+}
+
+function renderLibraryList() {
+  const day = getCurrentDay();
+  const list = document.getElementById("library-list");
+  list.innerHTML = "";
+
+  const { removedFromHere, otherLibrary } = getRestorableExercisesForDay(day);
+
+  const appendSection = (label, items, btnLabel) => {
+    if (items.length === 0) return;
+    const h = document.createElement("div");
+    h.className = "library-section-label";
+    h.textContent = label;
+    list.appendChild(h);
+
+    items.forEach((ex) => {
+      const latest = getLatestLogForExercise(ex.id);
+      const repStr = ex.type === "timed" ? formatDuration(ex.reps) : `${ex.reps} reps`;
+      const weightStr = ex.weight > 0 ? `${ex.weight} kg` : "BW";
+      const logNote = latest ? ` • Last: ${latest.weight}kg (${latest.dateStr})` : "";
+
+      const row = document.createElement("div");
+      row.className = "library-item";
+      row.innerHTML = `
+        <div class="library-item-info">
+          <strong>${ex.name}</strong>
+          <span>${ex.sets} × ${repStr} @ ${weightStr}${logNote}</span>
+        </div>
+        <button type="button" class="library-add-btn">${btnLabel}</button>
+      `;
+      row.querySelector(".library-add-btn").addEventListener("click", async () => {
+        day.exercises.push(deepClone(ex));
+        await persistPlanAndLibrary();
+        closeExerciseEditor();
+        renderAll();
+        showToast(`Added "${ex.name}" back to ${day.short}`);
+      });
+      list.appendChild(row);
+    });
+  };
+
+  appendSection("Removed / Archived Exercises", removedFromHere, "+ Add Back");
+  appendSection("From Other Workout Days", otherLibrary, "+ Add to Day");
+
+  if (removedFromHere.length === 0 && otherLibrary.length === 0) {
+    list.innerHTML = `<p class="empty-msg">All library exercises are already on this day. Switch to "+ Create New" to add a brand-new exercise.</p>`;
+  }
+}
+
+async function removeExerciseFromCurrentDay(exId) {
+  const day = getCurrentDay();
+  const target = day.exercises.find((e) => e.id === exId);
+  if (!target) return;
+
+  // Preserve in library with originDayId so it shows up at the top of "Add Back"
+  state.library[exId] = {
+    ...deepClone(target),
+    originDayId: day.id
+  };
+
+  day.exercises = day.exercises.filter((e) => e.id !== exId);
+  await persistPlanAndLibrary();
+  renderAll();
+  showToast(`Removed "${target.name}" (saved in Library to add back anytime)`);
+}
+
+async function moveExerciseInCurrentDay(index, delta) {
+  const day = getCurrentDay();
+  const newIndex = index + delta;
+  if (newIndex < 0 || newIndex >= day.exercises.length) return;
+  const [moved] = day.exercises.splice(index, 1);
+  day.exercises.splice(newIndex, 0, moved);
+  await persistPlanAndLibrary();
+  renderWorkoutDay();
+}
+
+async function resetCurrentDayToDefault() {
+  const day = getCurrentDay();
+  const def = DEFAULT_WORKOUT_PLAN.find((d) => d.id === day.id);
+  if (!def) return;
+  if (!confirm(`Reset ${day.title} back to the original default exercises? (Your logged workout history will NOT be deleted.)`)) {
+    return;
+  }
+  day.exercises = deepClone(def.exercises);
+  await persistPlanAndLibrary();
+  renderAll();
+  showToast(`${day.short} restored to defaults`);
+}
+
+// ============================================================
+// 8. RENDERING WORKOUT VIEW & PROGRESS CHARTS
 // ============================================================
 function renderAll() {
   renderDayPills();
@@ -948,7 +1289,7 @@ function renderAll() {
 function renderDayPills() {
   const wrap = document.getElementById("day-pills");
   wrap.innerHTML = "";
-  WORKOUT_PLAN.forEach((day) => {
+  state.plan.forEach((day) => {
     const btn = document.createElement("button");
     btn.className = `day-pill ${day.id === state.selectedDayId ? "active" : ""}`;
     btn.innerHTML = `${day.short}<span>${day.tag}</span>`;
@@ -962,31 +1303,61 @@ function renderDayPills() {
 }
 
 function renderWorkoutDay() {
-  const day = WORKOUT_PLAN.find((d) => d.id === state.selectedDayId) || WORKOUT_PLAN[0];
+  const day = getCurrentDay();
   document.getElementById("day-title").textContent = day.title;
   document.getElementById("day-subtitle").textContent = day.subtitle;
 
-  let totalSec = 180; // 3-min warm-up
+  const editBtn = document.getElementById("toggle-edit-mode-btn");
+  editBtn.classList.toggle("active", state.editMode);
+  editBtn.textContent = state.editMode ? "✓ Done" : "✎ Edit";
+  editBtn.setAttribute("aria-pressed", String(state.editMode));
+  document.getElementById("edit-mode-banner").classList.toggle("hidden", !state.editMode);
+
+  let totalSec = day.exercises.length > 0 ? 180 : 0; // 3-min warm-up
   const listEl = document.getElementById("exercise-list");
   listEl.innerHTML = "";
 
-  day.exercises.forEach((baseEx) => {
+  if (day.exercises.length === 0) {
+    listEl.innerHTML = `<div class="card"><p class="empty-msg">No exercises on ${day.short} yet. Tap "+ Add or Restore Exercise" below to add one.</p></div>`;
+  }
+
+  day.exercises.forEach((baseEx, idx) => {
     const ex = getEffectiveTarget(baseEx);
     const estSec = calcExpectedDurationSec(ex);
     totalSec += estSec;
     const doneToday = isLoggedToday(ex.id);
 
     const card = document.createElement("article");
-    card.className = `exercise-card ${doneToday ? "done-today" : ""}`;
+    card.className = `exercise-card ${doneToday ? "done-today" : ""} ${state.editMode ? "editing-card" : ""}`;
 
     const repsDisplay = ex.type === "timed" ? formatDuration(ex.reps) : `${ex.reps}`;
     const weightDisplay = ex.weight > 0 ? `${ex.weight} kg` : "BW";
+
+    const editControlsHtml = state.editMode
+      ? `
+        <div class="ex-edit-bar">
+          <div class="reorder-group">
+            <button type="button" class="edit-btn-sm move-up-btn" ${idx === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+            <button type="button" class="edit-btn-sm move-down-btn" ${idx === day.exercises.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+          </div>
+          <div class="reorder-group">
+            <button type="button" class="edit-btn-sm edit-ex-btn">✎ Tweak</button>
+            <button type="button" class="edit-btn-sm danger remove-ex-btn">✕ Remove</button>
+          </div>
+        </div>
+      `
+      : `
+        <div class="ex-actions">
+          <button class="btn btn-primary play-btn">▶ Play Metronome</button>
+          <button class="btn btn-secondary quick-log-btn">Log</button>
+        </div>
+      `;
 
     card.innerHTML = `
       <div class="ex-card-top">
         <div class="ex-title-wrap">
           <h3>${ex.name}</h3>
-          <div class="ex-sub">${ex.cue}</div>
+          <div class="ex-sub">${ex.cue || ""}</div>
         </div>
         ${doneToday ? '<span class="done-badge">Logged ✓</span>' : ""}
       </div>
@@ -1010,14 +1381,19 @@ function renderWorkoutDay() {
         </div>
       </div>
 
-      <div class="ex-actions">
-        <button class="btn btn-primary play-btn">▶ Play Metronome</button>
-        <button class="btn btn-secondary quick-log-btn">Log</button>
-      </div>
+      ${editControlsHtml}
     `;
 
-    card.querySelector(".play-btn").addEventListener("click", () => openPlayer(baseEx));
-    card.querySelector(".quick-log-btn").addEventListener("click", () => openLogModal(baseEx));
+    if (state.editMode) {
+      card.querySelector(".move-up-btn").addEventListener("click", () => moveExerciseInCurrentDay(idx, -1));
+      card.querySelector(".move-down-btn").addEventListener("click", () => moveExerciseInCurrentDay(idx, 1));
+      card.querySelector(".edit-ex-btn").addEventListener("click", () => openEditExerciseModal(baseEx));
+      card.querySelector(".remove-ex-btn").addEventListener("click", () => removeExerciseFromCurrentDay(baseEx.id));
+    } else {
+      card.querySelector(".play-btn").addEventListener("click", () => openPlayer(baseEx));
+      card.querySelector(".quick-log-btn").addEventListener("click", () => openLogModal(baseEx));
+    }
+
     listEl.appendChild(card);
   });
 
@@ -1027,25 +1403,28 @@ function renderWorkoutDay() {
 function renderProgressSelect() {
   const select = document.getElementById("progress-exercise-select");
   const currentVal = select.value;
+  const all = getAllTrackableExercises();
   select.innerHTML = "";
-  ALL_EXERCISES.forEach((ex) => {
+  all.forEach((ex) => {
     const opt = document.createElement("option");
     opt.value = ex.id;
     opt.textContent = `${ex.name} (${ex.dayTitle})`;
     select.appendChild(opt);
   });
-  if (currentVal && ALL_EXERCISES.some((e) => e.id === currentVal)) {
+  if (currentVal && all.some((e) => e.id === currentVal)) {
     select.value = currentVal;
   }
 }
 
 function renderProgressDashboard() {
+  const all = getAllTrackableExercises();
+  if (all.length === 0) return;
+
   const select = document.getElementById("progress-exercise-select");
-  const exId = select.value || ALL_EXERCISES[0].id;
-  const exMeta = ALL_EXERCISES.find((e) => e.id === exId);
+  const exId = select.value || all[0].id;
+  const exMeta = all.find((e) => e.id === exId);
   const logs = state.logs.filter((l) => l.exerciseId === exId);
 
-  // Summary stats
   document.getElementById("stat-sessions").textContent = logs.length;
   if (logs.length === 0) {
     document.getElementById("stat-best-weight").textContent = "—";
@@ -1060,7 +1439,6 @@ function renderProgressDashboard() {
     document.getElementById("stat-last-rpe").textContent = `${last.rpe}/10`;
   }
 
-  // Chart
   const emptyMsg = document.getElementById("chart-empty-msg");
   const canvas = document.getElementById("progress-chart");
   document.getElementById("chart-title").textContent = exMeta ? exMeta.name : "Progression";
@@ -1077,7 +1455,7 @@ function renderProgressDashboard() {
     emptyMsg.classList.add("hidden");
     canvas.classList.remove("hidden");
 
-    const labels = logs.map((l) => l.dateStr.slice(5)); // MM-DD
+    const labels = logs.map((l) => l.dateStr.slice(5));
     const metricData = logs.map((l) => {
       if (state.chartMetric === "e1rm") return calcE1RM(l.weight, l.reps);
       if (state.chartMetric === "volume") {
@@ -1152,7 +1530,6 @@ function renderProgressDashboard() {
     });
   }
 
-  // History list (newest first)
   const histEl = document.getElementById("history-list");
   histEl.innerHTML = "";
   if (logs.length === 0) {
@@ -1178,7 +1555,7 @@ function renderProgressDashboard() {
 }
 
 // ============================================================
-// 8. AUTH MODAL & UI HELPERS
+// 9. AUTH MODAL & UI HELPERS
 // ============================================================
 function updateSyncBadge(text, isCloud) {
   const badge = document.getElementById("sync-badge");
@@ -1195,16 +1572,16 @@ function renderAuthModalState() {
 
   if (!state.firebase.enabled) {
     statusBox.innerHTML =
-      "<strong>Local Mode Active.</strong> Workouts are saved on this device. To sync privately across devices, paste your Firebase config into <code>firebase-config.js</code> (see README.md).";
+      "<strong>Local Mode Active.</strong> Workouts are saved on this device. To sync privately across devices, paste your Firebase config into <code>firebase-config.js</code>.";
     authForm.classList.add("hidden");
     signedInBox.classList.add("hidden");
   } else if (state.firebase.user) {
-    statusBox.innerHTML = "<strong>Firebase Connected.</strong> All workouts sync privately to your Firestore database.";
+    statusBox.innerHTML = "<strong>Firebase Connected.</strong> Your workout logs and custom routines sync privately to Firestore.";
     authForm.classList.add("hidden");
     signedInBox.classList.remove("hidden");
     emailLabel.textContent = `Signed in as ${state.firebase.user.email}`;
   } else {
-    statusBox.innerHTML = "<strong>Sign in to your private Firebase account</strong> to sync your workout logs.";
+    statusBox.innerHTML = "<strong>Sign in to your private Firebase account</strong> to sync your workout logs and custom routines.";
     authForm.classList.remove("hidden");
     signedInBox.classList.add("hidden");
   }
@@ -1216,11 +1593,11 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
 }
 
 // ============================================================
-// 9. EVENT WIRING
+// 10. EVENT WIRING
 // ============================================================
 function wireEvents() {
   // Main tabs
@@ -1235,6 +1612,68 @@ function wireEvents() {
     });
   });
 
+  // Routine Edit Mode & Add Exercise
+  document.getElementById("toggle-edit-mode-btn").addEventListener("click", () => {
+    state.editMode = !state.editMode;
+    renderWorkoutDay();
+  });
+  document.getElementById("open-add-exercise-btn").addEventListener("click", openAddExerciseModal);
+  document.getElementById("reset-day-btn").addEventListener("click", resetCurrentDayToDefault);
+
+  // Exercise Editor Modal
+  document.getElementById("ex-editor-close-btn").addEventListener("click", closeExerciseEditor);
+  document.getElementById("ed-cancel-btn").addEventListener("click", closeExerciseEditor);
+  document.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchEditorTab(btn.dataset.editorTab));
+  });
+  document.getElementById("ed-type").addEventListener("change", (e) => setEditorTypeUI(e.target.value));
+
+  document.getElementById("ed-remove-btn").addEventListener("click", async () => {
+    if (!editingExerciseId) return;
+    const id = editingExerciseId;
+    closeExerciseEditor();
+    await removeExerciseFromCurrentDay(id);
+  });
+
+  document.getElementById("ex-editor-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const day = getCurrentDay();
+    const type = document.getElementById("ed-type").value;
+    const name = document.getElementById("ed-name").value.trim();
+    if (!name) return;
+
+    const exData = {
+      id: editingExerciseId || slugifyId(name),
+      name,
+      type,
+      sets: Math.max(1, parseInt(document.getElementById("ed-sets").value, 10) || 3),
+      reps: Math.max(1, parseInt(document.getElementById("ed-reps").value, 10) || 8),
+      weight: Math.max(0, parseFloat(document.getElementById("ed-weight").value) || 0),
+      rpe: Math.min(10, Math.max(1, parseFloat(document.getElementById("ed-rpe").value) || 7)),
+      restSec: Math.max(10, parseInt(document.getElementById("ed-rest").value, 10) || 60),
+      secPerRep: type === "timed" ? 1 : Math.max(2, parseFloat(document.getElementById("ed-tempo").value) || 4),
+      cue: document.getElementById("ed-cue").value.trim()
+    };
+
+    if (editingExerciseId) {
+      const idx = day.exercises.findIndex((x) => x.id === editingExerciseId);
+      if (idx !== -1) {
+        day.exercises[idx] = exData;
+      }
+      // Also update library entry
+      state.library[exData.id] = { ...(state.library[exData.id] || {}), ...deepClone(exData) };
+      showToast(`Updated "${exData.name}"`);
+    } else {
+      day.exercises.push(exData);
+      state.library[exData.id] = { ...deepClone(exData), originDayId: day.id };
+      showToast(`Added "${exData.name}" to ${day.short}`);
+    }
+
+    await persistPlanAndLibrary();
+    closeExerciseEditor();
+    renderAll();
+  });
+
   // Progress controls
   document.getElementById("progress-exercise-select").addEventListener("change", renderProgressDashboard);
   document.querySelectorAll(".metric-btn").forEach((btn) => {
@@ -1247,7 +1686,9 @@ function wireEvents() {
   });
 
   document.getElementById("export-btn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(state.logs, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ plan: state.plan, logs: state.logs }, null, 2)], {
+      type: "application/json"
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

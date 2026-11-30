@@ -44,18 +44,34 @@
 
       <!-- Day Summary Banner -->
       <section class="day-banner">
-        <div>
+        <div class="day-banner-left">
           <h2 id="day-title">Sunday — Upper A</h2>
           <p id="day-subtitle" class="muted">Flat Bench & Chin-Up Volume</p>
         </div>
-        <div class="day-est-time">
-          <span class="label">Est. Time</span>
-          <strong id="day-total-duration">35m</strong>
+        <div class="day-banner-right">
+          <div class="day-est-time">
+            <span class="label">Est. Time</span>
+            <strong id="day-total-duration">35m</strong>
+          </div>
+          <button id="toggle-edit-mode-btn" class="chip-btn edit-toggle-btn" aria-pressed="false">✎ Edit</button>
         </div>
       </section>
 
+      <!-- Edit Mode Helper Banner -->
+      <div id="edit-mode-banner" class="edit-mode-banner hidden">
+        <span>Routine Edit Mode: reorder, tweak, or remove exercises.</span>
+        <button id="reset-day-btn" class="text-btn accent">Reset Day</button>
+      </div>
+
       <!-- Exercise List -->
       <section id="exercise-list" class="exercise-list"></section>
+
+      <!-- Add / Restore Exercise Button -->
+      <div class="add-exercise-bar">
+        <button id="open-add-exercise-btn" class="btn btn-secondary full-width dashed-btn">
+          + Add or Restore Exercise
+        </button>
+      </div>
     </main>
 
     <!-- PROGRESS VIEW -->
@@ -166,7 +182,7 @@
     </div>
   </div>
 
-  <!-- LOG / EDIT EXERCISE MODAL -->
+  <!-- LOG / EDIT EXERCISE SESSION MODAL -->
   <div id="log-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
     <div class="modal-surface log-surface">
       <div class="modal-header">
@@ -219,6 +235,87 @@
     </div>
   </div>
 
+  <!-- ADD / RESTORE / EDIT EXERCISE MODAL -->
+  <div id="ex-editor-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ex-editor-title">
+    <div class="modal-surface editor-surface">
+      <div class="modal-header">
+        <div>
+          <span id="ex-editor-badge" class="pill-badge">Routine Editor</span>
+          <h2 id="ex-editor-title">Add or Restore Exercise</h2>
+        </div>
+        <button id="ex-editor-close-btn" class="icon-btn" aria-label="Close editor">✕</button>
+      </div>
+
+      <!-- Mode Tabs (shown when adding; hidden when editing an existing card) -->
+      <div id="editor-mode-tabs" class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" data-editor-tab="library">Restore / Library</button>
+        <button type="button" class="sub-tab-btn" data-editor-tab="custom">+ Create New</button>
+      </div>
+
+      <!-- TAB 1: RESTORE / LIBRARY -->
+      <div id="editor-tab-library" class="editor-tab-panel">
+        <p class="muted small" style="margin-bottom: 10px;">
+          Re-add previously removed exercises (with all progress history intact) or reuse exercises from other days.
+        </p>
+        <div id="library-list" class="library-list"></div>
+      </div>
+
+      <!-- TAB 2: CREATE NEW / EDIT EXISTING FORM -->
+      <form id="ex-editor-form" class="log-form hidden">
+        <div class="form-field">
+          <label for="ed-name">Exercise Name</label>
+          <input type="text" id="ed-name" placeholder="e.g., Weighted Dips or Zercher Squat" required />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="ed-type">Tracking Type</label>
+            <select id="ed-type" class="select-input compact-select">
+              <option value="reps">Reps (Strength)</option>
+              <option value="timed">Timed (Seconds)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="ed-sets">Sets</label>
+            <input type="number" id="ed-sets" min="1" max="30" step="1" value="3" required />
+          </div>
+          <div class="form-field">
+            <label for="ed-reps" id="ed-reps-label">Target Reps</label>
+            <input type="number" id="ed-reps" min="1" max="3600" step="1" value="8" required />
+          </div>
+          <div class="form-field">
+            <label for="ed-weight">Start Weight (kg)</label>
+            <input type="number" id="ed-weight" min="0" max="500" step="0.5" value="20" required />
+          </div>
+          <div class="form-field">
+            <label for="ed-rpe">Target RPE (1–10)</label>
+            <input type="number" id="ed-rpe" min="1" max="10" step="0.5" value="7" required />
+          </div>
+          <div class="form-field">
+            <label for="ed-rest">Rest Between Sets (s)</label>
+            <input type="number" id="ed-rest" min="10" max="600" step="5" value="90" required />
+          </div>
+        </div>
+
+        <div class="form-field" id="ed-tempo-wrap">
+          <label for="ed-tempo">Metronome Tempo (seconds per rep)</label>
+          <input type="number" id="ed-tempo" min="2" max="10" step="0.5" value="4" required />
+        </div>
+
+        <div class="form-field">
+          <label for="ed-cue">Form Cue / Notes (optional)</label>
+          <input type="text" id="ed-cue" placeholder="e.g., 3s lower, pause at bottom" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="ed-remove-btn" class="btn btn-danger hidden">Remove</button>
+          <button type="button" id="ed-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="ed-save-btn" class="btn btn-primary">Save Exercise</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- AUTH / FIREBASE SETTINGS MODAL -->
   <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="modal-surface auth-surface">
@@ -263,7 +360,7 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <!-- App Scripts (ES Modules so Firebase CDN imports work cleanly without a bundler) -->
+  <!-- App Scripts -->
   <script type="module" src="app.js"></script>
 </body>
 </html>

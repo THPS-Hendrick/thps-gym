@@ -177,16 +177,43 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   background: linear-gradient(135deg, var(--surface), var(--surface-elevated));
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px 16px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .day-banner h2 {
   margin: 0;
-  font-size: 1.08rem;
+  font-size: 1.06rem;
+}
+
+.day-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.edit-toggle-btn {
+  padding: 6px 11px !important;
+  font-size: 0.78rem !important;
+}
+
+.edit-mode-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+  color: var(--text);
 }
 
 .muted {
@@ -202,19 +229,18 @@ html, body {
 .day-est-time {
   text-align: right;
   flex-shrink: 0;
-  margin-left: 12px;
 }
 
 .day-est-time .label {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .day-est-time strong {
-  font-size: 1.1rem;
+  font-size: 1.04rem;
   color: var(--primary);
 }
 
@@ -237,6 +263,10 @@ html, body {
 
 .exercise-card.done-today {
   border-color: rgba(34, 197, 94, 0.5);
+}
+
+.exercise-card.editing-card {
+  border-color: rgba(56, 189, 248, 0.55);
 }
 
 .ex-card-top {
@@ -301,6 +331,53 @@ html, body {
   gap: 8px;
 }
 
+.ex-edit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(38, 53, 84, 0.7);
+}
+
+.reorder-group {
+  display: flex;
+  gap: 6px;
+}
+
+.edit-btn-sm {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-btn-sm:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.edit-btn-sm.danger {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.add-exercise-bar {
+  margin-top: 14px;
+}
+
+.dashed-btn {
+  border-style: dashed !important;
+  color: var(--primary) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  background: rgba(56, 189, 248, 0.06) !important;
+}
+
 .btn {
   border: none;
   border-radius: 12px;
@@ -331,6 +408,12 @@ html, body {
   border: 1px solid var(--border);
 }
 
+.btn-danger {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
 .full-width {
   width: 100%;
 }
@@ -347,6 +430,89 @@ html, body {
 
 .text-btn.accent {
   color: var(--primary);
+}
+
+/* Sub Tabs inside Editor Modal */
+.sub-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.sub-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 8px;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.sub-tab-btn.active {
+  background: var(--surface-elevated);
+  color: var(--text);
+}
+
+.library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 52dvh;
+  overflow-y: auto;
+}
+
+.library-section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary);
+  margin: 6px 0 2px;
+}
+
+.library-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.library-item-info strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.library-item-info span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.library-add-btn {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--primary);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.compact-select {
+  margin-bottom: 0 !important;
+  padding: 10px 10px !important;
 }
 
 /* Progress View */

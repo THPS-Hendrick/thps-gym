@@ -1,0 +1,1364 @@
+import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
+
+// ============================================================
+// 1. DEFAULT 6-DAY WORKOUT PLAN (Matches Your Equipment & Plan)
+// ============================================================
+const WORKOUT_PLAN = [
+  {
+    id: "sun",
+    dayIndex: 0,
+    short: "Sun",
+    tag: "Upper A",
+    title: "Sunday — Upper A",
+    subtitle: "Flat Bench & Chin-Up Volume",
+    exercises: [
+      {
+        id: "flat_bench",
+        name: "Barbell Flat Bench Press",
+        type: "reps",
+        sets: 3,
+        reps: 6,
+        weight: 47.5,
+        rpe: 7,
+        secPerRep: 4,
+        restSec: 120,
+        cue: "3s lower, crisp press up (RIR 3)"
+      },
+      {
+        id: "chinups",
+        name: "Bodyweight Chin-Ups",
+        type: "reps",
+        sets: 5,
+        reps: 3,
+        weight: 88,
+        rpe: 7,
+        secPerRep: 4,
+        restSec: 60,
+        cue: "Crisp reps — stop well before failure"
+      },
+      {
+        id: "incline_db_press",
+        name: "30° Incline Dumbbell Press",
+        type: "reps",
+        sets: 3,
+        reps: 10,
+        weight: 16,
+        rpe: 7,
+        secPerRep: 3.5,
+        restSec: 60,
+        cue: "Weight per dumbbell"
+      },
+      {
+        id: "db_lateral_raise",
+        name: "Dumbbell Lateral Raises",
+        type: "reps",
+        sets: 2,
+        reps: 14,
+        weight: 8,
+        rpe: 7.5,
+        secPerRep: 3,
+        restSec: 60,
+        cue: "Controlled tempo, no swing"
+      }
+    ]
+  },
+  {
+    id: "mon",
+    dayIndex: 1,
+    short: "Mon",
+    tag: "Lower A",
+    title: "Monday — Lower A",
+    subtitle: "Quad Dominant & Hinge",
+    exercises: [
+      {
+        id: "barbell_squat",
+        name: "Barbell Squat (Back / Front / Zercher)",
+        type: "reps",
+        sets: 3,
+        reps: 8,
+        weight: 65,
+        rpe: 7,
+        secPerRep: 4,
+        restSec: 120,
+        cue: "Controlled descent, strong drive up"
+      },
+      {
+        id: "rdl_light",
+        name: "Barbell Romanian Deadlift (RDL)",
+        type: "reps",
+        sets: 3,
+        reps: 9,
+        weight: 65,
+        rpe: 7,
+        secPerRep: 4,
+        restSec: 75,
+        cue: "Hinge hips back, feel hamstring stretch"
+      },
+      {
+        id: "weighted_stepups",
+        name: "Weighted Vest Step-Ups / Split Squats",
+        type: "reps",
+        sets: 2,
+        reps: 10,
+        weight: 10,
+        rpe: 7,
+        secPerRep: 3.5,
+        restSec: 75,
+        cue: "10 reps per leg (vest or DBs)"
+      }
+    ]
+  },
+  {
+    id: "tue",
+    dayIndex: 2,
+    short: "Tue",
+    tag: "Bike Z2",
+    title: "Tuesday — Assault Bike & Core",
+    subtitle: "Zone 2 Aerobic Base + Hanging Core",
+    exercises: [
+      {
+        id: "bike_zone2",
+        name: "Assault Bike (Steady Zone 2)",
+        type: "timed",
+        sets: 1,
+        reps: 1200, // 20 minutes in seconds
+        weight: 0,
+        rpe: 6,
+        secPerRep: 1,
+        restSec: 60,
+        cue: "20 min conversational nose-breathing pace"
+      },
+      {
+        id: "hanging_leg_raises",
+        name: "Hanging Knee / Leg Raises",
+        type: "reps",
+        sets: 2,
+        reps: 10,
+        weight: 0,
+        rpe: 7,
+        secPerRep: 3.5,
+        restSec: 60,
+        cue: "Curl pelvis up, slow lower"
+      },
+      {
+        id: "front_plank",
+        name: "Front Plank",
+        type: "timed",
+        sets: 2,
+        reps: 45,
+        weight: 0,
+        rpe: 7,
+        secPerRep: 1,
+        restSec: 60,
+        cue: "Brace abs & glutes tightly"
+      }
+    ]
+  },
+  {
+    id: "wed",
+    dayIndex: 3,
+    short: "Wed",
+    tag: "Upper B",
+    title: "Wednesday — Upper B",
+    subtitle: "Overhead Pressing, Rows & Shoulder Health",
+    exercises: [
+      {
+        id: "seated_ohp",
+        name: "Seated Overhead Press (75–85°)",
+        type: "reps",
+        sets: 3,
+        reps: 8,
+        weight: 32.5,
+        rpe: 7,
+        secPerRep: 4,
+        restSec: 120,
+        cue: "Barbell or DBs — full lockout"
+      },
+      {
+        id: "barbell_row",
+        name: "Barbell Bent-Over Row",
+        type: "reps",
+        sets: 3,
+        reps: 9,
+        weight: 55,
+        rpe: 7,
+        secPerRep: 3.5,
+        restSec: 60,
+        cue: "Pull to lower ribs, pause briefly"
+      },
+      {
+        id: "decline_bench",
+        name: "Decline Bench Press (-20°)",
+        type: "reps",
+        sets: 3,
+        reps: 9,
+        weight: 47.5,
+        rpe: 7,
+        secPerRep: 4,
+        restSec: 60,
+        cue: "Or weighted push-ups with 10kg vest"
+      },
+      {
+        id: "db_curls",
+        name: "Dumbbell Bicep Curls",
+        type: "reps",
+        sets: 2,
+        reps: 11,
+        weight: 12,
+        rpe: 7.5,
+        secPerRep: 3.5,
+        restSec: 60,
+        cue: "Weight per dumbbell"
+      }
+    ]
+  },
+  {
+    id: "thu",
+    dayIndex: 4,
+    short: "Thu",
+    tag: "Lower B",
+    title: "Thursday — Lower B",
+    subtitle: "Posterior Chain & Heavy Unilateral",
+    exercises: [
+      {
+        id: "rdl_heavy",
+        name: "Barbell Romanian Deadlift (Heavy)",
+        type: "reps",
+        sets: 3,
+        reps: 6,
+        weight: 75,
+        rpe: 7,
+        secPerRep: 4,
+        restSec: 120,
+        cue: "Crisp hinge, RIR 3"
+      },
+      {
+        id: "bulgarian_split_squat",
+        name: "Bulgarian Split Squats",
+        type: "reps",
+        sets: 3,
+        reps: 8,
+        weight: 12,
+        rpe: 7.5,
+        secPerRep: 4,
+        restSec: 75,
+        cue: "8 reps/leg — weight per DB or vest"
+      },
+      {
+        id: "barbell_hip_thrust",
+        name: "Barbell Hip Thrusts",
+        type: "reps",
+        sets: 3,
+        reps: 10,
+        weight: 65,
+        rpe: 7,
+        secPerRep: 3.5,
+        restSec: 75,
+        cue: "Back on bench, squeeze glutes at top"
+      }
+    ]
+  },
+  {
+    id: "fri",
+    dayIndex: 5,
+    short: "Fri",
+    tag: "Intervals",
+    title: "Friday — Assault Bike Intervals",
+    subtitle: "20s Hard / 100s Easy + Core",
+    exercises: [
+      {
+        id: "bike_intervals",
+        name: "Assault Bike Intervals (20s / 100s)",
+        type: "timed",
+        sets: 8,
+        reps: 20, // 20s sprint
+        weight: 0,
+        rpe: 8.5,
+        secPerRep: 1,
+        restSec: 100,
+        cue: "85% hard push for 20s, easy spin 100s"
+      },
+      {
+        id: "hanging_leg_raises_fri",
+        name: "Hanging Knee / Leg Raises",
+        type: "reps",
+        sets: 2,
+        reps: 10,
+        weight: 0,
+        rpe: 7,
+        secPerRep: 3.5,
+        restSec: 60,
+        cue: "Controlled core finisher"
+      }
+    ]
+  }
+];
+
+const ALL_EXERCISES = WORKOUT_PLAN.flatMap((d) =>
+  d.exercises.map((ex) => ({ ...ex, dayTitle: d.short + " — " + d.tag }))
+);
+
+const RPE_DESCRIPTIONS = {
+  1: "1.0 — Very light, warm-up effort",
+  2: "2.0 — Easy, effortless movement",
+  3: "3.0 — Light, many reps in reserve",
+  4: "4.0 — Light-moderate, very comfortable",
+  5: "5.0 — Moderate, ~5+ reps in reserve",
+  6: "6.0 — Moderate-hard, ~4 reps in reserve",
+  7: "7.0 — Hard, ~3 reps left in reserve",
+  8: "8.0 — Very hard, ~2 reps left in reserve",
+  9: "9.0 — Near max, ~1 rep left in reserve",
+  10: "10.0 — Max vein-straining effort, zero reps left"
+};
+
+// ============================================================
+// 2. STATE & STORAGE (LocalStorage + Optional Firebase Firestore)
+// ============================================================
+const LOCAL_LOGS_KEY = "strength_journal_logs_v1";
+const LOCAL_SETTINGS_KEY = "strength_journal_settings_v1";
+
+const state = {
+  selectedDayId: getInitialDayId(),
+  logs: [],
+  settings: loadSettings(),
+  chartMetric: "weight",
+  chartInstance: null,
+  firebase: {
+    enabled: false,
+    ready: false,
+    auth: null,
+    db: null,
+    user: null,
+    fsModule: null,
+    authModule: null
+  }
+};
+
+function getInitialDayId() {
+  const todayIdx = new Date().getDay(); // 0=Sun..6=Sat
+  const match = WORKOUT_PLAN.find((d) => d.dayIndex === todayIdx);
+  return match ? match.id : "sun";
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(LOCAL_SETTINGS_KEY);
+    return raw ? { prepSeconds: 5, ...JSON.parse(raw) } : { prepSeconds: 5 };
+  } catch {
+    return { prepSeconds: 5 };
+  }
+}
+
+function saveSettings() {
+  localStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(state.settings));
+}
+
+function loadLocalLogs() {
+  try {
+    const raw = localStorage.getItem(LOCAL_LOGS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalLogs() {
+  localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(state.logs));
+}
+
+async function initFirebaseIfConfigured() {
+  state.logs = loadLocalLogs();
+  renderAll();
+
+  if (!isFirebaseConfigured()) {
+    updateSyncBadge("Local Mode", false);
+    return;
+  }
+
+  try {
+    const appMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
+    const authMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js");
+    const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
+
+    const fbApp = appMod.initializeApp(firebaseConfig);
+    const auth = authMod.getAuth(fbApp);
+    const db = fsMod.getFirestore(fbApp);
+
+    state.firebase = {
+      enabled: true,
+      ready: true,
+      auth,
+      db,
+      user: null,
+      fsModule: fsMod,
+      authModule: authMod
+    };
+
+    authMod.onAuthStateChanged(auth, async (user) => {
+      state.firebase.user = user;
+      if (user) {
+        updateSyncBadge("Cloud Synced", true);
+        await fetchCloudLogs();
+      } else {
+        updateSyncBadge("Sign In to Sync", false);
+      }
+      renderAuthModalState();
+    });
+  } catch (err) {
+    console.error("Firebase init failed:", err);
+    updateSyncBadge("Local Mode", false);
+  }
+}
+
+async function fetchCloudLogs() {
+  const { db, user, fsModule } = state.firebase;
+  if (!db || !user) return;
+  try {
+    const colRef = fsModule.collection(db, "users", user.uid, "workoutLogs");
+    const q = fsModule.query(colRef, fsModule.orderBy("timestamp", "asc"));
+    const snap = await fsModule.getDocs(q);
+    const cloudLogs = [];
+    snap.forEach((docSnap) => {
+      cloudLogs.push({ id: docSnap.id, ...docSnap.data() });
+    });
+    state.logs = cloudLogs;
+    saveLocalLogs();
+    renderAll();
+  } catch (err) {
+    console.error("Failed to fetch cloud logs:", err);
+    showToast("Could not load cloud data (check Firestore rules)");
+  }
+}
+
+async function persistLog(entry) {
+  const { db, user, fsModule } = state.firebase;
+  if (db && user) {
+    try {
+      const colRef = fsModule.collection(db, "users", user.uid, "workoutLogs");
+      const docRef = await fsModule.addDoc(colRef, entry);
+      entry.id = docRef.id;
+    } catch (err) {
+      console.error("Cloud save failed, saving locally:", err);
+      entry.id = "local_" + Date.now();
+      showToast("Saved locally (cloud sync failed)");
+    }
+  } else {
+    entry.id = "local_" + Date.now();
+  }
+
+  state.logs.push(entry);
+  state.logs.sort((a, b) => a.timestamp - b.timestamp);
+  saveLocalLogs();
+  renderAll();
+}
+
+async function deleteLog(logId) {
+  const { db, user, fsModule } = state.firebase;
+  if (db && user && !String(logId).startsWith("local_")) {
+    try {
+      const docRef = fsModule.doc(db, "users", user.uid, "workoutLogs", logId);
+      await fsModule.deleteDoc(docRef);
+    } catch (err) {
+      console.error("Cloud delete failed:", err);
+    }
+  }
+  state.logs = state.logs.filter((l) => l.id !== logId);
+  saveLocalLogs();
+  renderAll();
+  showToast("Entry deleted");
+}
+
+// ============================================================
+// 3. HELPERS (Duration, Latest Stats, E1RM, Formatting)
+// ============================================================
+function getLatestLogForExercise(exerciseId) {
+  const matches = state.logs.filter((l) => l.exerciseId === exerciseId);
+  return matches.length ? matches[matches.length - 1] : null;
+}
+
+function isLoggedToday(exerciseId) {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  return state.logs.some(
+    (l) => l.exerciseId === exerciseId && l.dateStr === todayStr
+  );
+}
+
+function getEffectiveTarget(ex) {
+  const latest = getLatestLogForExercise(ex.id);
+  return {
+    ...ex,
+    sets: latest ? latest.sets : ex.sets,
+    reps: latest ? latest.reps : ex.reps,
+    weight: latest ? latest.weight : ex.weight,
+    rpe: latest ? latest.rpe : ex.rpe
+  };
+}
+
+function calcExpectedDurationSec(ex) {
+  const prep = state.settings.prepSeconds || 5;
+  const workPerSet = ex.type === "timed" ? ex.reps : Math.round(ex.reps * ex.secPerRep);
+  const totalWork = ex.sets * (prep + workPerSet);
+  const totalRest = Math.max(0, ex.sets - 1) * ex.restSec;
+  return totalWork + totalRest;
+}
+
+function formatDuration(totalSec) {
+  const sec = Math.max(0, Math.round(totalSec));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  if (m === 0) return `${s}s`;
+  return s === 0 ? `${m}m` : `${m}m ${s}s`;
+}
+
+function formatClock(totalSec) {
+  const sec = Math.max(0, Math.ceil(totalSec));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function calcE1RM(weight, reps) {
+  if (!weight || weight <= 0) return 0;
+  if (reps <= 1) return weight;
+  return Math.round(weight * (1 + reps / 30) * 10) / 10;
+}
+
+function getRpeDescription(val) {
+  const rounded = Math.min(10, Math.max(1, Math.round(val)));
+  return RPE_DESCRIPTIONS[rounded] || `${val} / 10`;
+}
+
+// ============================================================
+// 4. WEB AUDIO METRONOME ENGINE (Zero External Audio Files)
+// ============================================================
+class AudioMetronome {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+
+  unlock() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  }
+
+  beep(freq = 660, duration = 0.08, type = "sine", volume = 0.35) {
+    if (!this.enabled) return;
+    this.unlock();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  playPrepTick() {
+    this.beep(440, 0.07, "triangle", 0.3);
+  }
+
+  playGoChime() {
+    this.beep(880, 0.16, "sine", 0.45);
+  }
+
+  playSubBeat() {
+    this.beep(520, 0.05, "triangle", 0.2);
+  }
+
+  playRepComplete() {
+    this.beep(784, 0.12, "sine", 0.42);
+  }
+
+  playSetComplete() {
+    this.beep(660, 0.1, "sine", 0.35);
+    setTimeout(() => this.beep(990, 0.18, "sine", 0.4), 120);
+  }
+
+  playWorkoutComplete() {
+    this.beep(523.25, 0.12, "sine", 0.35);
+    setTimeout(() => this.beep(659.25, 0.12, "sine", 0.35), 130);
+    setTimeout(() => this.beep(783.99, 0.22, "sine", 0.45), 260);
+  }
+}
+
+const audio = new AudioMetronome();
+
+// ============================================================
+// 5. GUIDED EXERCISE PLAYER (Metronome + Rep Counter + Rest)
+// ============================================================
+const player = {
+  active: false,
+  paused: false,
+  exercise: null,
+  phase: "prep", // "prep" | "work" | "rest"
+  currentSet: 1,
+  setsCompleted: 0,
+  repsCompletedInCurrentSet: 0,
+  totalRepsAcrossSets: [],
+  secPerRep: 4,
+  phaseElapsedMs: 0,
+  phaseDurationMs: 5000,
+  lastTickStamp: 0,
+  lastBeatIndex: -1,
+  startedAtMs: 0,
+  rafId: null,
+  wakeLock: null
+};
+
+const RING_CIRCUMFERENCE = 2 * Math.PI * 98; // 615.75
+
+async function requestWakeLock() {
+  try {
+    if ("wakeLock" in navigator) {
+      player.wakeLock = await navigator.wakeLock.request("screen");
+    }
+  } catch {
+    // Ignore if unsupported or denied
+  }
+}
+
+function releaseWakeLock() {
+  if (player.wakeLock) {
+    player.wakeLock.release().catch(() => {});
+    player.wakeLock = null;
+  }
+}
+
+function openPlayer(ex) {
+  audio.unlock();
+  requestWakeLock();
+
+  const target = getEffectiveTarget(ex);
+  player.active = true;
+  player.paused = false;
+  player.exercise = target;
+  player.currentSet = 1;
+  player.setsCompleted = 0;
+  player.repsCompletedInCurrentSet = 0;
+  player.totalRepsAcrossSets = [];
+  player.secPerRep = target.secPerRep || 4;
+  player.startedAtMs = Date.now();
+
+  document.getElementById("player-ex-name").textContent = target.name;
+  document.getElementById("player-ex-meta").textContent =
+    target.type === "timed"
+      ? `${target.sets} × ${formatDuration(target.reps)} • Rest ${target.restSec}s`
+      : `${target.weight} kg • Target ${target.reps} reps • Rest ${target.restSec}s`;
+
+  document.getElementById("tempo-control-wrap").classList.toggle("hidden", target.type === "timed");
+  document.getElementById("tempo-display").textContent = `${player.secPerRep.toFixed(1)}s/rep`;
+  document.getElementById("player-pause-btn").textContent = "Pause";
+
+  document.getElementById("player-modal").classList.remove("hidden");
+  startPhase("prep");
+  loopPlayer();
+}
+
+function closePlayer() {
+  player.active = false;
+  if (player.rafId) cancelAnimationFrame(player.rafId);
+  releaseWakeLock();
+  document.getElementById("player-modal").classList.add("hidden");
+}
+
+function startPhase(phase) {
+  player.phase = phase;
+  player.phaseElapsedMs = 0;
+  player.lastTickStamp = performance.now();
+  player.lastBeatIndex = -1;
+
+  const ex = player.exercise;
+  const ring = document.getElementById("pulse-ring");
+  const addRestBtn = document.getElementById("player-add-rest-btn");
+  ring.classList.remove("phase-prep", "phase-work", "phase-rest");
+  ring.classList.add(`phase-${phase}`);
+
+  document.getElementById("player-set-badge").textContent = `Set ${player.currentSet} of ${ex.sets}`;
+
+  if (phase === "prep") {
+    const prepSec = state.settings.prepSeconds || 5;
+    player.phaseDurationMs = prepSec * 1000;
+    document.getElementById("phase-label").textContent = "GET IN POSITION";
+    document.getElementById("sub-counter").textContent = `Set ${player.currentSet} starts soon`;
+    addRestBtn.classList.add("hidden");
+    renderBeatDots(prepSec);
+  } else if (phase === "work") {
+    player.repsCompletedInCurrentSet = 0;
+    addRestBtn.classList.add("hidden");
+    if (ex.type === "timed") {
+      player.phaseDurationMs = ex.reps * 1000;
+      document.getElementById("phase-label").textContent = "WORK";
+      document.getElementById("sub-counter").textContent = "Hold steady pace";
+      renderBeatDots(0);
+    } else {
+      player.phaseDurationMs = ex.reps * player.secPerRep * 1000;
+      document.getElementById("phase-label").textContent = "LIFTING";
+      document.getElementById("sub-counter").textContent = `of ${ex.reps} reps`;
+      renderBeatDots(Math.max(2, Math.round(player.secPerRep)));
+    }
+    audio.playGoChime();
+    triggerRingPop();
+  } else if (phase === "rest") {
+    player.phaseDurationMs = ex.restSec * 1000;
+    document.getElementById("phase-label").textContent = "REST";
+    document.getElementById("sub-counter").textContent = `Next: Set ${player.currentSet + 1} of ${ex.sets}`;
+    addRestBtn.classList.remove("hidden");
+    renderBeatDots(0);
+  }
+}
+
+function renderBeatDots(count) {
+  const container = document.getElementById("beat-dots");
+  container.innerHTML = "";
+  const capped = Math.min(count, 8);
+  for (let i = 0; i < capped; i++) {
+    const dot = document.createElement("span");
+    dot.className = "beat-dot";
+    container.appendChild(dot);
+  }
+}
+
+function highlightBeatDot(index, isAccent = false) {
+  const dots = document.querySelectorAll("#beat-dots .beat-dot");
+  dots.forEach((d, i) => {
+    d.classList.remove("active", "accent");
+    if (i === index) {
+      d.classList.add(isAccent ? "accent" : "active");
+    }
+  });
+}
+
+function triggerRingPop() {
+  const ring = document.getElementById("pulse-ring");
+  ring.classList.add("beat-pop");
+  setTimeout(() => ring.classList.remove("beat-pop"), 110);
+}
+
+function loopPlayer() {
+  if (!player.active) return;
+
+  const now = performance.now();
+  const dt = now - player.lastTickStamp;
+  player.lastTickStamp = now;
+
+  if (!player.paused) {
+    player.phaseElapsedMs += dt;
+    updatePlayerUI();
+
+    if (player.phaseElapsedMs >= player.phaseDurationMs) {
+      advancePlayerPhase();
+    }
+  }
+
+  player.rafId = requestAnimationFrame(loopPlayer);
+}
+
+function updatePlayerUI() {
+  const ex = player.exercise;
+  const ratio = Math.min(1, player.phaseElapsedMs / Math.max(1, player.phaseDurationMs));
+  const ringFg = document.getElementById("ring-progress");
+  ringFg.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+
+  const bigCounter = document.getElementById("big-counter");
+  const subCounter = document.getElementById("sub-counter");
+
+  if (player.phase === "prep") {
+    const remainingSec = Math.ceil((player.phaseDurationMs - player.phaseElapsedMs) / 1000);
+    bigCounter.textContent = Math.max(1, remainingSec);
+    const beatIdx = Math.floor(player.phaseElapsedMs / 1000);
+    if (beatIdx !== player.lastBeatIndex && beatIdx < Math.ceil(player.phaseDurationMs / 1000)) {
+      player.lastBeatIndex = beatIdx;
+      audio.playPrepTick();
+      triggerRingPop();
+      highlightBeatDot(beatIdx, true);
+    }
+  } else if (player.phase === "work") {
+    if (ex.type === "timed") {
+      const remainingSec = Math.max(0, (player.phaseDurationMs - player.phaseElapsedMs) / 1000);
+      bigCounter.textContent = formatClock(remainingSec);
+      const secTick = Math.ceil(remainingSec);
+      if (secTick !== player.lastBeatIndex && secTick <= 3 && secTick > 0) {
+        player.lastBeatIndex = secTick;
+        audio.playPrepTick();
+        triggerRingPop();
+      }
+      player.repsCompletedInCurrentSet = Math.round(player.phaseElapsedMs / 1000);
+    } else {
+      // Strength rep metronome
+      const beatsPerRep = Math.max(2, Math.round(player.secPerRep));
+      const beatMs = (player.secPerRep * 1000) / beatsPerRep;
+      const totalBeatIdx = Math.floor(player.phaseElapsedMs / beatMs);
+
+      const currentRep = Math.min(ex.reps, Math.floor(player.phaseElapsedMs / (player.secPerRep * 1000)) + 1);
+      const beatWithinRep = totalBeatIdx % beatsPerRep;
+
+      bigCounter.textContent = currentRep;
+      const cueWord = beatWithinRep === beatsPerRep - 1 ? "UP! (Drive)" : `Down (${beatWithinRep + 1}/${beatsPerRep - 1})`;
+      subCounter.textContent = `Rep ${currentRep}/${ex.reps} • ${cueWord}`;
+
+      player.repsCompletedInCurrentSet = Math.min(
+        ex.reps,
+        Math.floor((player.phaseElapsedMs + beatMs * 0.3) / (player.secPerRep * 1000)) + 1
+      );
+
+      if (totalBeatIdx !== player.lastBeatIndex) {
+        player.lastBeatIndex = totalBeatIdx;
+        const isTopBeat = beatWithinRep === beatsPerRep - 1;
+        if (isTopBeat) {
+          audio.playRepComplete();
+          triggerRingPop();
+          highlightBeatDot(beatWithinRep, true);
+        } else {
+          audio.playSubBeat();
+          highlightBeatDot(beatWithinRep, false);
+        }
+      }
+    }
+  } else if (player.phase === "rest") {
+    const remainingSec = Math.max(0, (player.phaseDurationMs - player.phaseElapsedMs) / 1000);
+    bigCounter.textContent = formatClock(remainingSec);
+    const secTick = Math.ceil(remainingSec);
+    if (secTick !== player.lastBeatIndex && secTick <= 3 && secTick > 0) {
+      player.lastBeatIndex = secTick;
+      audio.playPrepTick();
+      triggerRingPop();
+    }
+  }
+}
+
+function advancePlayerPhase() {
+  const ex = player.exercise;
+  if (player.phase === "prep") {
+    startPhase("work");
+  } else if (player.phase === "work") {
+    // Record set completion
+    player.setsCompleted += 1;
+    const completedReps = player.repsCompletedInCurrentSet || ex.reps;
+    player.totalRepsAcrossSets.push(completedReps);
+
+    if (player.currentSet >= ex.sets) {
+      audio.playWorkoutComplete();
+      finishPlayerAndOpenLog();
+    } else {
+      audio.playSetComplete();
+      startPhase("rest");
+    }
+  } else if (player.phase === "rest") {
+    player.currentSet += 1;
+    startPhase("prep");
+  }
+}
+
+function finishPlayerAndOpenLog() {
+  const ex = player.exercise;
+  const elapsedSec = Math.max(1, Math.round((Date.now() - player.startedAtMs) / 1000));
+
+  // If user tapped finish mid-work set, count that set if at least 1 rep was done
+  let setsDone = player.setsCompleted;
+  const repsList = [...player.totalRepsAcrossSets];
+  if (player.phase === "work" && player.repsCompletedInCurrentSet > 0) {
+    setsDone += 1;
+    repsList.push(player.repsCompletedInCurrentSet);
+  }
+  if (setsDone === 0) setsDone = ex.sets;
+
+  const avgReps = repsList.length
+    ? Math.round(repsList.reduce((a, b) => a + b, 0) / repsList.length)
+    : ex.reps;
+
+  closePlayer();
+  openLogModal(ex, {
+    sets: setsDone,
+    reps: avgReps,
+    weight: ex.weight,
+    rpe: ex.rpe,
+    durationSec: elapsedSec
+  });
+}
+
+// ============================================================
+// 6. LOG MODAL (Auto-populated & Editable)
+// ============================================================
+let activeLogExercise = null;
+
+function openLogModal(ex, prefill = null) {
+  const target = getEffectiveTarget(ex);
+  activeLogExercise = target;
+  const data = prefill || {
+    sets: target.sets,
+    reps: target.reps,
+    weight: target.weight,
+    rpe: target.rpe,
+    durationSec: calcExpectedDurationSec(target)
+  };
+
+  document.getElementById("log-modal-title").textContent = target.name;
+  document.getElementById("log-reps-label").textContent =
+    target.type === "timed" ? "Seconds per Set" : "Reps per Set";
+
+  document.getElementById("log-sets").value = data.sets;
+  document.getElementById("log-reps").value = data.reps;
+  document.getElementById("log-weight").value = data.weight;
+  document.getElementById("log-duration").value = data.durationSec;
+  document.getElementById("log-rpe").value = data.rpe;
+  document.getElementById("log-notes").value = "";
+
+  updateRpePreview(data.rpe);
+  document.getElementById("log-modal").classList.remove("hidden");
+}
+
+function closeLogModal() {
+  document.getElementById("log-modal").classList.add("hidden");
+  activeLogExercise = null;
+}
+
+function updateRpePreview(val) {
+  const num = parseFloat(val);
+  document.getElementById("log-rpe-value").textContent = num.toFixed(1).replace(".0", "");
+  document.getElementById("log-rpe-desc").textContent = getRpeDescription(num);
+}
+
+// ============================================================
+// 7. RENDERING WORKOUT VIEW & PROGRESS CHARTS
+// ============================================================
+function renderAll() {
+  renderDayPills();
+  renderWorkoutDay();
+  renderProgressSelect();
+  renderProgressDashboard();
+}
+
+function renderDayPills() {
+  const wrap = document.getElementById("day-pills");
+  wrap.innerHTML = "";
+  WORKOUT_PLAN.forEach((day) => {
+    const btn = document.createElement("button");
+    btn.className = `day-pill ${day.id === state.selectedDayId ? "active" : ""}`;
+    btn.innerHTML = `${day.short}<span>${day.tag}</span>`;
+    btn.addEventListener("click", () => {
+      state.selectedDayId = day.id;
+      renderDayPills();
+      renderWorkoutDay();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderWorkoutDay() {
+  const day = WORKOUT_PLAN.find((d) => d.id === state.selectedDayId) || WORKOUT_PLAN[0];
+  document.getElementById("day-title").textContent = day.title;
+  document.getElementById("day-subtitle").textContent = day.subtitle;
+
+  let totalSec = 180; // 3-min warm-up
+  const listEl = document.getElementById("exercise-list");
+  listEl.innerHTML = "";
+
+  day.exercises.forEach((baseEx) => {
+    const ex = getEffectiveTarget(baseEx);
+    const estSec = calcExpectedDurationSec(ex);
+    totalSec += estSec;
+    const doneToday = isLoggedToday(ex.id);
+
+    const card = document.createElement("article");
+    card.className = `exercise-card ${doneToday ? "done-today" : ""}`;
+
+    const repsDisplay = ex.type === "timed" ? formatDuration(ex.reps) : `${ex.reps}`;
+    const weightDisplay = ex.weight > 0 ? `${ex.weight} kg` : "BW";
+
+    card.innerHTML = `
+      <div class="ex-card-top">
+        <div class="ex-title-wrap">
+          <h3>${ex.name}</h3>
+          <div class="ex-sub">${ex.cue}</div>
+        </div>
+        ${doneToday ? '<span class="done-badge">Logged ✓</span>' : ""}
+      </div>
+
+      <div class="ex-metrics">
+        <div class="ex-metric">
+          <span class="m-label">Sets × ${ex.type === "timed" ? "Time" : "Reps"}</span>
+          <span class="m-val">${ex.sets} × ${repsDisplay}</span>
+        </div>
+        <div class="ex-metric">
+          <span class="m-label">Weight</span>
+          <span class="m-val">${weightDisplay}</span>
+        </div>
+        <div class="ex-metric">
+          <span class="m-label">RPE</span>
+          <span class="m-val">${ex.rpe}/10</span>
+        </div>
+        <div class="ex-metric">
+          <span class="m-label">Duration</span>
+          <span class="m-val">${formatDuration(estSec)}</span>
+        </div>
+      </div>
+
+      <div class="ex-actions">
+        <button class="btn btn-primary play-btn">▶ Play Metronome</button>
+        <button class="btn btn-secondary quick-log-btn">Log</button>
+      </div>
+    `;
+
+    card.querySelector(".play-btn").addEventListener("click", () => openPlayer(baseEx));
+    card.querySelector(".quick-log-btn").addEventListener("click", () => openLogModal(baseEx));
+    listEl.appendChild(card);
+  });
+
+  document.getElementById("day-total-duration").textContent = formatDuration(totalSec);
+}
+
+function renderProgressSelect() {
+  const select = document.getElementById("progress-exercise-select");
+  const currentVal = select.value;
+  select.innerHTML = "";
+  ALL_EXERCISES.forEach((ex) => {
+    const opt = document.createElement("option");
+    opt.value = ex.id;
+    opt.textContent = `${ex.name} (${ex.dayTitle})`;
+    select.appendChild(opt);
+  });
+  if (currentVal && ALL_EXERCISES.some((e) => e.id === currentVal)) {
+    select.value = currentVal;
+  }
+}
+
+function renderProgressDashboard() {
+  const select = document.getElementById("progress-exercise-select");
+  const exId = select.value || ALL_EXERCISES[0].id;
+  const exMeta = ALL_EXERCISES.find((e) => e.id === exId);
+  const logs = state.logs.filter((l) => l.exerciseId === exId);
+
+  // Summary stats
+  document.getElementById("stat-sessions").textContent = logs.length;
+  if (logs.length === 0) {
+    document.getElementById("stat-best-weight").textContent = "—";
+    document.getElementById("stat-best-e1rm").textContent = "—";
+    document.getElementById("stat-last-rpe").textContent = "—";
+  } else {
+    const bestW = Math.max(...logs.map((l) => l.weight || 0));
+    const bestE1 = Math.max(...logs.map((l) => calcE1RM(l.weight, l.reps)));
+    const last = logs[logs.length - 1];
+    document.getElementById("stat-best-weight").textContent = bestW > 0 ? `${bestW} kg` : "BW";
+    document.getElementById("stat-best-e1rm").textContent = bestE1 > 0 ? `${bestE1} kg` : "—";
+    document.getElementById("stat-last-rpe").textContent = `${last.rpe}/10`;
+  }
+
+  // Chart
+  const emptyMsg = document.getElementById("chart-empty-msg");
+  const canvas = document.getElementById("progress-chart");
+  document.getElementById("chart-title").textContent = exMeta ? exMeta.name : "Progression";
+
+  if (state.chartInstance) {
+    state.chartInstance.destroy();
+    state.chartInstance = null;
+  }
+
+  if (logs.length === 0) {
+    emptyMsg.classList.remove("hidden");
+    canvas.classList.add("hidden");
+  } else {
+    emptyMsg.classList.add("hidden");
+    canvas.classList.remove("hidden");
+
+    const labels = logs.map((l) => l.dateStr.slice(5)); // MM-DD
+    const metricData = logs.map((l) => {
+      if (state.chartMetric === "e1rm") return calcE1RM(l.weight, l.reps);
+      if (state.chartMetric === "volume") {
+        const load = l.weight > 0 ? l.weight : 1;
+        return Math.round(l.sets * l.reps * load);
+      }
+      return l.weight;
+    });
+    const rpeData = logs.map((l) => l.rpe);
+
+    const metricLabel =
+      state.chartMetric === "e1rm"
+        ? "Est. 1RM (kg)"
+        : state.chartMetric === "volume"
+        ? "Volume (kg·reps)"
+        : "Weight (kg)";
+
+    state.chartInstance = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: metricLabel,
+            data: metricData,
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.14)",
+            fill: true,
+            tension: 0.25,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            yAxisID: "y"
+          },
+          {
+            label: "RPE (1–10)",
+            data: rpeData,
+            borderColor: "#f59e0b",
+            borderDash: [5, 5],
+            tension: 0.25,
+            borderWidth: 2,
+            pointRadius: 3,
+            yAxisID: "y1"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: {
+            ticks: { color: "#94a3b8" },
+            grid: { color: "rgba(38, 53, 84, 0.45)" }
+          },
+          y: {
+            position: "left",
+            ticks: { color: "#38bdf8" },
+            grid: { color: "rgba(38, 53, 84, 0.45)" }
+          },
+          y1: {
+            position: "right",
+            min: 1,
+            max: 10,
+            ticks: { color: "#f59e0b", stepSize: 2 },
+            grid: { drawOnChartArea: false }
+          }
+        }
+      }
+    });
+  }
+
+  // History list (newest first)
+  const histEl = document.getElementById("history-list");
+  histEl.innerHTML = "";
+  if (logs.length === 0) {
+    histEl.innerHTML = `<p class="muted small">No entries recorded yet.</p>`;
+  } else {
+    [...logs].reverse().forEach((l) => {
+      const row = document.createElement("div");
+      row.className = "history-item";
+      const repStr = exMeta && exMeta.type === "timed" ? formatDuration(l.reps) : `${l.reps} reps`;
+      row.innerHTML = `
+        <div class="history-item-main">
+          <strong>${l.dateStr} — ${l.sets} × ${repStr} @ ${l.weight > 0 ? l.weight + " kg" : "BW"}</strong>
+          <span>RPE ${l.rpe}/10${l.notes ? " • " + l.notes : ""}</span>
+        </div>
+        <button class="del-btn" title="Delete entry" aria-label="Delete entry">✕</button>
+      `;
+      row.querySelector(".del-btn").addEventListener("click", () => {
+        if (confirm("Delete this workout log?")) deleteLog(l.id);
+      });
+      histEl.appendChild(row);
+    });
+  }
+}
+
+// ============================================================
+// 8. AUTH MODAL & UI HELPERS
+// ============================================================
+function updateSyncBadge(text, isCloud) {
+  const badge = document.getElementById("sync-badge");
+  badge.textContent = text;
+  badge.classList.toggle("cloud", isCloud);
+  badge.classList.toggle("local", !isCloud);
+}
+
+function renderAuthModalState() {
+  const statusBox = document.getElementById("auth-status-box");
+  const authForm = document.getElementById("auth-form");
+  const signedInBox = document.getElementById("auth-signed-in-box");
+  const emailLabel = document.getElementById("auth-user-email");
+
+  if (!state.firebase.enabled) {
+    statusBox.innerHTML =
+      "<strong>Local Mode Active.</strong> Workouts are saved on this device. To sync privately across devices, paste your Firebase config into <code>firebase-config.js</code> (see README.md).";
+    authForm.classList.add("hidden");
+    signedInBox.classList.add("hidden");
+  } else if (state.firebase.user) {
+    statusBox.innerHTML = "<strong>Firebase Connected.</strong> All workouts sync privately to your Firestore database.";
+    authForm.classList.add("hidden");
+    signedInBox.classList.remove("hidden");
+    emailLabel.textContent = `Signed in as ${state.firebase.user.email}`;
+  } else {
+    statusBox.innerHTML = "<strong>Sign in to your private Firebase account</strong> to sync your workout logs.";
+    authForm.classList.remove("hidden");
+    signedInBox.classList.add("hidden");
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+
+// ============================================================
+// 9. EVENT WIRING
+// ============================================================
+function wireEvents() {
+  // Main tabs
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.dataset.tab;
+      document.getElementById("view-workout").classList.toggle("active", target === "workout");
+      document.getElementById("view-progress").classList.toggle("active", target === "progress");
+      if (target === "progress") renderProgressDashboard();
+    });
+  });
+
+  // Progress controls
+  document.getElementById("progress-exercise-select").addEventListener("change", renderProgressDashboard);
+  document.querySelectorAll(".metric-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".metric-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.chartMetric = btn.dataset.metric;
+      renderProgressDashboard();
+    });
+  });
+
+  document.getElementById("export-btn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state.logs, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `strength-journal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Player controls
+  document.getElementById("player-close-btn").addEventListener("click", closePlayer);
+  document.getElementById("player-pause-btn").addEventListener("click", () => {
+    player.paused = !player.paused;
+    player.lastTickStamp = performance.now();
+    document.getElementById("player-pause-btn").textContent = player.paused ? "Resume" : "Pause";
+  });
+  document.getElementById("player-skip-btn").addEventListener("click", () => {
+    advancePlayerPhase();
+  });
+  document.getElementById("player-add-rest-btn").addEventListener("click", () => {
+    if (player.phase === "rest") {
+      player.phaseDurationMs += 15000;
+      showToast("+15s added to rest");
+    }
+  });
+  document.getElementById("player-finish-early-btn").addEventListener("click", finishPlayerAndOpenLog);
+
+  const audioBtn = document.getElementById("audio-toggle-btn");
+  audioBtn.addEventListener("click", () => {
+    audio.enabled = !audio.enabled;
+    audioBtn.textContent = audio.enabled ? "🔊 Sound On" : "🔇 Muted";
+    audioBtn.classList.toggle("active", audio.enabled);
+  });
+
+  document.getElementById("tempo-minus").addEventListener("click", () => {
+    player.secPerRep = Math.max(2, Math.round((player.secPerRep - 0.5) * 10) / 10);
+    document.getElementById("tempo-display").textContent = `${player.secPerRep.toFixed(1)}s/rep`;
+    if (player.phase === "work" && player.exercise.type === "reps") {
+      player.phaseDurationMs = player.exercise.reps * player.secPerRep * 1000;
+    }
+  });
+  document.getElementById("tempo-plus").addEventListener("click", () => {
+    player.secPerRep = Math.min(8, Math.round((player.secPerRep + 0.5) * 10) / 10);
+    document.getElementById("tempo-display").textContent = `${player.secPerRep.toFixed(1)}s/rep`;
+    if (player.phase === "work" && player.exercise.type === "reps") {
+      player.phaseDurationMs = player.exercise.reps * player.secPerRep * 1000;
+    }
+  });
+
+  // Log Modal
+  document.getElementById("log-close-btn").addEventListener("click", closeLogModal);
+  document.getElementById("log-cancel-btn").addEventListener("click", closeLogModal);
+  document.getElementById("log-rpe").addEventListener("input", (e) => updateRpePreview(e.target.value));
+
+  document.getElementById("log-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!activeLogExercise) return;
+
+    const entry = {
+      exerciseId: activeLogExercise.id,
+      exerciseName: activeLogExercise.name,
+      dateStr: new Date().toISOString().slice(0, 10),
+      timestamp: Date.now(),
+      sets: parseInt(document.getElementById("log-sets").value, 10),
+      reps: parseInt(document.getElementById("log-reps").value, 10),
+      weight: parseFloat(document.getElementById("log-weight").value),
+      rpe: parseFloat(document.getElementById("log-rpe").value),
+      durationSec: parseInt(document.getElementById("log-duration").value, 10) || 0,
+      notes: document.getElementById("log-notes").value.trim()
+    };
+
+    closeLogModal();
+    await persistLog(entry);
+    showToast("Workout saved to memory!");
+  });
+
+  // Auth / Settings Modal
+  document.getElementById("auth-btn").addEventListener("click", () => {
+    document.getElementById("prep-seconds-input").value = state.settings.prepSeconds || 5;
+    renderAuthModalState();
+    document.getElementById("auth-modal").classList.remove("hidden");
+  });
+  document.getElementById("auth-close-btn").addEventListener("click", () => {
+    document.getElementById("auth-modal").classList.add("hidden");
+  });
+  document.getElementById("prep-seconds-input").addEventListener("change", (e) => {
+    const val = Math.min(15, Math.max(3, parseInt(e.target.value, 10) || 5));
+    state.settings.prepSeconds = val;
+    saveSettings();
+    renderWorkoutDay();
+  });
+
+  document.getElementById("auth-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("auth-email").value.trim();
+    const pass = document.getElementById("auth-password").value;
+    try {
+      await state.firebase.authModule.signInWithEmailAndPassword(state.firebase.auth, email, pass);
+      showToast("Signed in & synced!");
+      document.getElementById("auth-modal").classList.add("hidden");
+    } catch (err) {
+      showToast(err.message || "Sign in failed");
+    }
+  });
+
+  document.getElementById("sign-out-btn").addEventListener("click", async () => {
+    if (state.firebase.auth) {
+      await state.firebase.authModule.signOut(state.firebase.auth);
+      showToast("Signed out");
+    }
+  });
+}
+
+wireEvents();
+initFirebaseIfConfigured();

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Strength Journal & Tempo Coach</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Chart.js for progress graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1>Strength Journal</h1>
+        <span id="sync-badge" class="sync-badge local">Local Mode</span>
+      </div>
+      <div class="header-actions">
+        <button id="auth-btn" class="icon-btn" title="Account / Sync" aria-label="Account and Sync">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="main-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="workout" role="tab" aria-selected="true">Workout</button>
+      <button class="tab-btn" data-tab="progress" role="tab" aria-selected="false">Progress Graphs</button>
+    </nav>
+
+    <!-- WORKOUT VIEW -->
+    <main id="view-workout" class="view active">
+      <!-- Day Selector -->
+      <section class="day-selector-wrap">
+        <div id="day-pills" class="day-pills" role="tablist" aria-label="Select workout day"></div>
+      </section>
+
+      <!-- Day Summary Banner -->
+      <section class="day-banner">
+        <div>
+          <h2 id="day-title">Sunday — Upper A</h2>
+          <p id="day-subtitle" class="muted">Flat Bench & Chin-Up Volume</p>
+        </div>
+        <div class="day-est-time">
+          <span class="label">Est. Time</span>
+          <strong id="day-total-duration">35m</strong>
+        </div>
+      </section>
+
+      <!-- Exercise List -->
+      <section id="exercise-list" class="exercise-list"></section>
+    </main>
+
+    <!-- PROGRESS VIEW -->
+    <main id="view-progress" class="view">
+      <section class="progress-controls card">
+        <label for="progress-exercise-select" class="field-label">Select Exercise</label>
+        <select id="progress-exercise-select" class="select-input"></select>
+
+        <div class="metric-toggle" id="metric-toggle">
+          <button class="metric-btn active" data-metric="weight">Weight (kg)</button>
+          <button class="metric-btn" data-metric="e1rm">Est. 1RM</button>
+          <button class="metric-btn" data-metric="volume">Volume</button>
+        </div>
+      </section>
+
+      <!-- Summary Stats -->
+      <section class="stats-grid" id="progress-stats">
+        <div class="stat-card">
+          <span class="stat-label">Best Weight</span>
+          <strong id="stat-best-weight">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Best Est. 1RM</span>
+          <strong id="stat-best-e1rm">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Last RPE</span>
+          <strong id="stat-last-rpe">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Sessions</span>
+          <strong id="stat-sessions">0</strong>
+        </div>
+      </section>
+
+      <!-- Chart Container -->
+      <section class="card chart-card">
+        <div class="chart-header">
+          <h3 id="chart-title">Progression</h3>
+          <span class="chart-legend-note">Line: Metric • Dashed: RPE (1–10)</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="progress-chart"></canvas>
+        </div>
+        <p id="chart-empty-msg" class="empty-msg hidden">No workouts logged for this exercise yet. Complete a session to see your curve!</p>
+      </section>
+
+      <!-- History List -->
+      <section class="card history-card">
+        <div class="history-header">
+          <h3>Session History</h3>
+          <button id="export-btn" class="text-btn">Export JSON</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- GUIDED METRONOME PLAYER MODAL -->
+  <div id="player-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="player-ex-name">
+    <div class="modal-surface player-surface">
+      <div class="player-top">
+        <div>
+          <span id="player-set-badge" class="pill-badge">Set 1 of 3</span>
+          <h2 id="player-ex-name">Barbell Flat Bench Press</h2>
+          <p id="player-ex-meta" class="muted">47.5 kg • Target 6 reps • Rest 120s</p>
+        </div>
+        <button id="player-close-btn" class="icon-btn" aria-label="Close player">✕</button>
+      </div>
+
+      <!-- Visual Metronome Ring -->
+      <div class="metronome-stage">
+        <div id="pulse-ring" class="pulse-ring phase-prep">
+          <svg class="progress-svg" viewBox="0 0 220 220">
+            <circle class="ring-bg" cx="110" cy="110" r="98"></circle>
+            <circle id="ring-progress" class="ring-fg" cx="110" cy="110" r="98"></circle>
+          </svg>
+          <div class="ring-center">
+            <span id="phase-label" class="phase-label">GET IN POSITION</span>
+            <div id="big-counter" class="big-counter">5</div>
+            <span id="sub-counter" class="sub-counter">Prep countdown</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beat Indicator Dots -->
+      <div id="beat-dots" class="beat-dots"></div>
+
+      <!-- Live Tempo / Audio Controls -->
+      <div class="player-toggles">
+        <button id="audio-toggle-btn" class="chip-btn active">🔊 Sound On</button>
+        <div class="tempo-control" id="tempo-control-wrap">
+          <button id="tempo-minus" class="mini-btn" aria-label="Faster tempo">−</button>
+          <span id="tempo-display">4.0s/rep</span>
+          <button id="tempo-plus" class="mini-btn" aria-label="Slower tempo">+</button>
+        </div>
+      </div>
+
+      <!-- Primary Player Actions -->
+      <div class="player-controls">
+        <button id="player-pause-btn" class="btn btn-secondary">Pause</button>
+        <button id="player-skip-btn" class="btn btn-primary">Skip Phase →</button>
+      </div>
+      <div class="player-footer-actions">
+        <button id="player-add-rest-btn" class="text-btn hidden">+15s Rest</button>
+        <button id="player-finish-early-btn" class="text-btn accent">Finish & Log Exercise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG / EDIT EXERCISE MODAL -->
+  <div id="log-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+    <div class="modal-surface log-surface">
+      <div class="modal-header">
+        <div>
+          <span class="pill-badge success">Review & Save</span>
+          <h2 id="log-modal-title">Log Exercise</h2>
+        </div>
+        <button id="log-close-btn" class="icon-btn" aria-label="Close log modal">✕</button>
+      </div>
+
+      <form id="log-form" class="log-form">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="log-sets">Sets Completed</label>
+            <input type="number" id="log-sets" min="1" max="30" step="1" required />
+          </div>
+          <div class="form-field">
+            <label for="log-reps" id="log-reps-label">Reps per Set</label>
+            <input type="number" id="log-reps" min="1" max="3600" step="1" required />
+          </div>
+          <div class="form-field">
+            <label for="log-weight">Weight (kg)</label>
+            <input type="number" id="log-weight" min="0" max="500" step="0.5" required />
+          </div>
+          <div class="form-field">
+            <label for="log-duration">Duration (sec)</label>
+            <input type="number" id="log-duration" min="0" max="7200" step="1" />
+          </div>
+        </div>
+
+        <div class="rpe-section">
+          <div class="rpe-header">
+            <label for="log-rpe">Perceived Effort (RPE 1–10)</label>
+            <strong id="log-rpe-value" class="rpe-pill">7</strong>
+          </div>
+          <input type="range" id="log-rpe" min="1" max="10" step="0.5" value="7" class="rpe-slider" />
+          <p id="log-rpe-desc" class="rpe-desc">7.0 — Hard, ~3 reps left in reserve</p>
+        </div>
+
+        <div class="form-field">
+          <label for="log-notes">Notes (optional)</label>
+          <input type="text" id="log-notes" placeholder="e.g., Bar speed crisp, add 2.5kg next week" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="log-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save to Memory</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AUTH / FIREBASE SETTINGS MODAL -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-surface auth-surface">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Cloud Sync & Privacy</h2>
+        <button id="auth-close-btn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+
+      <div id="auth-status-box" class="status-box"></div>
+
+      <form id="auth-form" class="log-form hidden">
+        <div class="form-field">
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" autocomplete="email" required />
+        </div>
+        <div class="form-field">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" autocomplete="current-password" required />
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Sign In</button>
+        </div>
+      </form>
+
+      <div id="auth-signed-in-box" class="hidden">
+        <p class="muted" id="auth-user-email"></p>
+        <button id="sign-out-btn" class="btn btn-secondary full-width">Sign Out</button>
+      </div>
+
+      <div class="settings-divider"></div>
+      <div class="settings-block">
+        <h3>Prep Countdown</h3>
+        <p class="muted small">Beats/seconds before each working set starts so you can get in position.</p>
+        <div class="prep-row">
+          <input type="number" id="prep-seconds-input" min="3" max="15" value="5" />
+          <span>seconds</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- App Scripts (ES Modules so Firebase CDN imports work cleanly without a bundler) -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

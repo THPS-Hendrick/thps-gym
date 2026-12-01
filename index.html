@@ -29,6 +29,32 @@
       </div>
     </header>
 
+    <!-- TRAINING PERIOD BAR (Session-Based, Not Calendar-Based) -->
+    <section id="period-bar" class="period-bar" role="button" tabindex="0" aria-label="Open Training Period settings">
+      <div class="period-bar-top">
+        <div class="period-bar-title-wrap">
+          <span id="period-badge" class="period-pill period-hypertrophy">Period 1 • Hypertrophy</span>
+          <span id="period-cycle-text" class="period-cycle-text">Cycle 1 of 4</span>
+        </div>
+        <span class="period-switch-hint">Switch ▾</span>
+      </div>
+      <div class="period-progress-row">
+        <div class="period-progress-track">
+          <div id="period-progress-fill" class="period-progress-fill" style="width: 0%;"></div>
+        </div>
+        <span id="period-session-count" class="period-session-count">0 / 24 sessions</span>
+      </div>
+    </section>
+
+    <!-- PERIOD COMPLETE BANNER (Appears when 24/24 sessions are completed) -->
+    <section id="period-complete-banner" class="period-complete-banner hidden">
+      <div>
+        <strong id="period-complete-title">🎉 Training Period Complete!</strong>
+        <p id="period-complete-sub" class="muted small">You completed all 24 sessions. Ready to advance?</p>
+      </div>
+      <button id="advance-period-banner-btn" class="btn btn-primary compact-btn">Next Period →</button>
+    </section>
+
     <!-- Main Navigation Tabs -->
     <nav class="main-tabs" role="tablist">
       <button class="tab-btn active" data-tab="workout" role="tab" aria-selected="true">Workout</button>
@@ -37,16 +63,19 @@
 
     <!-- WORKOUT VIEW -->
     <main id="view-workout" class="view active">
-      <!-- Day Selector -->
+      <!-- Session / Day Selector -->
       <section class="day-selector-wrap">
-        <div id="day-pills" class="day-pills" role="tablist" aria-label="Select workout day"></div>
+        <div id="day-pills" class="day-pills" role="tablist" aria-label="Select workout session"></div>
       </section>
 
       <!-- Day Summary Banner -->
       <section class="day-banner">
         <div class="day-banner-left">
-          <h2 id="day-title">Sunday — Upper A</h2>
-          <p id="day-subtitle" class="muted">Flat Bench & Chin-Up Volume</p>
+          <div class="day-title-row">
+            <h2 id="day-title">Day 1 — Upper A</h2>
+            <span id="day-next-badge" class="next-up-badge hidden">Next Up</span>
+          </div>
+          <p id="day-subtitle" class="muted">Upper Strength + Anti-Rotation</p>
         </div>
         <div class="day-banner-right">
           <div class="day-est-time">
@@ -56,6 +85,12 @@
           <button id="toggle-edit-mode-btn" class="chip-btn edit-toggle-btn" aria-pressed="false">✎ Edit</button>
         </div>
       </section>
+
+      <!-- Session Completion Action Row -->
+      <div id="session-status-bar" class="session-status-bar">
+        <span id="session-status-text" class="small muted">0 of 4 exercises logged this session</span>
+        <button id="complete-session-btn" class="chip-btn session-complete-btn">Mark Session Done ✓</button>
+      </div>
 
       <!-- Edit Mode Helper Banner -->
       <div id="edit-mode-banner" class="edit-mode-banner hidden">
@@ -128,12 +163,59 @@
         <div id="history-list" class="history-list"></div>
       </section>
     </main>
+
     <!-- Bottom Fail Wizard Trigger -->
     <footer class="app-footer">
       <button id="open-fail-wizard-btn" class="btn fail-wizard-trigger full-width">
         ⚡ Fail Wizard — Why did I miss my reps?
       </button>
     </footer>
+  </div>
+
+  <!-- TRAINING PERIOD MODAL -->
+  <div id="period-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="period-modal-title">
+    <div class="modal-surface period-surface">
+      <div class="modal-header">
+        <div>
+          <span class="pill-badge">12-Week Golf Periodization</span>
+          <h2 id="period-modal-title">Training Period</h2>
+        </div>
+        <button id="period-close-btn" class="icon-btn" aria-label="Close period modal">✕</button>
+      </div>
+
+      <p class="muted small" style="margin-bottom: 12px;">
+        Progress is <strong>session-based</strong> (4 cycles × 6 sessions = 24 sessions per period). Missing a calendar day never skips a workout—just pick up right where you left off.
+      </p>
+
+      <div id="period-cards" class="period-cards"></div>
+
+      <div class="settings-divider"></div>
+      <div class="period-cycle-controls">
+        <div>
+          <strong id="pm-progress-label" style="font-size: 0.9rem;">Current Progress: 0 / 24 sessions</strong>
+          <p class="muted small" id="pm-cycle-detail">Cycle 1 of 4 • 0 of 6 days done</p>
+        </div>
+        <button type="button" id="pm-advance-btn" class="btn btn-primary compact-btn">Advance Period →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERIOD COMPLETE CELEBRATION MODAL -->
+  <div id="period-done-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pd-title">
+    <div class="modal-surface">
+      <div class="modal-header">
+        <div>
+          <span class="pill-badge success">Block Completed</span>
+          <h2 id="pd-title">Period Complete!</h2>
+        </div>
+        <button id="pd-close-btn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p id="pd-body" class="muted" style="margin-bottom: 16px;"></p>
+      <div class="modal-actions">
+        <button type="button" id="pd-stay-btn" class="btn btn-secondary">Stay in Current</button>
+        <button type="button" id="pd-next-btn" class="btn btn-primary">Start Next Period →</button>
+      </div>
+    </div>
   </div>
 
   <!-- GUIDED METRONOME PLAYER MODAL -->
@@ -230,7 +312,7 @@
 
         <div class="form-field">
           <label for="log-notes">Notes (optional)</label>
-          <input type="text" id="log-notes" placeholder="e.g., Bar speed crisp, add 2.5kg next week" />
+          <input type="text" id="log-notes" placeholder="e.g., Last 2 reps slowed nicely, crisp form" />
         </div>
 
         <div class="modal-actions">
@@ -252,7 +334,6 @@
         <button id="ex-editor-close-btn" class="icon-btn" aria-label="Close editor">✕</button>
       </div>
 
-      <!-- Mode Tabs (shown when adding; hidden when editing an existing card) -->
       <div id="editor-mode-tabs" class="sub-tabs">
         <button type="button" class="sub-tab-btn active" data-editor-tab="library">Restore / Library</button>
         <button type="button" class="sub-tab-btn" data-editor-tab="custom">+ Create New</button>
@@ -270,7 +351,7 @@
       <form id="ex-editor-form" class="log-form hidden">
         <div class="form-field">
           <label for="ed-name">Exercise Name</label>
-          <input type="text" id="ed-name" placeholder="e.g., Weighted Dips or Zercher Squat" required />
+          <input type="text" id="ed-name" placeholder="e.g., Weighted Dips or Med Ball Slam" required />
         </div>
 
         <div class="form-grid">
@@ -282,6 +363,17 @@
             </select>
           </div>
           <div class="form-field">
+            <label for="ed-category">Progression Profile</label>
+            <select id="ed-category" class="select-input compact-select">
+              <option value="compound_upper">Barbell Upper (+2.5kg)</option>
+              <option value="compound_lower">Barbell Lower (+5kg)</option>
+              <option value="db_isolation">Dumbbell / Unilateral (+2kg)</option>
+              <option value="bodyweight">Bodyweight / Band</option>
+              <option value="power">Golf Power / Explosive</option>
+              <option value="cardio">Cardio / Conditioning</option>
+            </select>
+          </div>
+          <div class="form-field">
             <label for="ed-sets">Sets</label>
             <input type="number" id="ed-sets" min="1" max="30" step="1" value="3" required />
           </div>
@@ -290,12 +382,16 @@
             <input type="number" id="ed-reps" min="1" max="3600" step="1" value="8" required />
           </div>
           <div class="form-field">
-            <label for="ed-weight">Start Weight (kg)</label>
+            <label for="ed-weight">Weight (kg)</label>
             <input type="number" id="ed-weight" min="0" max="500" step="0.5" value="20" required />
           </div>
           <div class="form-field">
+            <label for="ed-max-weight">Equip Cap (kg, 0=none)</label>
+            <input type="number" id="ed-max-weight" min="0" max="500" step="1" value="100" />
+          </div>
+          <div class="form-field">
             <label for="ed-rpe">Target RPE (1–10)</label>
-            <input type="number" id="ed-rpe" min="1" max="10" step="0.5" value="7" required />
+            <input type="number" id="ed-rpe" min="1" max="10" step="0.5" value="7.5" required />
           </div>
           <div class="form-field">
             <label for="ed-rest">Rest Between Sets (s)</label>
@@ -305,12 +401,12 @@
 
         <div class="form-field" id="ed-tempo-wrap">
           <label for="ed-tempo">Metronome Tempo (seconds per rep)</label>
-          <input type="number" id="ed-tempo" min="2" max="10" step="0.5" value="4" required />
+          <input type="number" id="ed-tempo" min="1.5" max="10" step="0.5" value="4" required />
         </div>
 
         <div class="form-field">
           <label for="ed-cue">Form Cue / Notes (optional)</label>
-          <input type="text" id="ed-cue" placeholder="e.g., 3s lower, pause at bottom" />
+          <input type="text" id="ed-cue" placeholder="e.g., 3s lower, crisp drive up" />
         </div>
 
         <div class="modal-actions">
@@ -363,7 +459,6 @@
     </div>
   </div>
 
-
   <!-- FAIL WIZARD MODAL -->
   <div id="fail-wizard-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="fw-title">
     <div class="modal-surface fw-surface">
@@ -375,7 +470,6 @@
         <button id="fw-close-btn" class="icon-btn" aria-label="Close Fail Wizard">✕</button>
       </div>
 
-      <!-- Step 1: Rep Range -->
       <div class="fw-step">
         <span class="fw-step-label">1. What rep did you fail on?</span>
         <div class="fw-grid-4" id="fw-rep-group">
@@ -386,7 +480,6 @@
         </div>
       </div>
 
-      <!-- Step 2: Readiness -->
       <div class="fw-step">
         <span class="fw-step-label">2. How did you feel starting the set?</span>
         <div class="fw-grid-2" id="fw-state-group">
@@ -395,7 +488,6 @@
         </div>
       </div>
 
-      <!-- Step 3: Instant Result Card -->
       <div id="fw-result-wrap" class="fw-result-wrap hidden">
         <div class="fw-result-card">
           <h3 id="fw-result-heading" class="fw-result-heading"></h3>
@@ -414,7 +506,6 @@
           <div id="fw-rom-note" class="fw-rom-note hidden"></div>
         </div>
 
-        <!-- Optional 1-Tap Modifiers -->
         <div class="fw-refine-box">
           <span class="fw-refine-title">Optional — Tap to refine:</span>
 

@@ -250,7 +250,10 @@
 
       <!-- Live Tempo / Audio Controls -->
       <div class="player-toggles">
-        <button id="audio-toggle-btn" class="chip-btn active">🔊 Sound On</button>
+        <div class="audio-btn-group">
+          <button id="audio-toggle-btn" class="chip-btn active">🔊 On</button>
+          <button id="cue-mode-btn" class="chip-btn active" title="Toggle between Metronome beeps and Voice rep counting">🎵 Metronome</button>
+        </div>
         <div class="tempo-control" id="tempo-control-wrap">
           <button id="tempo-minus" class="mini-btn" aria-label="Faster tempo">−</button>
           <span id="tempo-display">4.0s/rep</span>

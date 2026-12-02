@@ -1487,3 +1487,15 @@ html, body {
   display: flex;
   gap: 10px;
 }
+
+
+/* Audio / Voice Mode Toggle Group */
+.audio-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.player-toggles {
+  flex-wrap: wrap;
+}

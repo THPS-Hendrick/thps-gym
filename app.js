@@ -558,9 +558,11 @@ state.selectedDayId = getNextUncompletedDayId();
 function loadSettings() {
   try {
     const raw = localStorage.getItem(LOCAL_SETTINGS_KEY);
-    return raw ? { prepSeconds: 5, ...JSON.parse(raw) } : { prepSeconds: 5 };
+    return raw
+      ? { prepSeconds: 5, cueMode: "metronome", ...JSON.parse(raw) }
+      : { prepSeconds: 5, cueMode: "metronome" };
   } catch {
-    return { prepSeconds: 5 };
+    return { prepSeconds: 5, cueMode: "metronome" };
   }
 }
 
@@ -1352,6 +1354,58 @@ class AudioMetronome {
     setTimeout(() => this.beep(659.25, 0.12, "sine", 0.35), 130);
     setTimeout(() => this.beep(783.99, 0.22, "sine", 0.45), 260);
   }
+
+  cancelSpeech() {
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  speak(text, rate = 1.08, pitch = 1.0) {
+    if (!this.enabled) return;
+    if (!("speechSynthesis" in window)) {
+      this.playRepComplete();
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(String(text));
+      utter.lang = "en-AU";
+      utter.rate = rate;
+      utter.pitch = pitch;
+      utter.volume = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      this.playRepComplete();
+    }
+  }
+
+  speakRep(currentRep, totalReps, isLastSet) {
+    if (isLastSet) {
+      const remaining = totalReps - currentRep + 1;
+      if (remaining === 4) {
+        this.speak("4 more, you've got this", 1.15, 1.05);
+        return;
+      }
+      if (remaining === 3) {
+        this.speak("3 more", 1.12, 1.05);
+        return;
+      }
+      if (remaining === 2) {
+        this.speak("2 more", 1.12, 1.08);
+        return;
+      }
+      if (remaining === 1) {
+        this.speak("Last one", 1.1, 1.12);
+        return;
+      }
+    }
+    this.speak(String(currentRep), 1.12, 1.0);
+  }
 }
 
 const audio = new AudioMetronome();
@@ -1421,14 +1475,24 @@ function openPlayer(ex) {
   document.getElementById("tempo-control-wrap").classList.toggle("hidden", target.type === "timed");
   document.getElementById("tempo-display").textContent = `${player.secPerRep.toFixed(1)}s/rep`;
   document.getElementById("player-pause-btn").textContent = "Pause";
+  updateCueModeBtnUI();
 
   document.getElementById("player-modal").classList.remove("hidden");
   startPhase("prep");
   loopPlayer();
 }
 
+function updateCueModeBtnUI() {
+  const btn = document.getElementById("cue-mode-btn");
+  if (!btn) return;
+  const isVoice = state.settings.cueMode === "voice";
+  btn.textContent = isVoice ? "🗣️ Voice" : "🎵 Metronome";
+  btn.classList.toggle("active", isVoice);
+}
+
 function closePlayer() {
   player.active = false;
+  audio.cancelSpeech();
   if (player.rafId) cancelAnimationFrame(player.rafId);
   releaseWakeLock();
   document.getElementById("player-modal").classList.add("hidden");
@@ -1579,12 +1643,20 @@ function updatePlayerUI() {
       if (totalBeatIdx !== player.lastBeatIndex) {
         player.lastBeatIndex = totalBeatIdx;
         const isAccent = ex.category === "power" ? beatWithinRep === 0 : beatWithinRep === beatsPerRep - 1;
+        const isVoiceMode = state.settings.cueMode === "voice";
         if (isAccent) {
-          audio.playRepComplete();
+          if (isVoiceMode) {
+            const isLastSet = player.currentSet >= ex.sets;
+            audio.speakRep(currentRep, ex.reps, isLastSet);
+          } else {
+            audio.playRepComplete();
+          }
           triggerRingPop();
           highlightBeatDot(beatWithinRep, true);
         } else {
-          audio.playSubBeat();
+          if (!isVoiceMode) {
+            audio.playSubBeat();
+          }
           highlightBeatDot(beatWithinRep, false);
         }
       }
@@ -1612,7 +1684,7 @@ function advancePlayerPhase() {
 
     if (player.currentSet >= ex.sets) {
       audio.playWorkoutComplete();
-      finishPlayerAndOpenLog();
+      finishPlayerAndOpenLog(true);
     } else {
       audio.playSetComplete();
       startPhase("rest");
@@ -1623,13 +1695,13 @@ function advancePlayerPhase() {
   }
 }
 
-function finishPlayerAndOpenLog() {
+function finishPlayerAndOpenLog(fromAutoComplete = false) {
   const ex = player.exercise;
   const elapsedSec = Math.max(1, Math.round((Date.now() - player.startedAtMs) / 1000));
 
   let setsDone = player.setsCompleted;
   const repsList = [...player.totalRepsAcrossSets];
-  if (player.phase === "work" && player.repsCompletedInCurrentSet > 0) {
+  if (!fromAutoComplete && player.phase === "work" && player.repsCompletedInCurrentSet > 0) {
     setsDone += 1;
     repsList.push(player.repsCompletedInCurrentSet);
   }
@@ -2571,23 +2643,37 @@ function wireEvents() {
   document.getElementById("player-close-btn").addEventListener("click", closePlayer);
   document.getElementById("player-pause-btn").addEventListener("click", () => {
     player.paused = !player.paused;
+    if (player.paused) audio.cancelSpeech();
     player.lastTickStamp = performance.now();
     document.getElementById("player-pause-btn").textContent = player.paused ? "Resume" : "Pause";
   });
-  document.getElementById("player-skip-btn").addEventListener("click", () => advancePlayerPhase());
+  document.getElementById("player-skip-btn").addEventListener("click", () => {
+    audio.cancelSpeech();
+    advancePlayerPhase();
+  });
   document.getElementById("player-add-rest-btn").addEventListener("click", () => {
     if (player.phase === "rest") {
       player.phaseDurationMs += 15000;
       showToast("+15s added to rest");
     }
   });
-  document.getElementById("player-finish-early-btn").addEventListener("click", finishPlayerAndOpenLog);
+  document.getElementById("player-finish-early-btn").addEventListener("click", () => finishPlayerAndOpenLog(false));
 
   const audioBtn = document.getElementById("audio-toggle-btn");
   audioBtn.addEventListener("click", () => {
     audio.enabled = !audio.enabled;
-    audioBtn.textContent = audio.enabled ? "🔊 Sound On" : "🔇 Muted";
+    if (!audio.enabled) audio.cancelSpeech();
+    audioBtn.textContent = audio.enabled ? "🔊 On" : "🔇 Muted";
     audioBtn.classList.toggle("active", audio.enabled);
+  });
+
+  const cueModeBtn = document.getElementById("cue-mode-btn");
+  cueModeBtn.addEventListener("click", () => {
+    state.settings.cueMode = state.settings.cueMode === "voice" ? "metronome" : "voice";
+    saveSettings();
+    updateCueModeBtnUI();
+    audio.cancelSpeech();
+    showToast(state.settings.cueMode === "voice" ? "Voice rep counting enabled" : "Metronome beeps enabled");
   });
 
   document.getElementById("tempo-minus").addEventListener("click", () => {

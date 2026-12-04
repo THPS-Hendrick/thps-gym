@@ -16,7 +16,8 @@
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-left">
-        <h1>Strength Journal</h1>
+        <button id="back-home-btn" class="icon-btn back-btn hidden" title="Back to Menu" aria-label="Back to Menu">←</button>
+        <h1 id="header-title">Strength Journal</h1>
         <span id="sync-badge" class="sync-badge local">Local Mode</span>
       </div>
       <div class="header-actions">
@@ -29,6 +30,44 @@
       </div>
     </header>
 
+    <!-- FRONT MENU (HOME SCREEN) -->
+    <section id="section-home" class="app-section active">
+      <div class="home-intro">
+        <h2>Choose Today's Session</h2>
+        <p class="muted">Stick to your periodized golf strength block, or jump into a fun conditioning challenge.</p>
+      </div>
+
+      <div class="home-menu-grid">
+        <article class="menu-card menu-card-strength" id="menu-open-plan" role="button" tabindex="0">
+          <div class="menu-card-top">
+            <span id="home-period-pill" class="period-pill period-hypertrophy">Period 1 • Hypertrophy</span>
+            <span class="menu-arrow">→</span>
+          </div>
+          <h3>Periodized Strength Plan</h3>
+          <p id="home-next-session" class="muted">Next Up: Day 1 — Upper A</p>
+          <div class="menu-card-footer">
+            <span id="home-period-progress" class="menu-meta">0 / 24 sessions complete</span>
+            <span class="menu-cta">Open Plan</span>
+          </div>
+        </article>
+
+        <article class="menu-card menu-card-fun" id="menu-open-fun" role="button" tabindex="0">
+          <div class="menu-card-top">
+            <span class="pill-badge success">Fun & Simple</span>
+            <span class="menu-arrow">→</span>
+          </div>
+          <h3>Fun Workouts</h3>
+          <p class="muted">Infinite-round AMRAPs and quick bodyweight challenges with hands-free counting.</p>
+          <div class="menu-card-footer">
+            <span id="home-sydney-best" class="menu-meta">Includes: The Sydney</span>
+            <span class="menu-cta fun-cta">Open Fun Menu</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- REGULAR PERIODIZED STRENGTH PLAN SECTION -->
+    <div id="section-plan" class="app-section">
     <!-- TRAINING PERIOD BAR (Session-Based, Not Calendar-Based) -->
     <section id="period-bar" class="period-bar" role="button" tabindex="0" aria-label="Open Training Period settings">
       <div class="period-bar-top">
@@ -163,6 +202,105 @@
         <div id="history-list" class="history-list"></div>
       </section>
     </main>
+
+    </div><!-- /#section-plan -->
+
+    <!-- FUN & SIMPLE WORKOUTS SECTION -->
+    <section id="section-fun" class="app-section">
+      <div class="day-banner fun-banner">
+        <div>
+          <span class="pill-badge success">Infinite Rounds</span>
+          <h2 style="margin-top: 4px;">The Sydney Workout</h2>
+          <p class="muted">Pull-ups → Push-ups → Squats → Repeat until failure.</p>
+        </div>
+      </div>
+
+      <!-- Sydney Setup Card -->
+      <div class="card sydney-setup-card">
+        <div class="syd-setup-head">
+          <h3>Rep Scheme per Round</h3>
+          <button type="button" id="syd-setup-cue-btn" class="chip-btn">🎵 Metronome</button>
+        </div>
+
+        <div class="syd-presets">
+          <button type="button" class="fw-chip" data-syd-preset="3-8-12">Scaled (3/8/12)</button>
+          <button type="button" class="fw-chip" data-syd-preset="4-9-14">Mid (4/9/14)</button>
+          <button type="button" class="fw-chip" data-syd-preset="5-10-15">Classic (5/10/15)</button>
+        </div>
+
+        <div class="syd-steppers">
+          <div class="syd-stepper-row">
+            <div>
+              <strong>Pull-ups</strong>
+              <span class="muted small">Station 1</span>
+            </div>
+            <div class="stepper-ctrl">
+              <button type="button" id="syd-pullups-minus" class="mini-btn">−</button>
+              <span id="syd-pullups-val" class="stepper-val">3</span>
+              <button type="button" id="syd-pullups-plus" class="mini-btn">+</button>
+            </div>
+          </div>
+
+          <div class="syd-stepper-row">
+            <div>
+              <strong>Push-ups</strong>
+              <span class="muted small">Station 2</span>
+            </div>
+            <div class="stepper-ctrl">
+              <button type="button" id="syd-pushups-minus" class="mini-btn">−</button>
+              <span id="syd-pushups-val" class="stepper-val">8</span>
+              <button type="button" id="syd-pushups-plus" class="mini-btn">+</button>
+            </div>
+          </div>
+
+          <div class="syd-stepper-row">
+            <div>
+              <strong>Squats</strong>
+              <span class="muted small">Station 3</span>
+            </div>
+            <div class="stepper-ctrl">
+              <button type="button" id="syd-squats-minus" class="mini-btn">−</button>
+              <span id="syd-squats-val" class="stepper-val">12</span>
+              <button type="button" id="syd-squats-plus" class="mini-btn">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="syd-timing-grid">
+          <div class="syd-timing-item">
+            <span class="muted small">Switch Buffer</span>
+            <div class="stepper-ctrl">
+              <button type="button" id="syd-transition-minus" class="mini-btn">−</button>
+              <span id="syd-transition-val" class="stepper-val-sm">6s</span>
+              <button type="button" id="syd-transition-plus" class="mini-btn">+</button>
+            </div>
+          </div>
+          <div class="syd-timing-item">
+            <span class="muted small">Rep Pace</span>
+            <div class="stepper-ctrl">
+              <button type="button" id="syd-pace-minus" class="mini-btn">−</button>
+              <span id="syd-pace-val" class="stepper-val-sm">2.5s</span>
+              <button type="button" id="syd-pace-plus" class="mini-btn">+</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="start-sydney-btn" class="btn btn-primary full-width" style="margin-top: 14px;">
+          ▶ Start Sydney Workout
+        </button>
+      </div>
+
+      <!-- Sydney History Card -->
+      <div class="card history-card">
+        <div class="history-header">
+          <h3>Sydney Scores</h3>
+          <span id="syd-best-badge" class="done-badge">No attempts yet</span>
+        </div>
+        <div id="syd-history-list" class="history-list"></div>
+      </div>
+    </section>
 
     <!-- Bottom Fail Wizard Trigger -->
     <footer class="app-footer">
@@ -535,6 +673,108 @@
           <button type="button" id="fw-done-btn" class="btn btn-primary">Got It</button>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- SYDNEY INFINITE-LOOP PLAYER MODAL -->
+  <div id="sydney-player-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="syd-ex-heading">
+    <div class="modal-surface player-surface">
+      <div class="player-top">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="syd-round-badge" class="pill-badge success">Round 1</span>
+            <span id="syd-elapsed-clock" class="syd-clock">0:00</span>
+          </div>
+          <h2 id="syd-ex-heading">Pull-ups</h2>
+          <p id="syd-player-scheme" class="muted">3 Pull-ups • 8 Push-ups • 12 Squats</p>
+        </div>
+        <button id="syd-player-close-btn" class="icon-btn" aria-label="Close Sydney player">✕</button>
+      </div>
+
+      <div class="metronome-stage">
+        <div id="syd-pulse-ring" class="pulse-ring phase-prep">
+          <svg class="progress-svg" viewBox="0 0 220 220">
+            <circle class="ring-bg" cx="110" cy="110" r="98"></circle>
+            <circle id="syd-ring-progress" class="ring-fg" cx="110" cy="110" r="98"></circle>
+          </svg>
+          <div class="ring-center">
+            <span id="syd-phase-label" class="phase-label">GET IN POSITION</span>
+            <div id="syd-big-counter" class="big-counter">5</div>
+            <span id="syd-sub-counter" class="sub-counter">Round 1 • Pull-ups</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-toggles">
+        <div class="audio-btn-group">
+          <button id="syd-audio-btn" class="chip-btn active">🔊 On</button>
+          <button id="syd-player-cue-btn" class="chip-btn active">🎵 Metronome</button>
+        </div>
+        <div class="tempo-control">
+          <button id="syd-player-tempo-minus" class="mini-btn" aria-label="Faster pace">−</button>
+          <span id="syd-tempo-display">2.5s/rep</span>
+          <button id="syd-player-tempo-plus" class="mini-btn" aria-label="Slower pace">+</button>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <button id="syd-pause-btn" class="btn btn-secondary">Pause</button>
+        <button id="syd-skip-btn" class="btn btn-primary">Next Station →</button>
+      </div>
+
+      <button type="button" id="syd-stop-btn" class="btn btn-danger full-width" style="margin-top: 10px;">
+        ⏹ Stop / Failed — Save Score
+      </button>
+    </div>
+  </div>
+
+  <!-- SYDNEY LOG SCORE MODAL -->
+  <div id="sydney-log-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="syd-log-title">
+    <div class="modal-surface log-surface">
+      <div class="modal-header">
+        <div>
+          <span class="pill-badge success">Sydney Finished</span>
+          <h2 id="syd-log-title">Save Sydney Score</h2>
+          <p class="muted small">Scheme: <strong id="syd-log-scheme">3 / 8 / 12</strong></p>
+        </div>
+        <button id="syd-log-close-btn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="syd-log-form" class="log-form">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="syd-log-rounds">Full Rounds Completed</label>
+            <input type="number" id="syd-log-rounds" min="0" max="200" step="1" required />
+          </div>
+          <div class="form-field">
+            <label for="syd-log-duration">Total Time (sec)</label>
+            <input type="number" id="syd-log-duration" min="1" max="14400" step="1" required />
+          </div>
+          <div class="form-field">
+            <label for="syd-log-partial-ex">Partial Station</label>
+            <select id="syd-log-partial-ex" class="select-input compact-select">
+              <option value="Pull-ups">Pull-ups</option>
+              <option value="Push-ups">Push-ups</option>
+              <option value="Squats">Squats</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="syd-log-partial-reps">Extra Reps Done</label>
+            <input type="number" id="syd-log-partial-reps" min="0" max="100" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="syd-log-notes">Notes (optional)</label>
+          <input type="text" id="syd-log-notes" placeholder="e.g., Grip gave out on Round 6 pull-ups" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="syd-log-cancel-btn" class="btn btn-secondary">Discard</button>
+          <button type="submit" class="btn btn-primary">Save Score</button>
+        </div>
+      </form>
     </div>
   </div>
 

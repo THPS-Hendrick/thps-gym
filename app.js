@@ -1,4 +1,6 @@
 import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
+import { audio } from "./audio.js";
+import { initSydney, fetchSydneyCloudLogs, getSydneyBestSummary, syncSydneyCueUI } from "./sydney.js";
 
 // ============================================================
 // 1. TRAINING PERIODS (Session-Based: 4 Cycles × 6 Sessions = 24)
@@ -719,6 +721,7 @@ async function initFirebaseIfConfigured() {
         updateSyncBadge("Cloud Synced", true);
         await fetchCloudRoutineState();
         await fetchCloudLogs();
+        await fetchSydneyCloudLogs();
       } else {
         updateSyncBadge("Sign In to Sync", false);
       }
@@ -1299,116 +1302,8 @@ function slugifyId(name) {
   return `${base || "exercise"}_${Date.now().toString(36)}`;
 }
 
-// ============================================================
-// 7. WEB AUDIO METRONOME ENGINE
-// ============================================================
-class AudioMetronome {
-  constructor() {
-    this.ctx = null;
-    this.enabled = true;
-  }
+// Audio engine imported from ./audio.js
 
-  unlock() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
-    }
-    if (this.ctx && this.ctx.state === "suspended") {
-      this.ctx.resume();
-    }
-  }
-
-  beep(freq = 660, duration = 0.08, type = "sine", volume = 0.35) {
-    if (!this.enabled) return;
-    this.unlock();
-    if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + duration + 0.02);
-  }
-
-  playPrepTick() { this.beep(440, 0.07, "triangle", 0.3); }
-  playGoChime() { this.beep(880, 0.16, "sine", 0.45); }
-  playSubBeat() { this.beep(520, 0.05, "triangle", 0.2); }
-  playRepComplete() { this.beep(784, 0.12, "sine", 0.42); }
-  playSetComplete() {
-    this.beep(660, 0.1, "sine", 0.35);
-    setTimeout(() => this.beep(990, 0.18, "sine", 0.4), 120);
-  }
-  playWorkoutComplete() {
-    this.beep(523.25, 0.12, "sine", 0.35);
-    setTimeout(() => this.beep(659.25, 0.12, "sine", 0.35), 130);
-    setTimeout(() => this.beep(783.99, 0.22, "sine", 0.45), 260);
-  }
-
-  cancelSpeech() {
-    if ("speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // Ignore
-      }
-    }
-  }
-
-  speak(text, rate = 1.08, pitch = 1.0) {
-    if (!this.enabled) return;
-    if (!("speechSynthesis" in window)) {
-      this.playRepComplete();
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(String(text));
-      utter.lang = "en-AU";
-      utter.rate = rate;
-      utter.pitch = pitch;
-      utter.volume = 1.0;
-      window.speechSynthesis.speak(utter);
-    } catch {
-      this.playRepComplete();
-    }
-  }
-
-  speakRep(currentRep, totalReps, isLastSet) {
-    if (isLastSet) {
-      const remaining = totalReps - currentRep + 1;
-      if (remaining === 4) {
-        this.speak("4 more, you've got this", 1.15, 1.05);
-        return;
-      }
-      if (remaining === 3) {
-        this.speak("3 more", 1.12, 1.05);
-        return;
-      }
-      if (remaining === 2) {
-        this.speak("2 more", 1.12, 1.08);
-        return;
-      }
-      if (remaining === 1) {
-        this.speak("Last one", 1.1, 1.12);
-        return;
-      }
-    }
-    this.speak(String(currentRep), 1.12, 1.0);
-  }
-}
-
-const audio = new AudioMetronome();
 
 // ============================================================
 // 8. GUIDED EXERCISE PLAYER (Metronome + Rep Counter + Rest)
@@ -1955,7 +1850,60 @@ async function resetCurrentDayToDefault() {
 // ============================================================
 // 11. RENDERING WORKOUT VIEW & PROGRESS CHARTS
 // ============================================================
+let activeSection = "home"; // "home" | "plan" | "fun"
+
+function navigateToSection(sectionName) {
+  activeSection = sectionName;
+  document.getElementById("section-home").classList.toggle("active", sectionName === "home");
+  document.getElementById("section-plan").classList.toggle("active", sectionName === "plan");
+  document.getElementById("section-fun").classList.toggle("active", sectionName === "fun");
+
+  const backBtn = document.getElementById("back-home-btn");
+  const titleEl = document.getElementById("header-title");
+  if (sectionName === "home") {
+    backBtn.classList.add("hidden");
+    titleEl.textContent = "Strength Journal";
+    renderHomeCards();
+  } else if (sectionName === "plan") {
+    backBtn.classList.remove("hidden");
+    titleEl.textContent = "Strength Plan";
+  } else if (sectionName === "fun") {
+    backBtn.classList.remove("hidden");
+    titleEl.textContent = "Fun Workouts";
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function renderHomeCards() {
+  const period = getActivePeriod();
+  const doneCount = getCompletedSessionsInPeriod();
+  const totalCount = getTotalSessionsPerPeriod();
+  const nextDayId = getNextUncompletedDayId();
+  const nextDay = state.plan.find((d) => d.id === nextDayId) || state.plan[0];
+
+  const pill = document.getElementById("home-period-pill");
+  if (pill) {
+    pill.textContent = period.badge;
+    pill.className = `period-pill period-${period.id}`;
+  }
+  const nextEl = document.getElementById("home-next-session");
+  if (nextEl) {
+    nextEl.textContent = state.periodState.periodCompletePending
+      ? "🎉 Period complete — tap to advance!"
+      : `Next Up: ${nextDay.short} — ${nextDay.tag}`;
+  }
+  const progEl = document.getElementById("home-period-progress");
+  if (progEl) {
+    progEl.textContent = `${doneCount} / ${totalCount} sessions complete`;
+  }
+  const sydBest = document.getElementById("home-sydney-best");
+  if (sydBest) {
+    sydBest.textContent = getSydneyBestSummary();
+  }
+}
+
 function renderAll() {
+  renderHomeCards();
   renderPeriodBar();
   renderDayPills();
   renderWorkoutDay();
@@ -2667,13 +2615,40 @@ function wireEvents() {
     audioBtn.classList.toggle("active", audio.enabled);
   });
 
-  const cueModeBtn = document.getElementById("cue-mode-btn");
-  cueModeBtn.addEventListener("click", () => {
+  function toggleGlobalCueMode() {
     state.settings.cueMode = state.settings.cueMode === "voice" ? "metronome" : "voice";
     saveSettings();
     updateCueModeBtnUI();
+    syncSydneyCueUI();
     audio.cancelSpeech();
     showToast(state.settings.cueMode === "voice" ? "Voice rep counting enabled" : "Metronome beeps enabled");
+  }
+
+  const cueModeBtn = document.getElementById("cue-mode-btn");
+  cueModeBtn.addEventListener("click", toggleGlobalCueMode);
+
+  // Front Menu navigation
+  const openPlanCard = document.getElementById("menu-open-plan");
+  openPlanCard.addEventListener("click", () => navigateToSection("plan"));
+  openPlanCard.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigateToSection("plan"); }
+  });
+
+  const openFunCard = document.getElementById("menu-open-fun");
+  openFunCard.addEventListener("click", () => navigateToSection("fun"));
+  openFunCard.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigateToSection("fun"); }
+  });
+
+  document.getElementById("back-home-btn").addEventListener("click", () => navigateToSection("home"));
+
+  // Initialize Sydney Fun Workout module
+  initSydney({
+    getSettings: () => state.settings,
+    onToggleCueMode: toggleGlobalCueMode,
+    showToast,
+    getFirebase: () => state.firebase,
+    onLogsChanged: renderHomeCards
   });
 
   document.getElementById("tempo-minus").addEventListener("click", () => {

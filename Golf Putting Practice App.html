@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1210" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>GreenPace — Putting Slope & 2:1 Tempo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEME TOKENS (High-Contrast Outdoor Dark Turf Theme)
+       ========================================================================== */
+    :root {
+      --bg-base: #0a100e;
+      --bg-surface: #121c18;
+      --bg-surface-elevated: #192722;
+      --border-subtle: #243830;
+      --border-strong: #345045;
+      --text-primary: #f4f7f5;
+      --text-secondary: #9cb0a7;
+      --text-muted: #657a71;
+      --accent-green: #10b981;
+      --accent-green-bright: #34d399;
+      --accent-green-dim: rgba(16, 185, 129, 0.16);
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.4;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       LAYOUT SHELL
+       ========================================================================== */
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px 24px;
+      gap: 14px;
+    }
+
+    /* Header & Status Bar */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 12px var(--accent-green);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .status-pill.active {
+      color: var(--accent-green-bright);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: var(--accent-green-dim);
+    }
+
+    /* Navigation Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 12px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Mode Panels */
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    /* Cards & Readout Grid */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .metric-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+    }
+
+    .metric-dir {
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-green-dim);
+      color: var(--accent-green-bright);
+    }
+
+    .metric-dir.neutral {
+      background: rgba(156, 176, 167, 0.12);
+      color: var(--text-secondary);
+    }
+
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Canvas Containers */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #080d0b;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .level-canvas-wrap {
+      aspect-ratio: 1 / 1;
+      max-height: 330px;
+      margin: 0 auto;
+    }
+
+    .tempo-canvas-wrap {
+      height: 190px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 15px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      border-color: var(--accent-green-bright);
+      color: #04130d;
+    }
+
+    .btn-primary.running {
+      background: var(--accent-red);
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Preset Pills & Sliders */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 6px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent-green);
+      background: var(--accent-green-dim);
+      color: var(--text-primary);
+    }
+
+    .preset-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .preset-time {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .preset-btn.active .preset-time {
+      color: var(--accent-green-bright);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      color: var(--accent-green-bright);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-green-bright);
+      border: 2px solid #04130d;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Desktop Fallback Simulator Panel */
+    .sim-box {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px dashed var(--border-strong);
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+
+    .sim-box.visible {
+      display: flex;
+    }
+
+    .banner-msg {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface-elevated);
+      border-left: 3px solid var(--accent-amber);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .phase-badge {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(18, 28, 24, 0.88);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Bar -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1 class="brand-title">GreenPace</h1>
+      </div>
+      <div id="wakeStatus" class="status-pill" title="Screen Wake Lock Status">
+        <span>Screen Lock: Off</span>
+      </div>
+    </header>
+
+    <!-- Mode Switcher Tabs -->
+    <nav class="tab-bar" role="tablist">
+      <button id="tabReader" class="tab-btn active" role="tab" aria-selected="true">Green Reader</button>
+      <button id="tabTempo" class="tab-btn" role="tab" aria-selected="false">2:1 Tempo Pacer</button>
+    </nav>
+
+    <!-- ======================================================================
+         MODE 1: GREEN READER (SPIRIT LEVEL)
+         ====================================================================== -->
+    <section id="panelReader" class="panel active" role="tabpanel">
+      <!-- Slope & Break Numeric Readouts -->
+      <div class="readout-grid">
+        <div class="metric-box">
+          <span class="metric-label">Break (Side Slope)</span>
+          <div class="metric-main">
+            <span id="breakPct" class="metric-value">0.0%</span>
+            <span id="breakDir" class="metric-dir neutral">FLAT</span>
+          </div>
+          <span id="breakDeg" class="metric-sub">0.00° roll</span>
+        </div>
+
+        <div class="metric-box">
+          <span class="metric-label">Grade (Up / Down)</span>
+          <div class="metric-main">
+            <span id="slopePct" class="metric-value">0.0%</span>
+            <span id="slopeDir" class="metric-dir neutral">LEVEL</span>
+          </div>
+          <span id="slopeDeg" class="metric-sub">0.00° pitch</span>
+        </div>
+      </div>
+
+      <!-- Circular Spirit Level Canvas -->
+      <div class="canvas-wrap level-canvas-wrap">
+        <span id="sensorBadge" class="phase-badge">Sensors Idle</span>
+        <canvas id="levelCanvas"></canvas>
+      </div>
+
+      <!-- Sensor Controls -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="btn-row">
+          <button id="btnStartSensors" class="btn btn-primary">Start Sensors</button>
+          <button id="btnZeroLevel" class="btn" disabled>Calibrate / Zero</button>
+        </div>
+
+        <div id="sensorNotice" class="banner-msg" style="display: none;"></div>
+
+        <!-- Fallback Simulation Sliders (Auto-shown on desktop / no-gyro devices) -->
+        <div id="simBox" class="sim-box">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--accent-amber); text-transform: uppercase; letter-spacing: 0.04em;">
+            Desktop Sensor Simulator
+          </div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Simulate Left / Right Break (Gamma)</span>
+              <span id="simGammaVal" class="slider-val">0.0°</span>
+            </div>
+            <input id="simGamma" type="range" min="-8" max="8" step="0.1" value="0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Simulate Uphill / Downhill (Beta)</span>
+              <span id="simBetaVal" class="slider-val">0.0°</span>
+            </div>
+            <input id="simBeta" type="range" min="-8" max="8" step="0.1" value="0" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODE 2: 2:1 PUTTING TEMPO PACER
+         ====================================================================== -->
+    <section id="panelTempo" class="panel" role="tabpanel">
+      <!-- Tempo Visual Track Canvas -->
+      <div class="canvas-wrap tempo-canvas-wrap">
+        <span id="tempoPhaseBadge" class="phase-badge">Ready • 2:1 Ratio</span>
+        <canvas id="tempoCanvas"></canvas>
+      </div>
+
+      <!-- Tempo Timing Readout -->
+      <div class="readout-grid">
+        <div class="metric-box">
+          <span class="metric-label">Backswing (2x)</span>
+          <div class="metric-main">
+            <span id="backswingReadout" class="metric-value">0.70s</span>
+            <span class="metric-dir">2 PART</span>
+          </div>
+          <span class="metric-sub">Address → Apex</span>
+        </div>
+
+        <div class="metric-box">
+          <span class="metric-label">Downswing (1x)</span>
+          <div class="metric-main">
+            <span id="downswingReadout" class="metric-value">0.35s</span>
+            <span class="metric-dir">1 PART</span>
+          </div>
+          <span class="metric-sub">Apex → Impact</span>
+        </div>
+      </div>
+
+      <!-- Tempo Controls Card -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 14px;">
+        <!-- Presets -->
+        <div>
+          <div class="slider-header" style="margin-bottom: 8px;">
+            <span>Tour Tempo Presets (Back / Down)</span>
+          </div>
+          <div class="preset-grid">
+            <button class="preset-btn" data-total="0.90">
+              <span class="preset-name">Fast 18/9</span>
+              <span class="preset-time">0.60s / 0.30s</span>
+            </button>
+            <button class="preset-btn active" data-total="1.05">
+              <span class="preset-name">Tour 21/10.5</span>
+              <span class="preset-time">0.70s / 0.35s</span>
+            </button>
+            <button class="preset-btn" data-total="1.20">
+              <span class="preset-name">Smooth 24/12</span>
+              <span class="preset-time">0.80s / 0.40s</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fine-Tune Total Stroke Slider -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Total Stroke Time (Address to Impact)</span>
+            <span id="totalTimeVal" class="slider-val">1.05s</span>
+          </div>
+          <input id="totalTimeSlider" type="range" min="0.75" max="1.50" step="0.03" value="1.05" />
+        </div>
+
+        <!-- Start/Stop & Sound Toggle -->
+        <div class="btn-row">
+          <button id="btnToggleTempo" class="btn btn-primary">Start Pacer</button>
+          <button id="btnToggleSound" class="btn">Sound: ON</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * GreenPace — Putting Slope Reader & 2:1 Tempo Pacer
+     * Self-contained client-side application using DeviceOrientationEvent,
+     * HTML5 Canvas 2D, Web Audio API, and Screen Wake Lock API.
+     */
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. STATE & CONFIGURATION
+         ====================================================================== */
+      const state = {
+        activeTab: 'reader', // 'reader' | 'tempo'
+        wakeLock: null,
+
+        // Green Reader (Spirit Level) State
+        sensorsActive: false,
+        usingSimulation: false,
+        rawBeta: 0,      // Front-to-back tilt in degrees
+        rawGamma: 0,     // Left-to-right tilt in degrees
+        offsetBeta: 0,   // Calibration zero offset
+        offsetGamma: 0,  // Calibration zero offset
+        smoothBeta: 0,   // Low-pass filtered beta for jitter-free bubble
+        smoothGamma: 0,  // Low-pass filtered gamma for jitter-free bubble
+
+        // 2:1 Tempo Pacer State
+        tempoRunning: false,
+        soundEnabled: true,
+        totalStrokeTime: 1.05, // Seconds from address to impact (2T + 1T = 3T)
+        pauseDuration: 1.25,   // Seconds pause between reps
+        repStartTime: 0,
+        lastCueTriggered: '',  // Prevents double-firing audio cues
+        putterPos: 0,          // Normalized track position: 0 = ball, -1 = apex, +0.55 = follow-through
+        currentPhaseLabel: 'Ready • 2:1 Ratio',
+        impactFlash: 0         // Visual pulse intensity at impact (0..1)
+      };
+
+      /* ======================================================================
+         2. DOM ELEMENT REFERENCES
+         ====================================================================== */
+      const el = {
+        wakeStatus: document.getElementById('wakeStatus'),
+        tabReader: document.getElementById('tabReader'),
+        tabTempo: document.getElementById('tabTempo'),
+        panelReader: document.getElementById('panelReader'),
+        panelTempo: document.getElementById('panelTempo'),
+
+        // Reader elements
+        breakPct: document.getElementById('breakPct'),
+        breakDir: document.getElementById('breakDir'),
+        breakDeg: document.getElementById('breakDeg'),
+        slopePct: document.getElementById('slopePct'),
+        slopeDir: document.getElementById('slopeDir'),
+        slopeDeg: document.getElementById('slopeDeg'),
+        sensorBadge: document.getElementById('sensorBadge'),
+        levelCanvas: document.getElementById('levelCanvas'),
+        btnStartSensors: document.getElementById('btnStartSensors'),
+        btnZeroLevel: document.getElementById('btnZeroLevel'),
+        sensorNotice: document.getElementById('sensorNotice'),
+        simBox: document.getElementById('simBox'),
+        simGamma: document.getElementById('simGamma'),
+        simGammaVal: document.getElementById('simGammaVal'),
+        simBeta: document.getElementById('simBeta'),
+        simBetaVal: document.getElementById('simBetaVal'),
+
+        // Tempo elements
+        tempoCanvas: document.getElementById('tempoCanvas'),
+        tempoPhaseBadge: document.getElementById('tempoPhaseBadge'),
+        backswingReadout: document.getElementById('backswingReadout'),
+        downswingReadout: document.getElementById('downswingReadout'),
+        presetBtns: document.querySelectorAll('.preset-btn'),
+        totalTimeSlider: document.getElementById('totalTimeSlider'),
+        totalTimeVal: document.getElementById('totalTimeVal'),
+        btnToggleTempo: document.getElementById('btnToggleTempo'),
+        btnToggleSound: document.getElementById('btnToggleSound')
+      };
+
+      /* ======================================================================
+         3. SCREEN WAKE LOCK API (Keeps screen awake on the green)
+         ====================================================================== */
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          if (state.wakeLock !== null) return;
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          el.wakeStatus.classList.add('active');
+          el.wakeStatus.innerHTML = '<span>Screen Lock: On</span>';
+
+          state.wakeLock.addEventListener('release', () => {
+            state.wakeLock = null;
+            el.wakeStatus.classList.remove('active');
+            el.wakeStatus.innerHTML = '<span>Screen Lock: Off</span>';
+          });
+        } catch (err) {
+          // Silently ignore if low battery or unsupported in current frame
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && (state.sensorsActive || state.tempoRunning)) {
+          requestWakeLock();
+        }
+      });
+
+      /* ======================================================================
+         4. WEB AUDIO API (Synthesized Zero-Latency Putting Cues)
+         ====================================================================== */
+      let audioCtx = null;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      /**
+       * Plays a clean synthesized tone for putting checkpoints:
+       * 'takeaway' -> subtle low woodblock/sine tick
+       * 'apex'     -> mid-pitch transition ping
+       * 'impact'   -> crisp high harmonic strike tone
+       */
+      function playCueTone(type) {
+        if (!state.soundEnabled) return;
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'takeaway') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now); // A4
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'apex') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now); // D5
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.095);
+        } else if (type === 'impact') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now); // A5
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.11);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.32, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        }
+      }
+
+      /* ======================================================================
+         5. TAB NAVIGATION
+         ====================================================================== */
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        const isReader = tabName === 'reader';
+
+        el.tabReader.classList.toggle('active', isReader);
+        el.tabReader.setAttribute('aria-selected', String(isReader));
+        el.panelReader.classList.toggle('active', isReader);
+
+        el.tabTempo.classList.toggle('active', !isReader);
+        el.tabTempo.setAttribute('aria-selected', String(!isReader));
+        el.panelTempo.classList.toggle('active', !isReader);
+
+        resizeCanvases();
+      }
+
+      el.tabReader.addEventListener('click', () => switchTab('reader'));
+      el.tabTempo.addEventListener('click', () => switchTab('tempo'));
+
+      /* ======================================================================
+         6. GREEN READER (DEVICE ORIENTATION & SPIRIT LEVEL)
+         ====================================================================== */
+      function handleDeviceOrientation(event) {
+        if (event.beta === null || event.gamma === null) return;
+        state.rawBeta = event.beta;
+        state.rawGamma = event.gamma;
+
+        if (!state.sensorsActive) {
+          state.sensorsActive = true;
+          el.sensorBadge.textContent = 'Live Gyro';
+          el.sensorBadge.style.color = '#34d399';
+          el.btnZeroLevel.disabled = false;
+          el.btnStartSensors.textContent = 'Sensors Active';
+        }
+      }
+
+      function enableSimulationMode(reasonText) {
+        state.usingSimulation = true;
+        state.sensorsActive = true;
+        el.simBox.classList.add('visible');
+        el.btnZeroLevel.disabled = false;
+        el.sensorBadge.textContent = 'Sim Mode';
+        el.sensorBadge.style.color = '#f59e0b';
+        el.btnStartSensors.textContent = 'Simulator Active';
+
+        if (reasonText) {
+          el.sensorNotice.textContent = reasonText;
+          el.sensorNotice.style.display = 'block';
+        }
+      }
+
+      async function startSensors() {
+        requestWakeLock();
+        el.sensorNotice.style.display = 'none';
+
+        // Check if DeviceOrientationEvent exists
+        if (typeof window.DeviceOrientationEvent === 'undefined') {
+          enableSimulationMode('Orientation sensors are not available on this browser. Use the sliders below to test the spirit level.');
+          return;
+        }
+
+        // iOS 13+ Explicit Permission Request
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          try {
+            const response = await DeviceOrientationEvent.requestPermission();
+            if (response === 'granted') {
+              window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+              el.sensorBadge.textContent = 'Listening...';
+              el.btnZeroLevel.disabled = false;
+            } else {
+              enableSimulationMode('Motion sensor permission was denied. Enable Motion & Orientation Access in Safari Settings, or use the simulator below.');
+            }
+          } catch (err) {
+            enableSimulationMode('Could not access motion sensors (requires HTTPS on mobile). Using desktop simulator below.');
+          }
+        } else {
+          // Android / Non-iOS Mobile / Desktop
+          window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+          el.sensorBadge.textContent = 'Listening...';
+          el.btnZeroLevel.disabled = false;
+
+          // Verify if actual events arrive within 700ms (detects desktop browsers with empty sensor APIs)
+          setTimeout(() => {
+            if (!state.sensorsActive) {
+              enableSimulationMode('No physical gyroscope detected on this device. Use the simulator sliders below to test slope readings.');
+            }
+          }, 700);
+        }
+      }
+
+      function calibrateZero() {
+        state.offsetBeta = state.rawBeta;
+        state.offsetGamma = state.rawGamma;
+        // Snap smoothed values immediately to zero on calibration
+        state.smoothBeta = 0;
+        state.smoothGamma = 0;
+
+        const origText = el.btnZeroLevel.textContent;
+        el.btnZeroLevel.textContent = 'Zeroed!';
+        setTimeout(() => {
+          el.btnZeroLevel.textContent = origText;
+        }, 900);
+      }
+
+      el.btnStartSensors.addEventListener('click', startSensors);
+      el.btnZeroLevel.addEventListener('click', calibrateZero);
+
+      // Simulation slider bindings
+      el.simGamma.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.rawGamma = val;
+        el.simGammaVal.textContent = `${val.toFixed(1)}°`;
+      });
+
+      el.simBeta.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.rawBeta = val;
+        el.simBetaVal.textContent = `${val.toFixed(1)}°`;
+      });
+
+      /**
+       * Converts calibrated tilt angles (degrees) into AimPoint slope percentages
+       * and updates DOM readouts cleanly.
+       */
+      function updateReaderMetrics() {
+        const calGamma = state.rawGamma - state.offsetGamma;
+        const calBeta = state.rawBeta - state.offsetBeta;
+
+        // Exponential moving average (low-pass filter) to eliminate hand/sensor micro-jitter
+        const alpha = 0.16;
+        state.smoothGamma += (calGamma - state.smoothGamma) * alpha;
+        state.smoothBeta += (calBeta - state.smoothBeta) * alpha;
+
+        // Clamp angles to +/- 45 deg to avoid tangent asymptotes
+        const clampedGamma = Math.max(-45, Math.min(45, state.smoothGamma));
+        const clampedBeta = Math.max(-45, Math.min(45, state.smoothBeta));
+
+        // Slope % = tan(radians) * 100
+        const breakPercent = Math.tan((clampedGamma * Math.PI) / 180) * 100;
+        const slopePercent = Math.tan((clampedBeta * Math.PI) / 180) * 100;
+
+        const absBreak = Math.abs(breakPercent);
+        const absSlope = Math.abs(slopePercent);
+
+        el.breakPct.textContent = `${absBreak.toFixed(1)}%`;
+        el.breakDeg.textContent = `${clampedGamma >= 0 ? '+' : ''}${clampedGamma.toFixed(2)}° roll`;
+
+        if (absBreak < 0.15) {
+          el.breakDir.textContent = 'FLAT';
+          el.breakDir.className = 'metric-dir neutral';
+        } else if (breakPercent > 0) {
+          // Right side lower -> ball breaks Left-to-Right (or tilts Right)
+          el.breakDir.textContent = 'L → R';
+          el.breakDir.className = 'metric-dir';
+        } else {
+          el.breakDir.textContent = 'R → L';
+          el.breakDir.className = 'metric-dir';
+        }
+
+        el.slopePct.textContent = `${absSlope.toFixed(1)}%`;
+        el.slopeDeg.textContent = `${clampedBeta >= 0 ? '+' : ''}${clampedBeta.toFixed(2)}° pitch`;
+
+        if (absSlope < 0.15) {
+          el.slopeDir.textContent = 'LEVEL';
+          el.slopeDir.className = 'metric-dir neutral';
+        } else if (slopePercent > 0) {
+          // Top of phone tilted up -> Uphill putt
+          el.slopeDir.textContent = 'UPHILL';
+          el.slopeDir.className = 'metric-dir';
+        } else {
+          el.slopeDir.textContent = 'DOWNHILL';
+          el.slopeDir.className = 'metric-dir';
+        }
+      }
+
+      /**
+       * Renders the circular bullseye spirit level on HTML5 Canvas.
+       */
+      function renderLevelCanvas() {
+        const canvas = el.levelCanvas;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxRadius = Math.min(w, h) * 0.43;
+
+        // Outer dial background
+        const bgGrad = ctx.createRadialGradient(cx, cy, maxRadius * 0.1, cx, cy, maxRadius);
+        bgGrad.addColorStop(0, '#13201b');
+        bgGrad.addColorStop(1, '#0a110e');
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxRadius, 0, Math.PI * 2);
+        ctx.fillStyle = bgGrad;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#2d473d';
+        ctx.stroke();
+
+        // Concentric Slope Rings (1%, 2%, 3%, 4% slope rings)
+        // Map 5% slope (~2.86 degrees) to maxRadius
+        const maxSlopePct = 5.0;
+        const ringSteps = [1, 2, 3, 4];
+
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+
+        ringSteps.forEach((pct) => {
+          const r = (pct / maxSlopePct) * maxRadius;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = pct === 2 ? 'rgba(52, 211, 153, 0.28)' : 'rgba(156, 176, 167, 0.16)';
+          ctx.lineWidth = pct === 2 ? 1.5 : 1;
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(156, 176, 167, 0.55)';
+          ctx.fillText(`${pct}%`, cx, cy - r - 2);
+        });
+
+        // Crosshairs
+        ctx.beginPath();
+        ctx.moveTo(cx - maxRadius, cy);
+        ctx.lineTo(cx + maxRadius, cy);
+        ctx.moveTo(cx, cy - maxRadius);
+        ctx.lineTo(cx, cy + maxRadius);
+        ctx.strokeStyle = 'rgba(156, 176, 167, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Center Target Bullseye Ring
+        const bullseyeR = maxRadius * 0.14;
+        ctx.beginPath();
+        ctx.arc(cx, cy, bullseyeR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Calculate bubble position based on slope %
+        // Note: In a real spirit level, the air bubble floats UPWARD toward the high side.
+        // If right side tilts down (+gamma), high side is left (-X).
+        // If top tilts up (+beta), high side is top (-Y).
+        const breakPct = Math.tan((state.smoothGamma * Math.PI) / 180) * 100;
+        const slopePct = Math.tan((state.smoothBeta * Math.PI) / 180) * 100;
+
+        let normX = -breakPct / maxSlopePct;
+        let normY = -slopePct / maxSlopePct;
+
+        // Clamp bubble inside outer bezel
+        const dist = Math.hypot(normX, normY);
+        const bubbleR = maxRadius * 0.11;
+        const maxTravel = (maxRadius - bubbleR - 4) / maxRadius;
+        if (dist > maxTravel) {
+          normX = (normX / dist) * maxTravel;
+          normY = (normY / dist) * maxTravel;
+        }
+
+        const bx = cx + normX * maxRadius;
+        const by = cy + normY * maxRadius;
+
+        // Check if level (within 0.2% slope)
+        const isLevel = Math.hypot(breakPct, slopePct) < 0.22;
+
+        // Bubble glow & body
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(bx, by, bubbleR, 0, Math.PI * 2);
+        ctx.fillStyle = isLevel ? '#34d399' : '#10b981';
+        ctx.shadowColor = isLevel ? 'rgba(52, 211, 153, 0.75)' : 'rgba(16, 185, 129, 0.45)';
+        ctx.shadowBlur = 14;
+        ctx.fill();
+
+        // Crisp specular highlight on bubble
+        ctx.beginPath();
+        ctx.arc(bx - bubbleR * 0.28, by - bubbleR * 0.28, bubbleR * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      /* ======================================================================
+         7. 2:1 PUTTING TEMPO PACER (PHYSICS & CANVAS RENDERING)
+         ====================================================================== */
+      function updateTempoTimingDisplay() {
+        const total = state.totalStrokeTime;
+        const backTime = (total * 2) / 3;
+        const downTime = total / 3;
+
+        el.totalTimeVal.textContent = `${total.toFixed(2)}s`;
+        el.backswingReadout.textContent = `${backTime.toFixed(2)}s`;
+        el.downswingReadout.textContent = `${downTime.toFixed(2)}s`;
+      }
+
+      // Preset buttons
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.presetBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const val = parseFloat(btn.dataset.total);
+          state.totalStrokeTime = val;
+          el.totalTimeSlider.value = val.toFixed(2);
+          updateTempoTimingDisplay();
+          if (state.tempoRunning) {
+            state.repStartTime = performance.now();
+            state.lastCueTriggered = '';
+          }
+        });
+      });
+
+      // Custom slider
+      el.totalTimeSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.totalStrokeTime = val;
+        el.presetBtns.forEach((b) => {
+          b.classList.toggle('active', Math.abs(parseFloat(b.dataset.total) - val) < 0.01);
+        });
+        updateTempoTimingDisplay();
+      });
+
+      // Sound toggle
+      el.btnToggleSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.btnToggleSound.textContent = state.soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+        if (state.soundEnabled) {
+          initAudio();
+        }
+      });
+
+      // Start / Stop Pacer
+      el.btnToggleTempo.addEventListener('click', () => {
+        state.tempoRunning = !state.tempoRunning;
+
+        if (state.tempoRunning) {
+          initAudio();
+          requestWakeLock();
+          state.repStartTime = performance.now();
+          state.lastCueTriggered = '';
+          el.btnToggleTempo.textContent = 'Stop Pacer';
+          el.btnToggleTempo.classList.add('running');
+        } else {
+          state.putterPos = 0;
+          state.impactFlash = 0;
+          state.currentPhaseLabel = 'Ready • 2:1 Ratio';
+          el.tempoPhaseBadge.textContent = state.currentPhaseLabel;
+          el.tempoPhaseBadge.style.color = 'var(--text-secondary)';
+          el.btnToggleTempo.textContent = 'Start Pacer';
+          el.btnToggleTempo.classList.remove('running');
+        }
+      });
+
+      /**
+       * Computes putter head position along the track using true 2:1 putting stroke physics:
+       *  - Phase 1 (0 .. tBack): Backswing from 0 to -1.0 (ease-in-out sine curve, 0 velocity at apex)
+       *  - Phase 2 (tBack .. tImpact): Downswing from -1.0 to 0.0 (quadratic/cubic acceleration peaking at impact)
+       *  - Phase 3 (tImpact .. tFollow): Follow-through deceleration from 0.0 to +0.55
+       *  - Phase 4 (tFollow .. tCycle): Smooth return & pause at address before next stroke
+       */
+      function updateTempoPhysics(now) {
+        if (!state.tempoRunning) {
+          state.impactFlash *= 0.9;
+          return;
+        }
+
+        const tBack = (state.totalStrokeTime * 2) / 3; // 2 parts
+        const tDown = state.totalStrokeTime / 3;       // 1 part
+        const tImpact = tBack + tDown;
+        const tFollow = tImpact + tDown * 1.15;        // Natural follow-through deceleration
+        const tCycle = tFollow + state.pauseDuration;
+
+        const elapsed = ((now - state.repStartTime) / 1000) % tCycle;
+
+        // Reset cue tracker at start of each repetition
+        if (elapsed < 0.05 && state.lastCueTriggered === 'impact') {
+          state.lastCueTriggered = '';
+        }
+
+        if (elapsed < tBack) {
+          // 1. BACKSWING (2T): Smooth sinusoidal ease-in-out from 0 to -1
+          if (state.lastCueTriggered !== 'takeaway') {
+            playCueTone('takeaway');
+            state.lastCueTriggered = 'takeaway';
+          }
+          const u = elapsed / tBack; // 0 -> 1
+          // 0.5 * (1 - cos(pi * u)) starts at 0 velocity, peaks mid-backswing, reaches 0 velocity at apex
+          state.putterPos = -0.5 * (1 - Math.cos(Math.PI * u));
+          state.currentPhaseLabel = '1. Backswing (2x)';
+          el.tempoPhaseBadge.style.color = '#9cb0a7';
+        } else if (elapsed < tImpact) {
+          // 2. DOWNSWING (1T): Smooth acceleration from -1 to 0, peaking in velocity at impact
+          if (state.lastCueTriggered !== 'apex') {
+            playCueTone('apex');
+            state.lastCueTriggered = 'apex';
+          }
+          const u = (elapsed - tBack) / tDown; // 0 -> 1
+          // Power curve (u^1.85) provides realistic pendulum acceleration into the ball
+          const accelProgress = Math.pow(u, 1.85);
+          state.putterPos = -1 + accelProgress;
+          state.currentPhaseLabel = '2. Downswing (1x)';
+          el.tempoPhaseBadge.style.color = '#34d399';
+        } else if (elapsed < tFollow) {
+          // 3. IMPACT & FOLLOW-THROUGH DECELERATION
+          if (state.lastCueTriggered !== 'impact') {
+            playCueTone('impact');
+            state.lastCueTriggered = 'impact';
+            state.impactFlash = 1.0;
+          }
+          const u = (elapsed - tImpact) / (tFollow - tImpact); // 0 -> 1
+          // Ease-out deceleration from 0 to +0.55
+          const decelProgress = 1 - Math.pow(1 - u, 2.2);
+          state.putterPos = 0.55 * decelProgress;
+          state.currentPhaseLabel = 'Impact • Follow-Through';
+          el.tempoPhaseBadge.style.color = '#f59e0b';
+        } else {
+          // 4. RESET & PAUSE AT ADDRESS
+          const pauseElapsed = elapsed - tFollow;
+          const resetDuration = 0.35;
+          if (pauseElapsed < resetDuration) {
+            const u = pauseElapsed / resetDuration;
+            const smoothReturn = 0.5 * (1 + Math.cos(Math.PI * u));
+            state.putterPos = 0.55 * smoothReturn;
+          } else {
+            state.putterPos = 0;
+          }
+          state.currentPhaseLabel = 'Set at Address...';
+          el.tempoPhaseBadge.style.color = '#657a71';
+        }
+
+        el.tempoPhaseBadge.textContent = state.currentPhaseLabel;
+        state.impactFlash *= 0.91;
+      }
+
+      /**
+       * Renders the clean geometric putter track, ball marker, apex marker,
+       * and gliding putter head block on HTML5 Canvas.
+       */
+      function renderTempoCanvas() {
+        const canvas = el.tempoCanvas;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        // Track Geometry (Right-to-Left stroke visual: Ball at center-right, Backswing to the right, Follow-through to the left)
+        // Standard golfer view looking down at the ball (right-handed stroke: backswing right, impact left)
+        const trackY = h * 0.56;
+        const ballX = w * 0.60;         // Impact / Address position
+        const backswingSpan = w * 0.30; // Distance to backswing apex (right)
+        const apexX = ballX + backswingSpan;
+        const followX = ballX - backswingSpan * 0.55;
+
+        // Subtle alignment guide rail
+        ctx.beginPath();
+        ctx.moveTo(w * 0.08, trackY);
+        ctx.lineTo(w * 0.92, trackY);
+        ctx.strokeStyle = '#1f3029';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Active stroke zone highlight between Apex and Follow-through
+        ctx.beginPath();
+        ctx.moveTo(followX, trackY);
+        ctx.lineTo(apexX, trackY);
+        ctx.strokeStyle = '#2d473d';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Tick Marks & Labels
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+
+        // Follow-through marker
+        ctx.beginPath();
+        ctx.moveTo(followX, trackY - 14);
+        ctx.lineTo(followX, trackY + 14);
+        ctx.strokeStyle = '#476358';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#657a71';
+        ctx.fillText('THROUGH', followX, trackY + 28);
+
+        // Backswing Apex marker
+        ctx.beginPath();
+        ctx.moveTo(apexX, trackY - 18);
+        ctx.lineTo(apexX, trackY + 18);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#9cb0a7';
+        ctx.fillText('APEX (2x)', apexX, trackY + 32);
+
+        // Impact Line
+        ctx.beginPath();
+        ctx.moveTo(ballX, trackY - 26);
+        ctx.lineTo(ballX, trackY + 26);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#34d399';
+        ctx.fillText('IMPACT', ballX, trackY + 40);
+
+        // Golf Ball Circle (just ahead of impact line to the left)
+        const ballRadius = 11;
+        const ballCenterX = ballX - ballRadius - 4;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ballCenterX, trackY, ballRadius, 0, Math.PI * 2);
+        ctx.fillStyle = '#f4f7f5';
+        if (state.impactFlash > 0.05) {
+          ctx.shadowColor = `rgba(52, 211, 153, ${state.impactFlash})`;
+          ctx.shadowBlur = 18 * state.impactFlash;
+        }
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#9cb0a7';
+        ctx.stroke();
+        ctx.restore();
+
+        // Putter Head Block (Rectangular geometric mallet/blade block)
+        // putterPos: 0 = ballX, -1 = apexX (+backswingSpan), +0.55 = followX (-backswingSpan*0.55)
+        const currentX = ballX - state.putterPos * backswingSpan;
+        const putterW = 14;
+        const putterH = 46;
+
+        ctx.save();
+        ctx.translate(currentX, trackY);
+
+        // Impact flash ring around putter face
+        if (state.impactFlash > 0.05) {
+          ctx.fillStyle = `rgba(52, 211, 153, ${state.impactFlash * 0.25})`;
+          ctx.beginPath();
+          ctx.roundRect(-putterW / 2 - 5, -putterH / 2 - 5, putterW + 10, putterH + 10, 8);
+          ctx.fill();
+        }
+
+        // Putter Head Body
+        ctx.beginPath();
+        ctx.roundRect(0, -putterH / 2, putterW, putterH, 4);
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#6ee7b7';
+        ctx.stroke();
+
+        // Putter Sightline (white alignment line on top of putter head)
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.lineTo(putterW - 2, 0);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      /* ======================================================================
+         8. RESPONSIVE CANVAS SIZING & MAIN 60FPS ANIMATION LOOP
+         ====================================================================== */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+
+        [el.levelCanvas, el.tempoCanvas].forEach((canvas) => {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+          }
+        });
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+
+      function mainLoop(now) {
+        if (state.activeTab === 'reader') {
+          updateReaderMetrics();
+          renderLevelCanvas();
+        } else {
+          updateTempoPhysics(now);
+          renderTempoCanvas();
+        }
+        requestAnimationFrame(mainLoop);
+      }
+
+      // Initialize application on load
+      window.addEventListener('load', () => {
+        resizeCanvases();
+        updateTempoTimingDisplay();
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "strength-journal-tempo-coach",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Periodized golf strength journal, guided tempo metronome coach, and infinite-round conditioning workouts.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js app.js audio.js sydney.js fourByFour.js firebase-config.js",
+    "lint": "node --check server.js app.js audio.js sydney.js fourByFour.js firebase-config.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

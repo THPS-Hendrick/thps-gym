@@ -1687,3 +1687,24 @@ html, body {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* Fun Workouts Switcher & 4x4x4 */
+.fun-tabs {
+  margin-bottom: 12px;
+}
+
+.fun-panel {
+  display: none;
+}
+
+.fun-panel.active {
+  display: block;
+}
+
+.fbf-banner {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.stepper-val.fbf-val {
+  min-width: 48px;
+}

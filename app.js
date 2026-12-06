@@ -1,6 +1,7 @@
 import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
 import { audio } from "./audio.js";
 import { initSydney, fetchSydneyCloudLogs, getSydneyBestSummary, syncSydneyCueUI } from "./sydney.js";
+import { initFourByFour, fetchFourByFourCloudLogs, getFourByFourBestSummary, syncFourByFourCueUI } from "./fourByFour.js";
 
 // ============================================================
 // 1. TRAINING PERIODS (Session-Based: 4 Cycles × 6 Sessions = 24)
@@ -722,6 +723,7 @@ async function initFirebaseIfConfigured() {
         await fetchCloudRoutineState();
         await fetchCloudLogs();
         await fetchSydneyCloudLogs();
+        await fetchFourByFourCloudLogs();
       } else {
         updateSyncBadge("Sign In to Sync", false);
       }
@@ -1898,7 +1900,17 @@ function renderHomeCards() {
   }
   const sydBest = document.getElementById("home-sydney-best");
   if (sydBest) {
-    sydBest.textContent = getSydneyBestSummary();
+    const hasSyd = getSydneyBestSummary() !== "No attempts logged yet";
+    const hasFbf = getFourByFourBestSummary() !== "No attempts logged yet";
+    if (hasSyd && hasFbf) {
+      sydBest.textContent = `Sydney & 4x4x4 active`;
+    } else if (hasSyd) {
+      sydBest.textContent = `Sydney • ${getSydneyBestSummary()}`;
+    } else if (hasFbf) {
+      sydBest.textContent = `4x4x4 • ${getFourByFourBestSummary()}`;
+    } else {
+      sydBest.textContent = "Includes: The Sydney • 4x4x4";
+    }
   }
 }
 
@@ -2620,6 +2632,7 @@ function wireEvents() {
     saveSettings();
     updateCueModeBtnUI();
     syncSydneyCueUI();
+    syncFourByFourCueUI();
     audio.cancelSpeech();
     showToast(state.settings.cueMode === "voice" ? "Voice rep counting enabled" : "Metronome beeps enabled");
   }
@@ -2642,8 +2655,31 @@ function wireEvents() {
 
   document.getElementById("back-home-btn").addEventListener("click", () => navigateToSection("home"));
 
+  // Fun Workouts tab switcher (The Sydney vs 4x4x4)
+  document.querySelectorAll("[data-fun-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.funTab;
+      document.querySelectorAll("[data-fun-tab]").forEach((b) => {
+        const active = b.dataset.funTab === target;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      document.getElementById("fun-panel-sydney").classList.toggle("active", target === "sydney");
+      document.getElementById("fun-panel-fourbyfour").classList.toggle("active", target === "fourbyfour");
+    });
+  });
+
   // Initialize Sydney Fun Workout module
   initSydney({
+    getSettings: () => state.settings,
+    onToggleCueMode: toggleGlobalCueMode,
+    showToast,
+    getFirebase: () => state.firebase,
+    onLogsChanged: renderHomeCards
+  });
+
+  // Initialize 4x4x4 Assault Bike Fun Workout module
+  initFourByFour({
     getSettings: () => state.settings,
     onToggleCueMode: toggleGlobalCueMode,
     showToast,

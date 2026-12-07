@@ -113,7 +113,7 @@
     /* Navigation Tabs */
     .tab-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
@@ -444,6 +444,7 @@
       position: absolute;
       top: 10px;
       left: 12px;
+      z-index: 3;
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 700;
@@ -454,6 +455,125 @@
       background: rgba(18, 28, 24, 0.88);
       border: 1px solid var(--border-strong);
       color: var(--text-secondary);
+    }
+
+    /* Stroke Cam Stage & Replay Controls */
+    .cam-stage-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 58dvh;
+      background: #050807;
+    }
+
+    .cam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transform-origin: center center;
+    }
+
+    .cam-overlay-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .cam-hud-right {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 3;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(18, 28, 24, 0.88);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .cam-hud-right.flat {
+      color: var(--accent-green-bright);
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(16, 185, 129, 0.22);
+    }
+
+    .cam-hud-right.tilted {
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .cam-empty-msg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      gap: 6px;
+      z-index: 1;
+    }
+
+    .speed-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .speed-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      border-color: var(--accent-green);
+      background: var(--accent-green-dim);
+      color: var(--accent-green-bright);
+    }
+
+    .btn-sm {
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      border-radius: 11px;
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+    }
+
+    .btn-amber.armed {
+      background: var(--accent-amber);
+      border-color: #fcd34d;
+      color: #1c1002;
+    }
+
+    .cam-tip {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 11px;
     }
   </style>
 </head>
@@ -474,6 +594,7 @@
     <nav class="tab-bar" role="tablist">
       <button id="tabReader" class="tab-btn active" role="tab" aria-selected="true">Green Reader</button>
       <button id="tabTempo" class="tab-btn" role="tab" aria-selected="false">Tempo Pacer</button>
+      <button id="tabCam" class="tab-btn" role="tab" aria-selected="false">Stroke Cam</button>
     </nav>
 
     <!-- ======================================================================
@@ -615,6 +736,109 @@
         </div>
       </div>
     </section>
+
+    <!-- ======================================================================
+         MODE 3: BIRD'S-EYE STROKE CAM & SLOW-MO REPLAY
+         ====================================================================== -->
+    <section id="panelCam" class="panel" role="tabpanel">
+      <!-- Video + Alignment Grid Stage -->
+      <div id="camStage" class="canvas-wrap cam-stage-wrap">
+        <span id="camModeBadge" class="phase-badge">Camera Idle</span>
+        <span id="camGyroPill" class="cam-hud-right">Gyro: Off</span>
+        <div id="camEmptyMsg" class="cam-empty-msg">
+          <strong style="color: var(--text-primary); font-size: 0.95rem;">Bird's-Eye Putting Cam</strong>
+          <span>Tap <b>Start Cam + Level</b> to align your tripod, or tap <b>Load Video</b> to replay a 240fps clip under the straight lines.</span>
+        </div>
+        <video id="camVideo" class="cam-video" playsinline muted autoplay></video>
+        <canvas id="camOverlayCanvas" class="cam-overlay-canvas"></canvas>
+      </div>
+
+      <!-- Hidden File Inputs for Native Camera & Video Upload -->
+      <input id="camUploadInput" type="file" accept="video/*" style="display: none;" />
+      <input id="camNativeInput" type="file" accept="video/*" capture="environment" style="display: none;" />
+
+      <!-- Primary Camera & Capture Controls -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="btn-row">
+          <button id="btnStartCam" class="btn btn-primary btn-sm">Start Cam + Level</button>
+          <button id="btnCamZero" class="btn btn-sm" disabled>Zero Level</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnCamRecord" class="btn btn-sm" disabled>● Record 5s Clip</button>
+          <button id="btnVoiceArm" class="btn btn-amber btn-sm" disabled>🎙 Voice: OFF</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnNativeCam" class="btn btn-sm">📷 Go to Camera</button>
+          <button id="btnLoadVideo" class="btn btn-sm">📁 Load Video</button>
+        </div>
+
+        <div id="camNotice" class="banner-msg" style="display: none;"></div>
+        <div class="cam-tip">
+          <b>240 fps workflow:</b> Use <b>Start Cam + Level</b> to level your tripod over the ball. Switch to your phone's Camera app in <b>Slow-Mo</b> to record, then return here and tap <b>Load Video</b> to replay under the straight-line grid.
+        </div>
+      </div>
+
+      <!-- Slow-Mo Replay Controls (Shown when a recorded or uploaded clip is loaded) -->
+      <div id="camReplayBox" class="card" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="slider-header">
+          <span style="color: var(--accent-green-bright); font-weight: 700;">Slow-Motion Replay</span>
+          <span id="camReplayTime" class="slider-val">0.00s / 0.00s</span>
+        </div>
+
+        <input id="camScrub" type="range" min="0" max="1" step="0.005" value="0" />
+
+        <div class="speed-grid">
+          <button class="speed-btn" data-speed="0.1">0.1x</button>
+          <button class="speed-btn active" data-speed="0.25">0.25x</button>
+          <button class="speed-btn" data-speed="0.5">0.5x</button>
+          <button class="speed-btn" data-speed="1">1.0x</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnReplayPlayPause" class="btn btn-primary btn-sm">Pause</button>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <button id="btnStepBack" class="btn btn-sm">◀ -1f</button>
+            <button id="btnStepFwd" class="btn btn-sm">+1f ▶</button>
+          </div>
+        </div>
+
+        <button id="btnBackToLive" class="btn btn-sm btn-full">✕ Close Replay &amp; Return to Live Cam</button>
+      </div>
+
+      <!-- Straight-Line Overlay Tuning Card -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="btn-row">
+          <button id="btnGridAxis" class="btn btn-sm">Line Axis: ↕ Vertical</button>
+          <button id="btnResetGrid" class="btn btn-sm">Reset Grid</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Line Angle</span>
+            <span id="gridAngleVal" class="slider-val">0.0°</span>
+          </div>
+          <input id="gridAngleSlider" type="range" min="-15" max="15" step="0.5" value="0" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Line Offset</span>
+            <span id="gridOffsetVal" class="slider-val">0%</span>
+          </div>
+          <input id="gridOffsetSlider" type="range" min="-25" max="25" step="1" value="0" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Video Zoom</span>
+            <span id="gridZoomVal" class="slider-val">1.0x</span>
+          </div>
+          <input id="gridZoomSlider" type="range" min="1" max="2.5" step="0.1" value="1" />
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -690,7 +914,25 @@
         lastCueTriggered: '',  // Prevents double-firing audio cues
         putterPos: 0,          // Normalized track position: 0 = ball, -1 = apex/top, +0.55 = follow-through
         currentPhaseLabel: 'Ready • 2:1 Ratio',
-        impactFlash: 0         // Visual pulse intensity at impact (0..1)
+        impactFlash: 0,        // Visual pulse intensity at impact (0..1)
+
+        // Stroke Cam & Slow-Mo Replay State
+        camStream: null,
+        camActive: false,
+        camMode: 'idle',       // 'idle' | 'live' | 'recording' | 'replay'
+        replayUrl: null,
+        replaySpeed: 0.25,
+        replayPaused: false,
+        mediaRecorder: null,
+        recordChunks: [],
+        recordTimeout: null,
+        recordStartMs: 0,
+        voiceArmed: false,
+        recognition: null,
+        gridAxis: 'vertical',  // 'vertical' | 'horizontal'
+        gridAngleDeg: 0,
+        gridOffsetPct: 0,
+        camZoom: 1.0
       };
 
       /* ======================================================================
@@ -700,8 +942,10 @@
         wakeStatus: document.getElementById('wakeStatus'),
         tabReader: document.getElementById('tabReader'),
         tabTempo: document.getElementById('tabTempo'),
+        tabCam: document.getElementById('tabCam'),
         panelReader: document.getElementById('panelReader'),
         panelTempo: document.getElementById('panelTempo'),
+        panelCam: document.getElementById('panelCam'),
 
         // Reader elements
         breakPct: document.getElementById('breakPct'),
@@ -737,7 +981,40 @@
         totalTimeSlider: document.getElementById('totalTimeSlider'),
         totalTimeVal: document.getElementById('totalTimeVal'),
         btnToggleTempo: document.getElementById('btnToggleTempo'),
-        btnToggleSound: document.getElementById('btnToggleSound')
+        btnToggleSound: document.getElementById('btnToggleSound'),
+
+        // Stroke Cam elements
+        camStage: document.getElementById('camStage'),
+        camModeBadge: document.getElementById('camModeBadge'),
+        camGyroPill: document.getElementById('camGyroPill'),
+        camEmptyMsg: document.getElementById('camEmptyMsg'),
+        camVideo: document.getElementById('camVideo'),
+        camOverlayCanvas: document.getElementById('camOverlayCanvas'),
+        camUploadInput: document.getElementById('camUploadInput'),
+        camNativeInput: document.getElementById('camNativeInput'),
+        btnStartCam: document.getElementById('btnStartCam'),
+        btnCamZero: document.getElementById('btnCamZero'),
+        btnCamRecord: document.getElementById('btnCamRecord'),
+        btnVoiceArm: document.getElementById('btnVoiceArm'),
+        btnNativeCam: document.getElementById('btnNativeCam'),
+        btnLoadVideo: document.getElementById('btnLoadVideo'),
+        camNotice: document.getElementById('camNotice'),
+        camReplayBox: document.getElementById('camReplayBox'),
+        camReplayTime: document.getElementById('camReplayTime'),
+        camScrub: document.getElementById('camScrub'),
+        speedBtns: document.querySelectorAll('.speed-btn'),
+        btnReplayPlayPause: document.getElementById('btnReplayPlayPause'),
+        btnStepBack: document.getElementById('btnStepBack'),
+        btnStepFwd: document.getElementById('btnStepFwd'),
+        btnBackToLive: document.getElementById('btnBackToLive'),
+        btnGridAxis: document.getElementById('btnGridAxis'),
+        btnResetGrid: document.getElementById('btnResetGrid'),
+        gridAngleSlider: document.getElementById('gridAngleSlider'),
+        gridAngleVal: document.getElementById('gridAngleVal'),
+        gridOffsetSlider: document.getElementById('gridOffsetSlider'),
+        gridOffsetVal: document.getElementById('gridOffsetVal'),
+        gridZoomSlider: document.getElementById('gridZoomSlider'),
+        gridZoomVal: document.getElementById('gridZoomVal')
       };
 
       /* ======================================================================
@@ -839,20 +1116,27 @@
       function switchTab(tabName) {
         state.activeTab = tabName;
         const isReader = tabName === 'reader';
+        const isTempo = tabName === 'tempo';
+        const isCam = tabName === 'cam';
 
         el.tabReader.classList.toggle('active', isReader);
         el.tabReader.setAttribute('aria-selected', String(isReader));
         el.panelReader.classList.toggle('active', isReader);
 
-        el.tabTempo.classList.toggle('active', !isReader);
-        el.tabTempo.setAttribute('aria-selected', String(!isReader));
-        el.panelTempo.classList.toggle('active', !isReader);
+        el.tabTempo.classList.toggle('active', isTempo);
+        el.tabTempo.setAttribute('aria-selected', String(isTempo));
+        el.panelTempo.classList.toggle('active', isTempo);
+
+        el.tabCam.classList.toggle('active', isCam);
+        el.tabCam.setAttribute('aria-selected', String(isCam));
+        el.panelCam.classList.toggle('active', isCam);
 
         resizeCanvases();
       }
 
       el.tabReader.addEventListener('click', () => switchTab('reader'));
       el.tabTempo.addEventListener('click', () => switchTab('tempo'));
+      el.tabCam.addEventListener('click', () => switchTab('cam'));
 
       /* ======================================================================
          6. GREEN READER (DEVICE ORIENTATION & SPIRIT LEVEL)
@@ -1465,12 +1749,535 @@
       }
 
       /* ======================================================================
-         8. RESPONSIVE CANVAS SIZING & MAIN 60FPS ANIMATION LOOP
+         8. STROKE CAM, GYRO LEVEL HUD & SLOW-MOTION REPLAY
+         ====================================================================== */
+      function showCamNotice(msg) {
+        if (!msg) {
+          el.camNotice.style.display = 'none';
+          return;
+        }
+        el.camNotice.textContent = msg;
+        el.camNotice.style.display = 'block';
+      }
+
+      function updateCamGyroHUD() {
+        if (!state.sensorsActive) {
+          el.camGyroPill.textContent = 'Gyro: Off';
+          el.camGyroPill.className = 'cam-hud-right';
+          return;
+        }
+        const calGamma = state.rawGamma - state.offsetGamma;
+        const calBeta = state.rawBeta - state.offsetBeta;
+        state.smoothGamma += (calGamma - state.smoothGamma) * 0.16;
+        state.smoothBeta += (calBeta - state.smoothBeta) * 0.16;
+
+        const tiltDeg = Math.hypot(state.smoothGamma, state.smoothBeta);
+        if (tiltDeg < 0.8) {
+          el.camGyroPill.textContent = 'LEVEL ✓';
+          el.camGyroPill.className = 'cam-hud-right flat';
+        } else {
+          el.camGyroPill.textContent = `Tilt ${tiltDeg.toFixed(1)}°`;
+          el.camGyroPill.className = 'cam-hud-right tilted';
+        }
+      }
+
+      function syncStageAspectToVideo() {
+        const vw = el.camVideo.videoWidth;
+        const vh = el.camVideo.videoHeight;
+        if (vw > 0 && vh > 0) {
+          el.camStage.style.aspectRatio = `${vw} / ${vh}`;
+          resizeCanvases();
+        }
+      }
+
+      el.camVideo.addEventListener('loadedmetadata', syncStageAspectToVideo);
+
+      async function startCamera() {
+        requestWakeLock();
+        showCamNotice('');
+
+        // Start gyro sensors in parallel for tripod leveling
+        if (!state.sensorsActive) {
+          startSensors();
+        }
+        el.btnCamZero.disabled = false;
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showCamNotice('Live browser camera is unavailable here. You can still use Go to Camera or Load Video below.');
+          return;
+        }
+
+        try {
+          stopCameraStreamOnly();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+              frameRate: { ideal: 60, max: 120 }
+            },
+            audio: false
+          });
+
+          state.camStream = stream;
+          state.camActive = true;
+          clearReplayState();
+
+          el.camVideo.srcObject = stream;
+          el.camVideo.loop = false;
+          el.camVideo.muted = true;
+          el.camVideo.playbackRate = 1.0;
+          await el.camVideo.play();
+
+          const track = stream.getVideoTracks()[0];
+          const settings = track && track.getSettings ? track.getSettings() : {};
+          const fpsLabel = settings.frameRate ? `${Math.round(settings.frameRate)}fps` : 'Live';
+
+          state.camMode = 'live';
+          el.camEmptyMsg.style.display = 'none';
+          el.camModeBadge.textContent = `Live • ${fpsLabel}`;
+          el.camModeBadge.style.color = '#34d399';
+          el.btnStartCam.textContent = 'Stop Cam';
+          el.btnStartCam.classList.add('running');
+          el.btnCamRecord.disabled = false;
+          el.btnVoiceArm.disabled = false;
+        } catch (err) {
+          showCamNotice('Camera permission was blocked or unavailable (HTTPS required on mobile). Use Load Video to inspect a recorded clip.');
+        }
+      }
+
+      function stopCameraStreamOnly() {
+        if (state.camStream) {
+          state.camStream.getTracks().forEach((t) => t.stop());
+          state.camStream = null;
+        }
+        state.camActive = false;
+      }
+
+      function stopCamera() {
+        if (state.camMode === 'recording') {
+          stopClipRecording();
+        }
+        disarmVoice();
+        stopCameraStreamOnly();
+        el.camVideo.srcObject = null;
+        if (state.camMode !== 'replay') {
+          state.camMode = 'idle';
+          el.camEmptyMsg.style.display = 'flex';
+          el.camModeBadge.textContent = 'Camera Idle';
+          el.camModeBadge.style.color = 'var(--text-secondary)';
+        }
+        el.btnStartCam.textContent = 'Start Cam + Level';
+        el.btnStartCam.classList.remove('running');
+        el.btnCamRecord.disabled = true;
+        el.btnVoiceArm.disabled = true;
+      }
+
+      function clearReplayState() {
+        if (state.replayUrl) {
+          URL.revokeObjectURL(state.replayUrl);
+          state.replayUrl = null;
+        }
+        el.camReplayBox.style.display = 'none';
+        el.camVideo.removeAttribute('src');
+      }
+
+      function enterReplayMode(url, labelText) {
+        clearReplayState();
+        disarmVoice();
+        stopCameraStreamOnly();
+        el.camVideo.srcObject = null;
+        el.btnStartCam.textContent = 'Start Cam + Level';
+        el.btnStartCam.classList.remove('running');
+        el.btnCamRecord.disabled = true;
+        el.btnVoiceArm.disabled = true;
+
+        state.replayUrl = url;
+        state.camMode = 'replay';
+        state.replayPaused = false;
+
+        el.camEmptyMsg.style.display = 'none';
+        el.camVideo.src = url;
+        el.camVideo.loop = true;
+        el.camVideo.muted = true;
+        try { el.camVideo.playbackRate = state.replaySpeed; } catch {}
+        el.camVideo.play().catch(() => {});
+
+        el.camReplayBox.style.display = 'flex';
+        el.btnReplayPlayPause.textContent = 'Pause';
+        el.camModeBadge.textContent = `${labelText} • ${state.replaySpeed}x`;
+        el.camModeBadge.style.color = '#f59e0b';
+      }
+
+      function startClipRecording() {
+        if (!state.camStream || state.camMode === 'recording') return;
+        if (typeof MediaRecorder === 'undefined') {
+          showCamNotice('In-browser recording is not supported here. Use Go to Camera or Load Video instead.');
+          return;
+        }
+
+        const mimeCandidates = [
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm',
+          'video/mp4'
+        ];
+        const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+
+        try {
+          state.recordChunks = [];
+          const recorder = mimeType
+            ? new MediaRecorder(state.camStream, { mimeType, videoBitsPerSecond: 4000000 })
+            : new MediaRecorder(state.camStream);
+
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) state.recordChunks.push(e.data);
+          };
+
+          recorder.onstop = () => {
+            clearTimeout(state.recordTimeout);
+            const blobType = mimeType || 'video/webm';
+            const blob = new Blob(state.recordChunks, { type: blobType });
+            state.recordChunks = [];
+            if (blob.size > 0) {
+              const url = URL.createObjectURL(blob);
+              enterReplayMode(url, 'Replay');
+            }
+          };
+
+          state.mediaRecorder = recorder;
+          state.camMode = 'recording';
+          state.recordStartMs = performance.now();
+          recorder.start(100);
+
+          el.btnCamRecord.textContent = '■ Stop Recording';
+          el.btnCamRecord.classList.add('running');
+          el.camModeBadge.textContent = '● REC 0.0s';
+          el.camModeBadge.style.color = '#ef4444';
+
+          // Auto-stop after 5 seconds for hands-free putting capture
+          state.recordTimeout = setTimeout(() => {
+            stopClipRecording();
+          }, 5000);
+        } catch (err) {
+          showCamNotice('Could not start clip recording on this browser. Try Go to Camera or Load Video.');
+        }
+      }
+
+      function stopClipRecording() {
+        clearTimeout(state.recordTimeout);
+        el.btnCamRecord.textContent = '● Record 5s Clip';
+        el.btnCamRecord.classList.remove('running');
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          state.mediaRecorder.stop();
+        }
+      }
+
+      function armVoice() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          showCamNotice('Voice trigger is not supported on this browser. Tap Record 5s Clip manually.');
+          return;
+        }
+        if (state.voiceArmed) return;
+
+        const rec = new SpeechRec();
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.lang = 'en-US';
+
+        rec.onresult = (event) => {
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript.toLowerCase();
+            if (/\b(record|putt|go|start)\b/.test(transcript)) {
+              if (state.camMode === 'live') {
+                startClipRecording();
+              }
+            } else if (/\b(stop|done)\b/.test(transcript)) {
+              if (state.camMode === 'recording') {
+                stopClipRecording();
+              }
+            }
+          }
+        };
+
+        rec.onend = () => {
+          if (state.voiceArmed && state.camActive && state.camMode !== 'replay') {
+            try { rec.start(); } catch {}
+          }
+        };
+
+        rec.onerror = () => {};
+
+        try {
+          rec.start();
+          state.recognition = rec;
+          state.voiceArmed = true;
+          el.btnVoiceArm.textContent = '🎙 Say "Putt"';
+          el.btnVoiceArm.classList.add('armed');
+        } catch {
+          showCamNotice('Could not start voice listener. Check microphone permission.');
+        }
+      }
+
+      function disarmVoice() {
+        state.voiceArmed = false;
+        if (state.recognition) {
+          try { state.recognition.stop(); } catch {}
+          state.recognition = null;
+        }
+        el.btnVoiceArm.textContent = '🎙 Voice: OFF';
+        el.btnVoiceArm.classList.remove('armed');
+      }
+
+      function handleVideoFilePicked(file) {
+        if (!file) return;
+        showCamNotice('');
+        const url = URL.createObjectURL(file);
+        enterReplayMode(url, 'Loaded');
+      }
+
+      function applyZoomTransform() {
+        el.camVideo.style.transform = `scale(${state.camZoom.toFixed(1)})`;
+      }
+
+      function renderCamOverlay() {
+        const canvas = el.camOverlayCanvas;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const isHoriz = state.gridAxis === 'horizontal';
+        const offsetPx = (state.gridOffsetPct / 100) * (isHoriz ? h : w);
+        const cx = w / 2 + (isHoriz ? 0 : offsetPx);
+        const cy = h / 2 + (isHoriz ? offsetPx : 0);
+        const span = Math.hypot(w, h);
+        const angleRad = ((isHoriz ? 90 : 0) + state.gridAngleDeg) * (Math.PI / 180);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angleRad);
+
+        // Outer putter-gate rails (+/- 46px scaled subtly with zoom)
+        const railHalf = 42 * Math.min(1.5, state.camZoom);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([6, 6]);
+        [-railHalf, railHalf].forEach((rx) => {
+          ctx.beginPath();
+          ctx.moveTo(rx, -span);
+          ctx.lineTo(rx, span);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Primary Target Line (straight center line)
+        ctx.beginPath();
+        ctx.moveTo(0, -span);
+        ctx.lineTo(0, span);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.88)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Distance ruler tick marks along target line
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.2;
+        const tickStep = 36 * Math.min(1.5, state.camZoom);
+        for (let d = tickStep; d < span * 0.5; d += tickStep) {
+          [-d, d].forEach((ty) => {
+            ctx.beginPath();
+            ctx.moveTo(-10, ty);
+            ctx.lineTo(10, ty);
+            ctx.stroke();
+          });
+        }
+
+        // Perpendicular Face-Square Reference Line at Ball Position
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.42, 0);
+        ctx.lineTo(w * 0.42, 0);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+        ctx.lineWidth = 1.75;
+        ctx.stroke();
+
+        // Ball Center Ring
+        const ballR = 16 * Math.min(1.6, state.camZoom);
+        ctx.beginPath();
+        ctx.arc(0, 0, ballR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.75;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Mini Tripod Gyro Bubble Level in bottom-right corner when sensors are active & live
+        if (state.sensorsActive && state.camMode !== 'replay') {
+          const bx = w - 38;
+          const by = h - 38;
+          const br = 24;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(10, 16, 14, 0.72)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(156, 176, 167, 0.45)';
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(bx, by, 6, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+          ctx.stroke();
+
+          const nx = Math.max(-1, Math.min(1, -state.smoothGamma / 4));
+          const ny = Math.max(-1, Math.min(1, -state.smoothBeta / 4));
+          const flat = Math.hypot(state.smoothGamma, state.smoothBeta) < 0.8;
+
+          ctx.beginPath();
+          ctx.arc(bx + nx * (br - 6), by + ny * (br - 6), 5, 0, Math.PI * 2);
+          ctx.fillStyle = flat ? '#34d399' : '#f59e0b';
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // Stroke Cam Event Bindings
+      el.btnStartCam.addEventListener('click', () => {
+        if (state.camActive) stopCamera();
+        else startCamera();
+      });
+
+      el.btnCamZero.addEventListener('click', () => {
+        calibrateZero();
+        const orig = el.btnCamZero.textContent;
+        el.btnCamZero.textContent = 'Zeroed!';
+        setTimeout(() => { el.btnCamZero.textContent = orig; }, 900);
+      });
+
+      el.btnCamRecord.addEventListener('click', () => {
+        if (state.camMode === 'recording') stopClipRecording();
+        else startClipRecording();
+      });
+
+      el.btnVoiceArm.addEventListener('click', () => {
+        if (state.voiceArmed) disarmVoice();
+        else armVoice();
+      });
+
+      el.btnNativeCam.addEventListener('click', () => el.camNativeInput.click());
+      el.btnLoadVideo.addEventListener('click', () => el.camUploadInput.click());
+
+      el.camNativeInput.addEventListener('change', (e) => {
+        handleVideoFilePicked(e.target.files[0]);
+        e.target.value = '';
+      });
+      el.camUploadInput.addEventListener('change', (e) => {
+        handleVideoFilePicked(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      el.speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.speedBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.replaySpeed = parseFloat(btn.dataset.speed);
+          if (state.camMode === 'replay') {
+            try { el.camVideo.playbackRate = state.replaySpeed; } catch {}
+            el.camModeBadge.textContent = `Replay • ${state.replaySpeed}x`;
+          }
+        });
+      });
+
+      el.btnReplayPlayPause.addEventListener('click', () => {
+        if (state.camMode !== 'replay') return;
+        if (el.camVideo.paused) {
+          el.camVideo.play().catch(() => {});
+          state.replayPaused = false;
+          el.btnReplayPlayPause.textContent = 'Pause';
+        } else {
+          el.camVideo.pause();
+          state.replayPaused = true;
+          el.btnReplayPlayPause.textContent = 'Play';
+        }
+      });
+
+      el.camScrub.addEventListener('input', (e) => {
+        if (state.camMode !== 'replay' || !isFinite(el.camVideo.duration)) return;
+        el.camVideo.pause();
+        state.replayPaused = true;
+        el.btnReplayPlayPause.textContent = 'Play';
+        el.camVideo.currentTime = parseFloat(e.target.value) * el.camVideo.duration;
+      });
+
+      function stepReplayFrame(dir) {
+        if (state.camMode !== 'replay' || !isFinite(el.camVideo.duration)) return;
+        el.camVideo.pause();
+        state.replayPaused = true;
+        el.btnReplayPlayPause.textContent = 'Play';
+        const frameSec = 1 / 60;
+        const nextT = Math.max(0, Math.min(el.camVideo.duration, el.camVideo.currentTime + dir * frameSec));
+        el.camVideo.currentTime = nextT;
+      }
+
+      el.btnStepBack.addEventListener('click', () => stepReplayFrame(-1));
+      el.btnStepFwd.addEventListener('click', () => stepReplayFrame(1));
+
+      el.btnBackToLive.addEventListener('click', () => {
+        clearReplayState();
+        startCamera();
+      });
+
+      el.btnGridAxis.addEventListener('click', () => {
+        state.gridAxis = state.gridAxis === 'vertical' ? 'horizontal' : 'vertical';
+        el.btnGridAxis.textContent = state.gridAxis === 'vertical'
+          ? 'Line Axis: ↕ Vertical'
+          : 'Line Axis: ↔ Horizontal';
+      });
+
+      el.btnResetGrid.addEventListener('click', () => {
+        state.gridAxis = 'vertical';
+        state.gridAngleDeg = 0;
+        state.gridOffsetPct = 0;
+        state.camZoom = 1.0;
+        el.btnGridAxis.textContent = 'Line Axis: ↕ Vertical';
+        el.gridAngleSlider.value = '0';
+        el.gridAngleVal.textContent = '0.0°';
+        el.gridOffsetSlider.value = '0';
+        el.gridOffsetVal.textContent = '0%';
+        el.gridZoomSlider.value = '1';
+        el.gridZoomVal.textContent = '1.0x';
+        applyZoomTransform();
+      });
+
+      el.gridAngleSlider.addEventListener('input', (e) => {
+        state.gridAngleDeg = parseFloat(e.target.value);
+        el.gridAngleVal.textContent = `${state.gridAngleDeg.toFixed(1)}°`;
+      });
+
+      el.gridOffsetSlider.addEventListener('input', (e) => {
+        state.gridOffsetPct = parseFloat(e.target.value);
+        el.gridOffsetVal.textContent = `${state.gridOffsetPct}%`;
+      });
+
+      el.gridZoomSlider.addEventListener('input', (e) => {
+        state.camZoom = parseFloat(e.target.value);
+        el.gridZoomVal.textContent = `${state.camZoom.toFixed(1)}x`;
+        applyZoomTransform();
+      });
+
+      /* ======================================================================
+         9. RESPONSIVE CANVAS SIZING & MAIN 60FPS ANIMATION LOOP
          ====================================================================== */
       function resizeCanvases() {
         const dpr = window.devicePixelRatio || 1;
 
-        [el.levelCanvas, el.tempoCanvas].forEach((canvas) => {
+        [el.levelCanvas, el.tempoCanvas, el.camOverlayCanvas].forEach((canvas) => {
           const rect = canvas.parentElement.getBoundingClientRect();
           if (rect.width > 0 && rect.height > 0) {
             canvas.width = Math.round(rect.width * dpr);
@@ -1485,9 +2292,21 @@
         if (state.activeTab === 'reader') {
           updateReaderMetrics();
           renderLevelCanvas();
-        } else {
+        } else if (state.activeTab === 'tempo') {
           updateTempoPhysics(now);
           renderTempoCanvas();
+        } else if (state.activeTab === 'cam') {
+          updateCamGyroHUD();
+          renderCamOverlay();
+          if (state.camMode === 'recording') {
+            const sec = ((now - state.recordStartMs) / 1000).toFixed(1);
+            el.camModeBadge.textContent = `● REC ${sec}s`;
+          } else if (state.camMode === 'replay' && isFinite(el.camVideo.duration) && el.camVideo.duration > 0) {
+            const cur = el.camVideo.currentTime || 0;
+            const dur = el.camVideo.duration;
+            el.camScrub.value = (cur / dur).toFixed(3);
+            el.camReplayTime.textContent = `${cur.toFixed(2)}s / ${dur.toFixed(2)}s`;
+          }
         }
         requestAnimationFrame(mainLoop);
       }

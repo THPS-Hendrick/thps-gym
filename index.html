@@ -62,7 +62,7 @@
           <h3>Fun Workouts</h3>
           <p class="muted">Infinite-round AMRAPs and high-output assault bike intervals with hands-free audio cues.</p>
           <div class="menu-card-footer">
-            <span id="home-sydney-best" class="menu-meta">Includes: The Sydney • 4x4x4</span>
+            <span id="home-sydney-best" class="menu-meta">Includes: The Sydney • 4x4x4 • Bar Tracker</span>
             <span class="menu-cta fun-cta">Open Fun Menu</span>
           </div>
         </article>
@@ -227,6 +227,7 @@
       <nav class="main-tabs fun-tabs" role="tablist" aria-label="Choose fun workout">
         <button type="button" class="tab-btn active" data-fun-tab="sydney" role="tab" aria-selected="true">The Sydney</button>
         <button type="button" class="tab-btn" data-fun-tab="fourbyfour" role="tab" aria-selected="false">4x4x4 Bike</button>
+        <button type="button" class="tab-btn" data-fun-tab="bartracker" role="tab" aria-selected="false">Bar Tracker</button>
       </nav>
 
       <!-- PANEL 1: THE SYDNEY -->
@@ -401,6 +402,117 @@
             <span id="fbf-best-badge" class="done-badge">No attempts yet</span>
           </div>
           <div id="fbf-history-list" class="history-list"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: BAR TRACKER (BETA) -->
+      <div id="fun-panel-bartracker" class="fun-panel">
+        <div class="day-banner fun-banner bt-banner">
+          <div>
+            <span class="pill-badge">Sensor Beta</span>
+            <h2 style="margin-top: 4px;">Bar &amp; Rep ECG Tracker</h2>
+            <p class="muted">Strap phone to sternum or barbell to measure rep path, speed loss &amp; wobble.</p>
+          </div>
+        </div>
+
+        <!-- Setup & Live Recording Card -->
+        <div class="card">
+          <label for="bt-exercise-select" class="field-label">Exercise</label>
+          <select id="bt-exercise-select" class="select-input">
+            <option value="Barbell Squat">Barbell Squat</option>
+            <option value="Flat Bench Press">Flat Bench Press</option>
+            <option value="Romanian Deadlift">Romanian Deadlift</option>
+            <option value="Chin-Ups">Chin-Ups</option>
+            <option value="Overhead Press">Overhead Press</option>
+            <option value="Bodyweight Squat Test">Bodyweight Squat Test</option>
+          </select>
+
+          <div class="syd-timing-grid" style="margin-bottom: 12px;">
+            <div class="syd-timing-item">
+              <span class="muted small">Phone Mount</span>
+              <div class="bt-mount-group">
+                <button type="button" class="fw-chip active" data-bt-mount="chest">Chest</button>
+                <button type="button" class="fw-chip" data-bt-mount="barbell">Barbell</button>
+              </div>
+            </div>
+            <div class="syd-timing-item">
+              <span class="muted small">Rep Sensitivity</span>
+              <div class="stepper-ctrl">
+                <button type="button" id="bt-sens-minus" class="mini-btn">−</button>
+                <span id="bt-sens-val" class="stepper-val-sm">1.0x</span>
+                <button type="button" id="bt-sens-plus" class="mini-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Sensor Readout -->
+          <div class="bt-live-box">
+            <span id="bt-live-status" class="bt-live-status">Ready to track</span>
+            <div class="bt-live-metrics">
+              <div class="ex-metric">
+                <span class="m-label">Reps</span>
+                <span id="bt-live-reps" class="m-val">0</span>
+              </div>
+              <div class="ex-metric">
+                <span class="m-label">Time</span>
+                <span id="bt-live-clock" class="m-val">0.0s</span>
+              </div>
+              <div class="ex-metric">
+                <span class="m-label">Wobble</span>
+                <span id="bt-live-wobble" class="m-val">0°/s</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="bt-start-btn" class="btn btn-primary full-width" style="margin-top: 12px;">
+            ▶ Start Tracking (5s Calibrate)
+          </button>
+          <button type="button" id="bt-stop-btn" class="btn btn-danger full-width hidden" style="margin-top: 12px;">
+            ⏹ Stop Set &amp; View ECG
+          </button>
+        </div>
+
+        <!-- Post-Set ECG Result Card -->
+        <div id="bt-result-card" class="card hidden">
+          <div class="chart-header">
+            <h3>Set ECG &amp; Stability</h3>
+            <span class="chart-legend-note">Blue: Path • Dashed: Wobble</span>
+          </div>
+
+          <div class="stats-grid" style="margin-bottom: 10px;">
+            <div class="stat-card">
+              <span class="stat-label">Reps Detected</span>
+              <strong id="bt-res-reps">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Velocity Loss</span>
+              <strong id="bt-res-vel-loss">0%</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Avg Wobble</span>
+              <strong id="bt-res-wobble">0°/s</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Wobbliest Rep</span>
+              <strong id="bt-res-worst-rep">—</strong>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="bt-ecg-chart"></canvas>
+          </div>
+
+          <button type="button" id="bt-save-btn" class="btn btn-primary full-width hidden" style="margin-top: 12px;">
+            💾 Save ECG to Memory
+          </button>
+        </div>
+
+        <!-- Saved Bar Tracker History -->
+        <div class="card history-card">
+          <div class="history-header">
+            <h3>Tracked Sets</h3>
+          </div>
+          <div id="bt-history-list" class="history-list"></div>
         </div>
       </div>
     </section>

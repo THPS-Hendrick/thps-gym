@@ -2,6 +2,7 @@ import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
 import { audio } from "./audio.js";
 import { initSydney, fetchSydneyCloudLogs, getSydneyBestSummary, syncSydneyCueUI } from "./sydney.js";
 import { initFourByFour, fetchFourByFourCloudLogs, getFourByFourBestSummary, syncFourByFourCueUI } from "./fourByFour.js";
+import { initBarTracker, fetchBarTrackerCloudLogs, getBarTrackerBestSummary } from "./barTracker.js";
 
 // ============================================================
 // 1. TRAINING PERIODS (Session-Based: 4 Cycles × 6 Sessions = 24)
@@ -724,6 +725,7 @@ async function initFirebaseIfConfigured() {
         await fetchCloudLogs();
         await fetchSydneyCloudLogs();
         await fetchFourByFourCloudLogs();
+        await fetchBarTrackerCloudLogs();
       } else {
         updateSyncBadge("Sign In to Sync", false);
       }
@@ -1902,14 +1904,17 @@ function renderHomeCards() {
   if (sydBest) {
     const hasSyd = getSydneyBestSummary() !== "No attempts logged yet";
     const hasFbf = getFourByFourBestSummary() !== "No attempts logged yet";
+    const hasBt = getBarTrackerBestSummary() !== "No tracked sets yet";
     if (hasSyd && hasFbf) {
-      sydBest.textContent = `Sydney & 4x4x4 active`;
+      sydBest.textContent = hasBt ? "Sydney • 4x4x4 • Bar Tracker" : "Sydney & 4x4x4 active";
     } else if (hasSyd) {
       sydBest.textContent = `Sydney • ${getSydneyBestSummary()}`;
     } else if (hasFbf) {
       sydBest.textContent = `4x4x4 • ${getFourByFourBestSummary()}`;
+    } else if (hasBt) {
+      sydBest.textContent = `Bar Tracker • ${getBarTrackerBestSummary()}`;
     } else {
-      sydBest.textContent = "Includes: The Sydney • 4x4x4";
+      sydBest.textContent = "Includes: The Sydney • 4x4x4 • Bar Tracker";
     }
   }
 }
@@ -2655,7 +2660,7 @@ function wireEvents() {
 
   document.getElementById("back-home-btn").addEventListener("click", () => navigateToSection("home"));
 
-  // Fun Workouts tab switcher (The Sydney vs 4x4x4)
+  // Fun Workouts tab switcher (The Sydney vs 4x4x4 vs Bar Tracker)
   document.querySelectorAll("[data-fun-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.funTab;
@@ -2666,6 +2671,7 @@ function wireEvents() {
       });
       document.getElementById("fun-panel-sydney").classList.toggle("active", target === "sydney");
       document.getElementById("fun-panel-fourbyfour").classList.toggle("active", target === "fourbyfour");
+      document.getElementById("fun-panel-bartracker").classList.toggle("active", target === "bartracker");
     });
   });
 
@@ -2680,6 +2686,15 @@ function wireEvents() {
 
   // Initialize 4x4x4 Assault Bike Fun Workout module
   initFourByFour({
+    getSettings: () => state.settings,
+    onToggleCueMode: toggleGlobalCueMode,
+    showToast,
+    getFirebase: () => state.firebase,
+    onLogsChanged: renderHomeCards
+  });
+
+  // Initialize Bar & Rep ECG Tracker (Beta) module
+  initBarTracker({
     getSettings: () => state.settings,
     onToggleCueMode: toggleGlobalCueMode,
     showToast,

@@ -1488,7 +1488,6 @@ html, body {
   gap: 10px;
 }
 
-
 /* Audio / Voice Mode Toggle Group */
 .audio-btn-group {
   display: flex;
@@ -1499,7 +1498,6 @@ html, body {
 .player-toggles {
   flex-wrap: wrap;
 }
-
 
 /* Section Router (Front Menu / Strength Plan / Fun Workouts) */
 .app-section {
@@ -1701,7 +1699,13 @@ html, body {
 
 /* Fun Workouts Switcher & 4x4x4 */
 .fun-tabs {
+  grid-template-columns: repeat(3, 1fr);
   margin-bottom: 12px;
+}
+
+.fun-tabs .tab-btn {
+  padding: 10px 6px;
+  font-size: 0.84rem;
 }
 
 .fun-panel {
@@ -1718,4 +1722,43 @@ html, body {
 
 .stepper-val.fbf-val {
   min-width: 48px;
+}
+
+/* Bar Tracker (Beta) */
+.bt-banner {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.bt-mount-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+}
+
+.bt-mount-group .fw-chip {
+  padding: 6px 8px;
+  font-size: 0.78rem;
+}
+
+.bt-live-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+
+.bt-live-status {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+
+.bt-live-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }

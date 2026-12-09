@@ -14,6 +14,7 @@ const btState = {
   config: loadConfig(),
   logs: loadLocalLogs(),
   chartInstance: null,
+  playerChartInstance: null,
   lastCompletedSession: null,
   hooks: {
     getSettings: () => ({ prepSeconds: 5, cueMode: "metronome" }),
@@ -22,35 +23,36 @@ const btState = {
     getFirebase: () => ({ db: null, user: null, fsModule: null }),
     onLogsChanged: () => {}
   },
-  rec: {
+  rec: createEmptyRecorder()
+};
+
+function createEmptyRecorder() {
+  return {
     active: false,
+    mode: "standalone", // "standalone" | "player"
     phase: "idle", // "idle" | "prep" | "recording"
     prepTimerId: null,
     prepRemaining: 5,
     startTimeMs: 0,
     lastSampleTs: 0,
-    // Gravity calibration vector (unit vector pointing "down" during prep)
     gSum: { x: 0, y: 0, z: 0 },
     gCount: 0,
     gUnit: { x: 0, y: 1, z: 0 },
-    // Leaky integrator state for drift-free ECG
     vel: 0,
     pos: 0,
-    // Raw 10Hz-bucketed ECG trace for charting & saving
-    trace: [], // { t, y, w } -> time(s), vertical path, wobble
+    trace: [],
     lastTraceSaveMs: 0,
-    // Rep detection state machine
-    repPhase: "top", // "top" | "down" | "up"
+    repPhase: "top",
     repCount: 0,
     repStartMs: 0,
     minPosInRep: 0,
     maxVelUpInRep: 0,
     wobbleSumInRep: 0,
     wobbleCountInRep: 0,
-    repStats: [], // { rep, durationSec, peakSpeed, avgWobble }
+    repStats: [],
     wakeLock: null
-  }
-};
+  };
+}
 
 function loadConfig() {
   try {
@@ -149,7 +151,7 @@ async function deleteBarTrackerLog(logId) {
 // ============================================================
 // SENSOR PERMISSIONS & WAKE LOCK
 // ============================================================
-async function requestMotionPermission() {
+export async function requestMotionPermission() {
   if (typeof DeviceMotionEvent === "undefined") {
     btState.hooks.showToast("Motion sensors not supported on this device/browser.");
     return false;
@@ -190,6 +192,81 @@ function releaseWakeLock() {
 // ============================================================
 // MOTION SIGNAL PROCESSING (60Hz -> Drift-Free ECG + Rep Counter)
 // ============================================================
+function resetRecorderBuffers(mode) {
+  const r = btState.rec;
+  r.active = true;
+  r.mode = mode;
+  r.phase = "prep";
+  r.gSum = { x: 0, y: 0, z: 0 };
+  r.gCount = 0;
+  r.gUnit = { x: 0, y: 1, z: 0 };
+  r.vel = 0;
+  r.pos = 0;
+  r.trace = [];
+  r.lastTraceSaveMs = -100;
+  r.lastSampleTs = 0;
+  r.repPhase = "top";
+  r.repCount = 0;
+  r.repStats = [];
+}
+
+function finalizeGravityCalibration() {
+  const r = btState.rec;
+  if (r.gCount > 0) {
+    const gx = r.gSum.x / r.gCount;
+    const gy = r.gSum.y / r.gCount;
+    const gz = r.gSum.z / r.gCount;
+    const mag = Math.sqrt(gx * gx + gy * gy + gz * gz) || 9.81;
+    r.gUnit = { x: gx / mag, y: gy / mag, z: gz / mag };
+  }
+  r.phase = "recording";
+  r.startTimeMs = performance.now();
+  r.lastSampleTs = r.startTimeMs;
+}
+
+function buildSessionSummary(exerciseLabel) {
+  const r = btState.rec;
+  if (r.trace.length < 5) return null;
+
+  const durationSec = r.trace[r.trace.length - 1].t;
+  const stats = r.repStats;
+
+  let velocityLossPct = 0;
+  let worstWobbleRep = null;
+  let avgWobble = 0;
+
+  if (stats.length >= 2) {
+    const speeds = stats.map((s) => s.peakSpeed).filter((v) => v > 0);
+    if (speeds.length >= 2) {
+      const fastest = Math.max(...speeds);
+      const lastSpeed = speeds[speeds.length - 1];
+      velocityLossPct = Math.max(0, Math.round(((fastest - lastSpeed) / fastest) * 100));
+    }
+  }
+
+  if (stats.length >= 1) {
+    const worst = stats.reduce((a, b) => (b.avgWobble > a.avgWobble ? b : a), stats[0]);
+    worstWobbleRep = worst.rep;
+    avgWobble = Math.round(stats.reduce((sum, s) => sum + s.avgWobble, 0) / stats.length);
+  } else {
+    avgWobble = Math.round(r.trace.reduce((sum, pt) => sum + pt.w, 0) / r.trace.length);
+  }
+
+  return {
+    dateStr: new Date().toISOString().slice(0, 10),
+    timestamp: Date.now(),
+    exerciseLabel,
+    mount: btState.config.mount,
+    repCount: r.repCount,
+    durationSec,
+    velocityLossPct,
+    avgWobble,
+    worstWobbleRep,
+    repStats: stats,
+    trace: r.trace
+  };
+}
+
 function handleDeviceMotion(event) {
   const r = btState.rec;
   if (!r.active) return;
@@ -216,7 +293,7 @@ function handleDeviceMotion(event) {
   r.lastSampleTs = now;
   if (dt <= 0) return;
 
-  // 1. Get linear acceleration (prefer OS gravity-removed; fallback to subtracting calibrated gravity)
+  // 1. Get linear acceleration
   let ax = 0, ay = 0, az = 0;
   if (accLin && accLin.x != null && accLin.y != null && accLin.z != null) {
     ax = accLin.x;
@@ -228,16 +305,14 @@ function handleDeviceMotion(event) {
     az = accG.z - r.gUnit.z * 9.81;
   }
 
-  // Clamp extreme metallic racking jolts (especially on barbell mount)
   const clampLimit = btState.config.mount === "barbell" ? 14 : 18;
   ax = Math.max(-clampLimit, Math.min(clampLimit, ax));
   ay = Math.max(-clampLimit, Math.min(clampLimit, ay));
   az = Math.max(-clampLimit, Math.min(clampLimit, az));
 
-  // Project onto calibrated vertical axis (positive = moving UP against gravity)
   const aVert = -(ax * r.gUnit.x + ay * r.gUnit.y + az * r.gUnit.z);
 
-  // 2. Leaky integration (high-pass damping prevents drift over a 30s set)
+  // 2. Leaky integration (high-pass damping prevents drift)
   const velDecay = Math.exp(-dt * 1.4);
   const posDecay = Math.exp(-dt * 0.9);
   r.vel = r.vel * velDecay + aVert * dt;
@@ -252,11 +327,10 @@ function handleDeviceMotion(event) {
     wobble = Math.sqrt(ra * ra + rb * rb + rg * rg);
   }
 
-  // Track wobble during active rep
   r.wobbleSumInRep += wobble;
   r.wobbleCountInRep += 1;
 
-  // 4. Rep detection state machine (scaled by user sensitivity)
+  // 4. Rep detection state machine
   const sens = btState.config.sensitivity || 1.0;
   const downThresh = -0.055 / sens;
   const upThresh = 0.025 / sens;
@@ -279,7 +353,6 @@ function handleDeviceMotion(event) {
   } else if (r.repPhase === "up") {
     if (r.vel > r.maxVelUpInRep) r.maxVelUpInRep = r.vel;
     if (r.pos > upThresh && (now - r.repStartMs) >= minRepMs) {
-      // Completed a full rep!
       r.repCount += 1;
       const repDur = Math.round(((now - r.repStartMs) / 1000) * 100) / 100;
       const avgWobble = Math.round((r.wobbleSumInRep / Math.max(1, r.wobbleCountInRep)) * 10) / 10;
@@ -292,41 +365,103 @@ function handleDeviceMotion(event) {
         avgWobble
       });
 
-      // Audio feedback
-      const isVoice = btState.hooks.getSettings().cueMode === "voice";
-      if (isVoice) {
-        audio.speak(String(r.repCount), 1.15, 1.0);
-      } else {
-        audio.playRepComplete();
+      // Only play rep audio in standalone mode (main player already has its own metronome/voice)
+      if (r.mode === "standalone") {
+        const isVoice = btState.hooks.getSettings().cueMode === "voice";
+        if (isVoice) {
+          audio.speak(String(r.repCount), 1.15, 1.0);
+        } else {
+          audio.playRepComplete();
+        }
+        const countEl = document.getElementById("bt-live-reps");
+        if (countEl) countEl.textContent = r.repCount;
       }
-
-      // Update live counter UI
-      const countEl = document.getElementById("bt-live-reps");
-      if (countEl) countEl.textContent = r.repCount;
 
       r.repPhase = "top";
     }
   }
 
-  // 5. Downsample ECG trace to ~10 Hz (every 100ms, capped at 600 points = 60s)
+  // 5. Downsample ECG trace to ~10 Hz (capped at 600 points = 60s)
   const elapsedMs = now - r.startTimeMs;
   if (elapsedMs - r.lastTraceSaveMs >= 100 && r.trace.length < 600) {
     r.lastTraceSaveMs = elapsedMs;
     r.trace.push({
       t: Math.round((elapsedMs / 1000) * 10) / 10,
-      y: Math.round(r.pos * 1000) / 10, // scaled cm-like relative units
+      y: Math.round(r.pos * 1000) / 10,
       w: Math.round(wobble)
     });
 
-    const clockEl = document.getElementById("bt-live-clock");
-    if (clockEl) clockEl.textContent = `${(elapsedMs / 1000).toFixed(1)}s`;
-    const wobEl = document.getElementById("bt-live-wobble");
-    if (wobEl) wobEl.textContent = `${Math.round(wobble)}°/s`;
+    if (r.mode === "standalone") {
+      const clockEl = document.getElementById("bt-live-clock");
+      if (clockEl) clockEl.textContent = `${(elapsedMs / 1000).toFixed(1)}s`;
+      const wobEl = document.getElementById("bt-live-wobble");
+      if (wobEl) wobEl.textContent = `${Math.round(wobble)}°/s`;
+    }
   }
 }
 
 // ============================================================
-// START / STOP RECORDING SESSION
+// REUSABLE PLAYER TRACKER API (For Main Strength Plan Lifts)
+// ============================================================
+export const playerTracker = {
+  async ensurePermission() {
+    return requestMotionPermission();
+  },
+
+  startCalibration() {
+    this.abort();
+    resetRecorderBuffers("player");
+    window.addEventListener("devicemotion", handleDeviceMotion);
+  },
+
+  beginRecording() {
+    if (!btState.rec.active || btState.rec.mode !== "player") {
+      resetRecorderBuffers("player");
+      window.addEventListener("devicemotion", handleDeviceMotion);
+    }
+    finalizeGravityCalibration();
+  },
+
+  finishSet(exerciseLabel) {
+    const r = btState.rec;
+    if (!r.active || r.mode !== "player") return null;
+    r.active = false;
+    r.phase = "idle";
+    window.removeEventListener("devicemotion", handleDeviceMotion);
+    return buildSessionSummary(exerciseLabel);
+  },
+
+  abort() {
+    const r = btState.rec;
+    if (r.mode === "player" && r.active) {
+      r.active = false;
+      r.phase = "idle";
+      window.removeEventListener("devicemotion", handleDeviceMotion);
+    }
+  },
+
+  renderMiniChart(canvasId, session) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !session || !session.trace) return;
+
+    if (btState.playerChartInstance) {
+      btState.playerChartInstance.destroy();
+      btState.playerChartInstance = null;
+    }
+
+    btState.playerChartInstance = buildEcgChartInstance(canvas, session);
+  },
+
+  destroyMiniChart() {
+    if (btState.playerChartInstance) {
+      btState.playerChartInstance.destroy();
+      btState.playerChartInstance = null;
+    }
+  }
+};
+
+// ============================================================
+// STANDALONE FUN WORKOUTS BAR TRACKER CONTROLS
 // ============================================================
 async function startTrackingSession() {
   audio.unlock();
@@ -334,22 +469,10 @@ async function startTrackingSession() {
   if (!ok) return;
 
   await requestWakeLock();
+  resetRecorderBuffers("standalone");
 
   const r = btState.rec;
-  r.active = true;
-  r.phase = "prep";
   r.prepRemaining = btState.config.prepSec || 5;
-  r.gSum = { x: 0, y: 0, z: 0 };
-  r.gCount = 0;
-  r.gUnit = { x: 0, y: 1, z: 0 };
-  r.vel = 0;
-  r.pos = 0;
-  r.trace = [];
-  r.lastTraceSaveMs = -100;
-  r.lastSampleTs = 0;
-  r.repPhase = "top";
-  r.repCount = 0;
-  r.repStats = [];
 
   document.getElementById("bt-live-reps").textContent = "0";
   document.getElementById("bt-live-clock").textContent = "0.0s";
@@ -369,19 +492,7 @@ async function startTrackingSession() {
     } else {
       clearInterval(r.prepTimerId);
       r.prepTimerId = null;
-
-      // Finalize unit gravity vector
-      if (r.gCount > 0) {
-        const gx = r.gSum.x / r.gCount;
-        const gy = r.gSum.y / r.gCount;
-        const gz = r.gSum.z / r.gCount;
-        const mag = Math.sqrt(gx * gx + gy * gy + gz * gz) || 9.81;
-        r.gUnit = { x: gx / mag, y: gy / mag, z: gz / mag };
-      }
-
-      r.phase = "recording";
-      r.startTimeMs = performance.now();
-      r.lastSampleTs = r.startTimeMs;
+      finalizeGravityCalibration();
       document.getElementById("bt-live-status").textContent = "● Recording — Lift now!";
       audio.playGoChime();
     }
@@ -390,7 +501,7 @@ async function startTrackingSession() {
 
 function stopTrackingSession() {
   const r = btState.rec;
-  if (!r.active) return;
+  if (!r.active || r.mode !== "standalone") return;
 
   r.active = false;
   r.phase = "idle";
@@ -405,84 +516,28 @@ function stopTrackingSession() {
   document.getElementById("bt-stop-btn").classList.add("hidden");
   document.getElementById("bt-live-status").textContent = "Ready to track";
 
-  if (r.trace.length < 5) {
+  const session = buildSessionSummary(btState.config.exerciseLabel);
+  if (!session) {
     btState.hooks.showToast("Recording too short — no trace captured.");
     return;
   }
 
   audio.playSetComplete();
-
-  const durationSec = r.trace[r.trace.length - 1].t;
-  const stats = r.repStats;
-
-  // Compute Velocity Loss % (Peak Speed of fastest rep vs slowest rep)
-  let velocityLossPct = 0;
-  let worstWobbleRep = null;
-  let avgWobble = 0;
-
-  if (stats.length >= 2) {
-    const speeds = stats.map((s) => s.peakSpeed).filter((v) => v > 0);
-    if (speeds.length >= 2) {
-      const fastest = Math.max(...speeds);
-      const lastSpeed = speeds[speeds.length - 1];
-      velocityLossPct = Math.max(0, Math.round(((fastest - lastSpeed) / fastest) * 100));
-    }
-  }
-
-  if (stats.length >= 1) {
-    const worst = stats.reduce((a, b) => (b.avgWobble > a.avgWobble ? b : a), stats[0]);
-    worstWobbleRep = worst.rep;
-    avgWobble = Math.round(stats.reduce((sum, s) => sum + s.avgWobble, 0) / stats.length);
-  } else {
-    avgWobble = Math.round(r.trace.reduce((sum, pt) => sum + pt.w, 0) / r.trace.length);
-  }
-
-  const session = {
-    dateStr: new Date().toISOString().slice(0, 10),
-    timestamp: Date.now(),
-    exerciseLabel: btState.config.exerciseLabel,
-    mount: btState.config.mount,
-    repCount: r.repCount,
-    durationSec,
-    velocityLossPct,
-    avgWobble,
-    worstWobbleRep,
-    repStats: stats,
-    trace: r.trace
-  };
-
   btState.lastCompletedSession = session;
   renderEcgChart(session);
   document.getElementById("bt-save-btn").classList.remove("hidden");
-  btState.hooks.showToast(`Captured ${r.repCount} reps (${durationSec}s)`);
+  btState.hooks.showToast(`Captured ${session.repCount} reps (${session.durationSec}s)`);
 }
 
 // ============================================================
-// RENDER ECG CHART & HISTORY
+// SHARED ECG CHART BUILDER & STANDALONE HISTORY
 // ============================================================
-function renderEcgChart(session) {
-  const wrap = document.getElementById("bt-result-card");
-  const canvas = document.getElementById("bt-ecg-chart");
-  if (!wrap || !canvas) return;
-
-  wrap.classList.remove("hidden");
-
-  document.getElementById("bt-res-reps").textContent = session.repCount;
-  document.getElementById("bt-res-vel-loss").textContent = `${session.velocityLossPct}%`;
-  document.getElementById("bt-res-wobble").textContent = `${session.avgWobble}°/s`;
-  document.getElementById("bt-res-worst-rep").textContent =
-    session.worstWobbleRep ? `Rep ${session.worstWobbleRep}` : "—";
-
-  if (btState.chartInstance) {
-    btState.chartInstance.destroy();
-    btState.chartInstance = null;
-  }
-
+function buildEcgChartInstance(canvas, session) {
   const labels = session.trace.map((pt) => `${pt.t}s`);
   const pathData = session.trace.map((pt) => pt.y);
   const wobbleData = session.trace.map((pt) => pt.w);
 
-  btState.chartInstance = new Chart(canvas, {
+  return new Chart(canvas, {
     type: "line",
     data: {
       labels,
@@ -535,6 +590,27 @@ function renderEcgChart(session) {
       }
     }
   });
+}
+
+function renderEcgChart(session) {
+  const wrap = document.getElementById("bt-result-card");
+  const canvas = document.getElementById("bt-ecg-chart");
+  if (!wrap || !canvas) return;
+
+  wrap.classList.remove("hidden");
+
+  document.getElementById("bt-res-reps").textContent = session.repCount;
+  document.getElementById("bt-res-vel-loss").textContent = `${session.velocityLossPct}%`;
+  document.getElementById("bt-res-wobble").textContent = `${session.avgWobble}°/s`;
+  document.getElementById("bt-res-worst-rep").textContent =
+    session.worstWobbleRep ? `Rep ${session.worstWobbleRep}` : "—";
+
+  if (btState.chartInstance) {
+    btState.chartInstance.destroy();
+    btState.chartInstance = null;
+  }
+
+  btState.chartInstance = buildEcgChartInstance(canvas, session);
 }
 
 export function renderBarTrackerView() {

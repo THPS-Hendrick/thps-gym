@@ -1488,10 +1488,11 @@ html, body {
   gap: 10px;
 }
 
-/* Audio / Voice Mode Toggle Group */
+/* Audio / Voice / Track Mode Toggle Group */
 .audio-btn-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -1761,4 +1762,40 @@ html, body {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+}
+
+/* Rest-Phase Live ECG Panel inside Main Exercise Player */
+.player-ecg-wrap {
+  background: var(--bg);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.player-ecg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.player-ecg-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.player-ecg-summary {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.player-ecg-chart-wrap {
+  position: relative;
+  height: 125px;
 }

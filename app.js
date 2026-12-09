@@ -2,7 +2,7 @@ import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
 import { audio } from "./audio.js";
 import { initSydney, fetchSydneyCloudLogs, getSydneyBestSummary, syncSydneyCueUI } from "./sydney.js";
 import { initFourByFour, fetchFourByFourCloudLogs, getFourByFourBestSummary, syncFourByFourCueUI } from "./fourByFour.js";
-import { initBarTracker, fetchBarTrackerCloudLogs, getBarTrackerBestSummary } from "./barTracker.js";
+import { initBarTracker, fetchBarTrackerCloudLogs, getBarTrackerBestSummary, playerTracker } from "./barTracker.js";
 
 // ============================================================
 // 1. TRAINING PERIODS (Session-Based: 4 Cycles × 6 Sessions = 24)
@@ -563,10 +563,10 @@ function loadSettings() {
   try {
     const raw = localStorage.getItem(LOCAL_SETTINGS_KEY);
     return raw
-      ? { prepSeconds: 5, cueMode: "metronome", ...JSON.parse(raw) }
-      : { prepSeconds: 5, cueMode: "metronome" };
+      ? { prepSeconds: 5, cueMode: "metronome", barTrackEnabled: false, ...JSON.parse(raw) }
+      : { prepSeconds: 5, cueMode: "metronome", barTrackEnabled: false };
   } catch {
-    return { prepSeconds: 5, cueMode: "metronome" };
+    return { prepSeconds: 5, cueMode: "metronome", barTrackEnabled: false };
   }
 }
 
@@ -876,7 +876,6 @@ async function toggleSessionComplete(dayId, forceComplete = false) {
     }
   }
 
-  // Advance view to next uncompleted session automatically if user just finished current
   await persistRoutineState();
   renderAll();
   showToast("Session marked complete ✓");
@@ -1028,7 +1027,6 @@ function getEffectiveTarget(ex) {
   const latest = getLatestLogForExercise(ex.id);
   const profile = getExerciseProfile(ex);
 
-  // Fix for Edit Mode quirk: if user manually tweaked the exercise more recently than the last log, respect manual edits!
   const useManual = !latest || (ex.manualOverrideAt && ex.manualOverrideAt > latest.timestamp);
 
   let sets = useManual ? ex.sets : latest.sets;
@@ -1038,19 +1036,16 @@ function getEffectiveTarget(ex) {
   let secPerRep = ex.secPerRep || 4;
   let restSec = ex.restSec || 60;
 
-  // Apply thematic period prescription for strength lifts (not cardio/power)
   const isStrengthLift =
     ex.type === "reps" &&
     profile.category !== "power" &&
     profile.category !== "cardio";
 
   if (isStrengthLift) {
-    // Only adjust tempo & rest thematically unless manually overridden
     if (!ex.manualOverrideAt) {
       secPerRep = period.tempoSec;
       restSec = Math.round((ex.restSec || 60) * period.restMult);
     }
-    // If no logs yet for this exercise, align starting reps with the active period
     if (!latest && !ex.manualOverrideAt && ex.id !== "chinups" && ex.id !== "band_face_pulls" && ex.id !== "band_pallof_press") {
       reps = Math.min(period.repMax, Math.max(period.repMin, ex.reps));
       rpe = period.targetRpe;
@@ -1107,7 +1102,6 @@ function computeProgressionNudge(baseEx) {
   const atCap = ex.maxWeight > 0 && latest.weight >= ex.maxWeight;
   const inc = ex.weightInc || 0;
 
-  // Hit mechanical failure or very high grind
   if (latest.rpe >= 9.5) {
     return {
       tone: "hold",
@@ -1116,7 +1110,6 @@ function computeProgressionNudge(baseEx) {
     };
   }
 
-  // Period 3: Golf Power (maintain strength, prioritize bar speed)
   if (period.id === "power") {
     if (latest.rpe <= 6.5 && inc > 0 && !atCap) {
       const nextW = Math.round((latest.weight + inc) * 10) / 10;
@@ -1133,7 +1126,6 @@ function computeProgressionNudge(baseEx) {
     };
   }
 
-  // Period 1: Hypertrophy (Add reps first -> then weight)
   if (period.id === "hypertrophy") {
     if (readyToProgress) {
       if (latest.reps < period.repMax) {
@@ -1166,7 +1158,6 @@ function computeProgressionNudge(baseEx) {
     };
   }
 
-  // Period 2: Strength & Braking (Add weight first)
   if (period.id === "strength") {
     if (readyToProgress) {
       if (inc > 0 && !atCap) {
@@ -1308,9 +1299,8 @@ function slugifyId(name) {
 
 // Audio engine imported from ./audio.js
 
-
 // ============================================================
-// 8. GUIDED EXERCISE PLAYER (Metronome + Rep Counter + Rest)
+// 8. GUIDED EXERCISE PLAYER (Metronome + Rep Counter + Rest + Bar Tracker)
 // ============================================================
 const player = {
   active: false,
@@ -1321,6 +1311,7 @@ const player = {
   setsCompleted: 0,
   repsCompletedInCurrentSet: 0,
   totalRepsAcrossSets: [],
+  trackedSets: [],
   secPerRep: 4,
   phaseElapsedMs: 0,
   phaseDurationMs: 5000,
@@ -1362,6 +1353,7 @@ function openPlayer(ex) {
   player.setsCompleted = 0;
   player.repsCompletedInCurrentSet = 0;
   player.totalRepsAcrossSets = [];
+  player.trackedSets = [];
   player.secPerRep = target.secPerRep || 4;
   player.startedAtMs = Date.now();
 
@@ -1374,7 +1366,10 @@ function openPlayer(ex) {
   document.getElementById("tempo-control-wrap").classList.toggle("hidden", target.type === "timed");
   document.getElementById("tempo-display").textContent = `${player.secPerRep.toFixed(1)}s/rep`;
   document.getElementById("player-pause-btn").textContent = "Pause";
+  document.getElementById("player-ecg-wrap")?.classList.add("hidden");
+  playerTracker.destroyMiniChart();
   updateCueModeBtnUI();
+  updatePlayerTrackBtnUI();
 
   document.getElementById("player-modal").classList.remove("hidden");
   startPhase("prep");
@@ -1389,9 +1384,22 @@ function updateCueModeBtnUI() {
   btn.classList.toggle("active", isVoice);
 }
 
+function updatePlayerTrackBtnUI() {
+  const btn = document.getElementById("player-track-btn");
+  if (!btn) return;
+  const isTimed = player.exercise && player.exercise.type === "timed";
+  btn.classList.toggle("hidden", Boolean(isTimed));
+  const on = Boolean(state.settings.barTrackEnabled);
+  btn.textContent = on ? "📡 Track On" : "📡 Track Off";
+  btn.classList.toggle("active", on);
+}
+
 function closePlayer() {
   player.active = false;
   audio.cancelSpeech();
+  playerTracker.abort();
+  playerTracker.destroyMiniChart();
+  document.getElementById("player-ecg-wrap")?.classList.add("hidden");
   if (player.rafId) cancelAnimationFrame(player.rafId);
   releaseWakeLock();
   document.getElementById("player-modal").classList.add("hidden");
@@ -1406,6 +1414,9 @@ function startPhase(phase) {
   const ex = player.exercise;
   const ring = document.getElementById("pulse-ring");
   const addRestBtn = document.getElementById("player-add-rest-btn");
+  const ecgWrap = document.getElementById("player-ecg-wrap");
+  const trackActive = Boolean(state.settings.barTrackEnabled && ex.type !== "timed");
+
   ring.classList.remove("phase-prep", "phase-work", "phase-rest");
   ring.classList.add(`phase-${phase}`);
 
@@ -1414,13 +1425,21 @@ function startPhase(phase) {
   if (phase === "prep") {
     const prepSec = state.settings.prepSeconds || 5;
     player.phaseDurationMs = prepSec * 1000;
-    document.getElementById("phase-label").textContent = "GET IN POSITION";
-    document.getElementById("sub-counter").textContent = `Set ${player.currentSet} starts soon`;
+    document.getElementById("phase-label").textContent = trackActive ? "CALIBRATING" : "GET IN POSITION";
+    document.getElementById("sub-counter").textContent = trackActive
+      ? `Hold still • Set ${player.currentSet} starts soon`
+      : `Set ${player.currentSet} starts soon`;
     addRestBtn.classList.add("hidden");
+    ecgWrap?.classList.add("hidden");
     renderBeatDots(prepSec);
+
+    if (trackActive) {
+      playerTracker.startCalibration();
+    }
   } else if (phase === "work") {
     player.repsCompletedInCurrentSet = 0;
     addRestBtn.classList.add("hidden");
+    ecgWrap?.classList.add("hidden");
     if (ex.type === "timed") {
       player.phaseDurationMs = ex.reps * 1000;
       document.getElementById("phase-label").textContent = "WORK";
@@ -1431,6 +1450,9 @@ function startPhase(phase) {
       document.getElementById("phase-label").textContent = ex.category === "power" ? "EXPLOSIVE" : "LIFTING";
       document.getElementById("sub-counter").textContent = `of ${ex.reps} reps`;
       renderBeatDots(Math.max(2, Math.round(player.secPerRep)));
+      if (trackActive) {
+        playerTracker.beginRecording();
+      }
     }
     audio.playGoChime();
     triggerRingPop();
@@ -1440,6 +1462,18 @@ function startPhase(phase) {
     document.getElementById("sub-counter").textContent = `Next: Set ${player.currentSet + 1} of ${ex.sets}`;
     addRestBtn.classList.remove("hidden");
     renderBeatDots(0);
+
+    // Show Rest-Phase ECG graph if we captured a tracked set
+    const lastTracked = player.trackedSets[player.trackedSets.length - 1];
+    if (lastTracked && ecgWrap) {
+      const worstTxt = lastTracked.worstWobbleRep ? ` • Wobbliest: Rep ${lastTracked.worstWobbleRep}` : "";
+      document.getElementById("player-ecg-summary").textContent =
+        `Vel Loss: ${lastTracked.velocityLossPct}% • Wobble: ${lastTracked.avgWobble}°/s${worstTxt}`;
+      ecgWrap.classList.remove("hidden");
+      playerTracker.renderMiniChart("player-ecg-chart", lastTracked);
+    } else {
+      ecgWrap?.classList.add("hidden");
+    }
   }
 }
 
@@ -1577,6 +1611,11 @@ function advancePlayerPhase() {
   if (player.phase === "prep") {
     startPhase("work");
   } else if (player.phase === "work") {
+    if (state.settings.barTrackEnabled && ex.type !== "timed") {
+      const setEcg = playerTracker.finishSet(ex.name);
+      if (setEcg) player.trackedSets.push(setEcg);
+    }
+
     player.setsCompleted += 1;
     const completedReps = player.repsCompletedInCurrentSet || ex.reps;
     player.totalRepsAcrossSets.push(completedReps);
@@ -1598,6 +1637,11 @@ function finishPlayerAndOpenLog(fromAutoComplete = false) {
   const ex = player.exercise;
   const elapsedSec = Math.max(1, Math.round((Date.now() - player.startedAtMs) / 1000));
 
+  if (!fromAutoComplete && player.phase === "work" && state.settings.barTrackEnabled && ex.type !== "timed") {
+    const setEcg = playerTracker.finishSet(ex.name);
+    if (setEcg) player.trackedSets.push(setEcg);
+  }
+
   let setsDone = player.setsCompleted;
   const repsList = [...player.totalRepsAcrossSets];
   if (!fromAutoComplete && player.phase === "work" && player.repsCompletedInCurrentSet > 0) {
@@ -1610,13 +1654,15 @@ function finishPlayerAndOpenLog(fromAutoComplete = false) {
     ? Math.round(repsList.reduce((a, b) => a + b, 0) / repsList.length)
     : ex.reps;
 
+  const capturedSets = [...player.trackedSets];
   closePlayer();
   openLogModal(ex, {
     sets: setsDone,
     reps: avgReps,
     weight: ex.weight,
     rpe: ex.rpe,
-    durationSec: elapsedSec
+    durationSec: elapsedSec,
+    trackedSets: capturedSets
   });
 }
 
@@ -1624,10 +1670,12 @@ function finishPlayerAndOpenLog(fromAutoComplete = false) {
 // 9. LOG MODAL (Auto-populated & Editable)
 // ============================================================
 let activeLogExercise = null;
+let activeLogTrackedSets = [];
 
 function openLogModal(ex, prefill = null) {
   const target = getEffectiveTarget(ex);
   activeLogExercise = target;
+  activeLogTrackedSets = prefill && Array.isArray(prefill.trackedSets) ? prefill.trackedSets : [];
   const data = prefill || {
     sets: target.sets,
     reps: target.reps,
@@ -1654,6 +1702,7 @@ function openLogModal(ex, prefill = null) {
 function closeLogModal() {
   document.getElementById("log-modal").classList.add("hidden");
   activeLogExercise = null;
+  activeLogTrackedSets = [];
 }
 
 function updateRpePreview(val) {
@@ -1965,7 +2014,6 @@ function renderWorkoutDay() {
   editBtn.setAttribute("aria-pressed", String(state.editMode));
   document.getElementById("edit-mode-banner").classList.toggle("hidden", !state.editMode);
 
-  // Session completion status bar
   const loggedCount = day.exercises.filter((ex) => isLoggedToday(ex.id)).length;
   document.getElementById("session-status-text").textContent = isDayDone
     ? `Session completed in Cycle ${state.periodState.cycleNumber} ✓`
@@ -2218,10 +2266,13 @@ function renderProgressDashboard() {
       row.className = "history-item";
       const repStr = exMeta && exMeta.type === "timed" ? formatDuration(l.reps) : `${l.reps} reps`;
       const periodTag = l.periodId ? ` • ${l.periodId}` : "";
+      const trackTag = l.barTracking
+        ? ` • 📡 ${l.barTracking.velocityLossPct}% loss / ${l.barTracking.avgWobble}°/s`
+        : "";
       row.innerHTML = `
         <div class="history-item-main">
           <strong>${l.dateStr} — ${l.sets} × ${repStr} @ ${l.weight > 0 ? l.weight + " kg" : "BW"}</strong>
-          <span>RPE ${l.rpe}/10${periodTag}${l.notes ? " • " + l.notes : ""}</span>
+          <span>RPE ${l.rpe}/10${periodTag}${trackTag}${l.notes ? " • " + l.notes : ""}</span>
         </div>
         <button class="del-btn" title="Delete entry" aria-label="Delete entry">✕</button>
       `;
@@ -2645,6 +2696,38 @@ function wireEvents() {
   const cueModeBtn = document.getElementById("cue-mode-btn");
   cueModeBtn.addEventListener("click", toggleGlobalCueMode);
 
+  // Bar Tracker toggle inside Main Exercise Player
+  const trackBtn = document.getElementById("player-track-btn");
+  if (trackBtn) {
+    trackBtn.addEventListener("click", async () => {
+      const nextOn = !state.settings.barTrackEnabled;
+      if (nextOn) {
+        const ok = await playerTracker.ensurePermission();
+        if (!ok) return;
+      }
+      state.settings.barTrackEnabled = nextOn;
+      saveSettings();
+      updatePlayerTrackBtnUI();
+
+      if (player.active && player.exercise && player.exercise.type !== "timed") {
+        if (nextOn) {
+          if (player.phase === "prep") {
+            document.getElementById("phase-label").textContent = "CALIBRATING";
+            playerTracker.startCalibration();
+          } else if (player.phase === "work") {
+            playerTracker.beginRecording();
+          }
+        } else {
+          playerTracker.abort();
+          if (player.phase === "prep") {
+            document.getElementById("phase-label").textContent = "GET IN POSITION";
+          }
+        }
+      }
+      showToast(nextOn ? "Bar Tracker enabled for all lifts" : "Bar Tracker disabled");
+    });
+  }
+
   // Front Menu navigation
   const openPlanCard = document.getElementById("menu-open-plan");
   openPlanCard.addEventListener("click", () => navigateToSection("plan"));
@@ -2739,6 +2822,17 @@ function wireEvents() {
       durationSec: parseInt(document.getElementById("log-duration").value, 10) || 0,
       notes: document.getElementById("log-notes").value.trim()
     };
+
+    if (activeLogTrackedSets.length > 0) {
+      const lastSet = activeLogTrackedSets[activeLogTrackedSets.length - 1];
+      entry.barTracking = {
+        setsTracked: activeLogTrackedSets.length,
+        velocityLossPct: lastSet.velocityLossPct,
+        avgWobble: lastSet.avgWobble,
+        worstWobbleRep: lastSet.worstWobbleRep,
+        trace: lastSet.trace
+      };
+    }
 
     closeLogModal();
     await persistLog(entry);

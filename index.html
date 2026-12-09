@@ -601,11 +601,23 @@
       <!-- Beat Indicator Dots -->
       <div id="beat-dots" class="beat-dots"></div>
 
+      <!-- Rest-Phase Live ECG Panel (Shown automatically during Rest when Track is On) -->
+      <div id="player-ecg-wrap" class="player-ecg-wrap hidden">
+        <div class="player-ecg-head">
+          <span class="player-ecg-title">📡 Last Set ECG</span>
+          <span id="player-ecg-summary" class="player-ecg-summary">Vel Loss: 0% • Wobble: 0°/s</span>
+        </div>
+        <div class="player-ecg-chart-wrap">
+          <canvas id="player-ecg-chart"></canvas>
+        </div>
+      </div>
+
       <!-- Live Tempo / Audio Controls -->
       <div class="player-toggles">
         <div class="audio-btn-group">
           <button id="audio-toggle-btn" class="chip-btn active">🔊 On</button>
           <button id="cue-mode-btn" class="chip-btn active" title="Toggle between Metronome beeps and Voice rep counting">🎵 Metronome</button>
+          <button id="player-track-btn" class="chip-btn" title="Toggle Bar & Rep ECG Tracking">📡 Track Off</button>
         </div>
         <div class="tempo-control" id="tempo-control-wrap">
           <button id="tempo-minus" class="mini-btn" aria-label="Faster tempo">−</button>

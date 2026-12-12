@@ -21,13 +21,21 @@
   ></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
+    .st-screen {
+      display: none;
+    }
+
+    .st-screen.active {
+      display: block;
+    }
+
     .st-map-card {
       padding: 10px;
     }
 
     #st-map {
       width: 100%;
-      height: 360px;
+      height: 390px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -70,210 +78,94 @@
       padding: 8px 10px;
     }
 
-    .st-action-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
+    .st-pin-icon {
+      background: transparent;
+      border: none;
     }
 
-    .st-header-badges {
+    .st-pin-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      color: #06121f;
+      font-weight: 800;
+      font-size: 0.78rem;
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-  </style>
-</head>
-<body>
-  <div id="app" class="app-shell">
-    <!-- Top Header -->
-    <header class="app-header">
-      <div class="header-left">
-        <a href="index.html" class="icon-btn back-btn" title="Back to Menu" aria-label="Back to Menu" style="text-decoration:none;">←</a>
-        <div>
-          <h1 style="line-height: 1.15;">Grange Shot Tracker</h1>
-        </div>
-      </div>
-      <div class="st-header-badges">
-        <span id="st-gps-badge" class="sync-badge local">GPS Searching…</span>
-        <span id="st-sync-badge" class="sync-badge local">Local Mode</span>
-      </div>
-    </header>
-
-    <!-- Club Selector -->
-    <section class="day-selector-wrap" aria-label="Select golf club">
-      <div id="st-club-pills" class="day-pills"></div>
-    </section>
-
-    <!-- Satellite Map & Live 3-Step Workflow -->
-    <section class="card st-map-card">
-      <div class="st-status-box">
-        <span id="st-step-prompt" class="st-step-prompt">1. Set Start — Tap 📍 Use My GPS or tap map</span>
-        <span id="st-live-preview" class="st-live-preview">Club: 7i • Waiting for start point</span>
-      </div>
-
-      <div id="st-map"></div>
-
-      <div class="st-map-toolbar">
-        <div style="display:flex; gap:6px;">
-          <button type="button" id="st-center-gps-btn" class="chip-btn">🎯 My GPS</button>
-          <button type="button" id="st-center-grange-btn" class="chip-btn">⛳ Grange GC</button>
-        </div>
-        <button type="button" id="st-reset-shot-btn" class="text-btn">↺ Clear Pins</button>
-      </div>
-
-      <!-- Primary GPS Action Button (Start / Finish) -->
-      <button type="button" id="st-use-gps-btn" class="btn btn-primary full-width" style="margin-top: 10px;">
-        📍 Start Here (GPS)
-      </button>
-
-      <!-- Save Shot Row (Appears once Start, Aim & Finish are placed) -->
-      <div id="st-save-row" class="st-action-row hidden">
-        <button type="button" id="st-save-shot-btn" class="btn btn-secondary" style="flex:1;">
-          💾 Save Shot
-        </button>
-        <button type="button" id="st-save-chain-btn" class="btn btn-primary" style="flex:1.3;">
-          💾 Save &amp; Next Shot →
-        </button>
-      </div>
-    </section>
-
-    <!-- Dispersion Stats & Club Filter -->
-    <section class="card">
-      <label for="st-filter-club" class="field-label">Filter Dispersion Stats by Club</label>
-      <select id="st-filter-club" class="select-input" style="margin-bottom: 0;">
-        <option value="ALL">All Clubs</option>
-      </select>
-    </section>
-
-    <section class="stats-grid">
-      <div class="stat-card">
-        <span class="stat-label">Shots Logged</span>
-        <strong id="st-stat-count">0</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Avg Distance</span>
-        <strong id="st-stat-avg-dist">—</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Inside 10% Ring</span>
-        <strong id="st-stat-pct10">—</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Avg Miss Bias</span>
-        <strong id="st-stat-bias">—</strong>
-      </div>
-    </section>
-
-    <!-- 2D Dispersion Scatter Plot -->
-    <section class="card chart-card">
-      <div class="chart-header">
-        <h3>Dispersion Pattern</h3>
-        <span class="chart-legend-note">Green: ≤10% • Red: &gt;10%</span>
-      </div>
-      <div class="chart-wrap">
-        <canvas id="st-dispersion-chart"></canvas>
-      </div>
-    </section>
-
-    <!-- Shot History -->
-    <section class="card history-card">
-      <div class="history-header">
-        <h3>Shot History</h3>
-      </div>
-      <div id="st-history-list" class="history-list"></div>
-    </section>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="st-toast" class="toast hidden"></div>
-
-  <script type="module" src="shotTracker.js"></script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Grange GC Shot Tracker — Strength Journal</title>
-  <link rel="stylesheet" href="styles.css" />
-  <!-- Leaflet CSS (Zero-API-Key Satellite Map) -->
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    crossorigin=""
-  />
-  <!-- Leaflet JS & Chart.js -->
-  <script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    crossorigin=""
-  ></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <style>
-    .st-map-card {
-      padding: 10px;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
     }
 
-    #st-map {
-      width: 100%;
-      height: 360px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #0b1120;
-    }
-
-    .st-map-toolbar {
+    .st-subbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
-
-    .st-status-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
       margin-bottom: 10px;
     }
 
-    .st-step-prompt {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--primary);
+    .st-res-grade-badge {
+      display: inline-block;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
 
-    .st-live-preview {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
+    .st-res-summary {
+      font-size: 0.94rem;
+      color: var(--text);
+      margin: 6px 0 14px;
+      line-height: 1.45;
     }
 
-    .st-club-pill {
-      min-width: 52px;
-      padding: 8px 10px;
-    }
-
-    .st-action-row {
-      display: flex;
+    .st-res-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 14px;
     }
 
-    .st-header-badges {
-      display: flex;
-      align-items: center;
+    .st-tier-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .st-tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .st-tier-card span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .st-tier-card strong {
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    .st-grade-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -282,99 +174,201 @@
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-left">
-        <a href="index.html" class="icon-btn back-btn" title="Back to Menu" aria-label="Back to Menu" style="text-decoration:none;">←</a>
-        <div>
-          <h1 style="line-height: 1.15;">Grange Shot Tracker</h1>
-        </div>
+        <a href="index.html" class="icon-btn back-btn" title="Back to Gym App" aria-label="Back to Gym App" style="text-decoration:none;">←</a>
+        <h1 style="line-height: 1.15;">Grange Shot Tracker</h1>
       </div>
-      <div class="st-header-badges">
-        <span id="st-gps-badge" class="sync-badge local">GPS Searching…</span>
-        <span id="st-sync-badge" class="sync-badge local">Local Mode</span>
-      </div>
+      <span id="st-sync-badge" class="sync-badge local">Local Mode</span>
     </header>
 
-    <!-- Club Selector -->
-    <section class="day-selector-wrap" aria-label="Select golf club">
-      <div id="st-club-pills" class="day-pills"></div>
-    </section>
-
-    <!-- Satellite Map & Live 3-Step Workflow -->
-    <section class="card st-map-card">
-      <div class="st-status-box">
-        <span id="st-step-prompt" class="st-step-prompt">1. Set Start — Tap 📍 Use My GPS or tap map</span>
-        <span id="st-live-preview" class="st-live-preview">Club: 7i • Waiting for start point</span>
+    <!-- ==========================================
+         SCREEN 1: 2-BUTTON MENU
+    =========================================== -->
+    <section id="st-screen-menu" class="st-screen active">
+      <div class="home-intro">
+        <h2>Grange Golf Club</h2>
+        <p class="muted">Track tee shots &amp; approaches using satellite landmarks — no GPS required.</p>
       </div>
 
-      <div id="st-map"></div>
+      <div class="home-menu-grid">
+        <article class="menu-card menu-card-fun" id="st-menu-start-btn" role="button" tabindex="0">
+          <div class="menu-card-top">
+            <span class="pill-badge success">On Course</span>
+            <span class="menu-arrow">→</span>
+          </div>
+          <h3>Start Round</h3>
+          <p class="muted">Pick your club, drop Start, Target &amp; Hit pins on the Grange satellite map, and log each shot.</p>
+          <div class="menu-card-footer">
+            <span class="menu-meta">3-Point Input • 5/10/15% Rings</span>
+            <span class="menu-cta fun-cta">Start Round</span>
+          </div>
+        </article>
 
-      <div class="st-map-toolbar">
-        <div style="display:flex; gap:6px;">
-          <button type="button" id="st-center-gps-btn" class="chip-btn">🎯 My GPS</button>
-          <button type="button" id="st-center-grange-btn" class="chip-btn">⛳ Grange GC</button>
+        <article class="menu-card menu-card-strength" id="st-menu-stats-btn" role="button" tabindex="0">
+          <div class="menu-card-top">
+            <span class="pill-badge">Analytics</span>
+            <span class="menu-arrow">→</span>
+          </div>
+          <h3>See Stats</h3>
+          <p class="muted">View your 2D dispersion pattern, Long/Short &amp; Left/Right miss bias, and 4-tier accuracy by club.</p>
+          <div class="menu-card-footer">
+            <span id="st-menu-stats-meta" class="menu-meta">No shots recorded yet</span>
+            <span class="menu-cta">Open Stats</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 2: ROUND MAP (3-POINT INPUT)
+    =========================================== -->
+    <section id="st-screen-round" class="st-screen">
+      <div class="st-subbar">
+        <button type="button" id="st-round-menu-btn" class="chip-btn">← Menu</button>
+        <span id="st-shot-badge" class="pill-badge">Shot 1</span>
+      </div>
+
+      <!-- Club Selector -->
+      <section class="day-selector-wrap" aria-label="Select golf club">
+        <div id="st-club-pills" class="day-pills"></div>
+      </section>
+
+      <!-- Map & 3-Point Controls -->
+      <section class="card st-map-card">
+        <div class="st-status-box">
+          <span id="st-step-prompt" class="st-step-prompt">1. Tap map to set START (S)</span>
+          <span id="st-live-preview" class="st-live-preview">Club: 7i • Tap where you hit from</span>
         </div>
-        <button type="button" id="st-reset-shot-btn" class="text-btn">↺ Clear Pins</button>
-      </div>
 
-      <!-- Primary GPS Action Button (Start / Finish) -->
-      <button type="button" id="st-use-gps-btn" class="btn btn-primary full-width" style="margin-top: 10px;">
-        📍 Start Here (GPS)
-      </button>
+        <div id="st-map"></div>
 
-      <!-- Save Shot Row (Appears once Start, Aim & Finish are placed) -->
-      <div id="st-save-row" class="st-action-row hidden">
-        <button type="button" id="st-save-shot-btn" class="btn btn-secondary" style="flex:1;">
-          💾 Save Shot
+        <div class="st-map-toolbar">
+          <button type="button" id="st-center-grange-btn" class="chip-btn">⛳ Grange GC</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="st-undo-pin-btn" class="chip-btn" disabled>↩ Undo</button>
+            <button type="button" id="st-clear-pins-btn" class="chip-btn">✕ Clear</button>
+          </div>
+        </div>
+
+        <button type="button" id="st-confirm-shot-btn" class="btn btn-primary full-width" style="margin-top: 10px;" disabled>
+          Confirm Shot →
         </button>
-        <button type="button" id="st-save-chain-btn" class="btn btn-primary" style="flex:1.3;">
-          💾 Save &amp; Next Shot →
-        </button>
+      </section>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 3: SHOT RESULT SUMMARY
+    =========================================== -->
+    <section id="st-screen-result" class="st-screen">
+      <div class="card">
+        <span id="st-res-grade-badge" class="st-res-grade-badge">Great Shot! (3.3%)</span>
+        <h2 id="st-res-title" style="margin: 0;">Shot 1 — 7i</h2>
+        <p id="st-res-summary" class="st-res-summary">150m target, hit 5m away — 3m Short and 4m Left.</p>
+
+        <div class="stats-grid" style="margin-bottom: 8px;">
+          <div class="stat-card">
+            <span class="stat-label">Target Distance</span>
+            <strong id="st-res-target-dist">150m</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Actual Distance</span>
+            <strong id="st-res-actual-dist">147m</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Along Line (Length)</span>
+            <strong id="st-res-long-short">3m Short</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Perpendicular (Lateral)</span>
+            <strong id="st-res-left-right">4m Left</strong>
+          </div>
+        </div>
+
+        <div class="stat-card" style="text-align: center;">
+          <span class="stat-label">Total Error from Target</span>
+          <strong id="st-res-total-err">5.0m (3.3%)</strong>
+        </div>
+
+        <div class="st-res-actions">
+          <button type="button" id="st-res-back-btn" class="btn btn-secondary">← Back</button>
+          <button type="button" id="st-res-save-btn" class="btn btn-secondary">💾 Save</button>
+          <button type="button" id="st-res-next-btn" class="btn btn-primary">Next →</button>
+        </div>
       </div>
     </section>
 
-    <!-- Dispersion Stats & Club Filter -->
-    <section class="card">
-      <label for="st-filter-club" class="field-label">Filter Dispersion Stats by Club</label>
-      <select id="st-filter-club" class="select-input" style="margin-bottom: 0;">
-        <option value="ALL">All Clubs</option>
-      </select>
-    </section>
+    <!-- ==========================================
+         SCREEN 4: STATS & DISPERSION PLOT
+    =========================================== -->
+    <section id="st-screen-stats" class="st-screen">
+      <div class="st-subbar">
+        <button type="button" id="st-stats-menu-btn" class="chip-btn">← Menu</button>
+        <span class="pill-badge">Dispersion Stats</span>
+      </div>
 
-    <section class="stats-grid">
-      <div class="stat-card">
-        <span class="stat-label">Shots Logged</span>
-        <strong id="st-stat-count">0</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Avg Distance</span>
-        <strong id="st-stat-avg-dist">—</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Inside 10% Ring</span>
-        <strong id="st-stat-pct10">—</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Avg Miss Bias</span>
-        <strong id="st-stat-bias">—</strong>
-      </div>
-    </section>
+      <section class="card">
+        <label for="st-filter-club" class="field-label">Filter by Club</label>
+        <select id="st-filter-club" class="select-input" style="margin-bottom: 0;">
+          <option value="ALL">All Clubs</option>
+        </select>
+      </section>
 
-    <!-- 2D Dispersion Scatter Plot -->
-    <section class="card chart-card">
-      <div class="chart-header">
-        <h3>Dispersion Pattern</h3>
-        <span class="chart-legend-note">Green: ≤10% • Red: &gt;10%</span>
-      </div>
-      <div class="chart-wrap">
-        <canvas id="st-dispersion-chart"></canvas>
-      </div>
-    </section>
+      <!-- 4-Tier Accuracy Breakdown -->
+      <section class="st-tier-grid">
+        <div class="st-tier-card" style="border-color: rgba(21, 128, 61, 0.7);">
+          <span style="color: #22c55e;">&lt;5% Great</span>
+          <strong id="st-tier-great">0</strong>
+        </div>
+        <div class="st-tier-card" style="border-color: rgba(74, 222, 128, 0.6);">
+          <span style="color: #4ade80;">&lt;10% Good</span>
+          <strong id="st-tier-good">0</strong>
+        </div>
+        <div class="st-tier-card" style="border-color: rgba(245, 158, 11, 0.6);">
+          <span style="color: #f59e0b;">&lt;15% OK</span>
+          <strong id="st-tier-ok">0</strong>
+        </div>
+        <div class="st-tier-card" style="border-color: rgba(239, 68, 68, 0.6);">
+          <span style="color: #ef4444;">15%+ Miss</span>
+          <strong id="st-tier-miss">0</strong>
+        </div>
+      </section>
 
-    <!-- Shot History -->
-    <section class="card history-card">
-      <div class="history-header">
-        <h3>Shot History</h3>
-      </div>
-      <div id="st-history-list" class="history-list"></div>
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Shots Logged</span>
+          <strong id="st-stat-count">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Avg Distance</span>
+          <strong id="st-stat-avg-dist">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Good Zone (&lt;10%)</span>
+          <strong id="st-stat-pct10">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Avg Miss Bias</span>
+          <strong id="st-stat-bias">—</strong>
+        </div>
+      </section>
+
+      <!-- 2D Dispersion Scatter Plot -->
+      <section class="card chart-card">
+        <div class="chart-header">
+          <h3>Dispersion Pattern</h3>
+          <span class="chart-legend-note">Rings: 5% • 10% • 15%</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="st-dispersion-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Shot History -->
+      <section class="card history-card">
+        <div class="history-header">
+          <h3>Shot History</h3>
+        </div>
+        <div id="st-history-list" class="history-list"></div>
+      </section>
     </section>
   </div>
 

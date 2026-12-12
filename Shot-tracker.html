@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Grange GC Shot Tracker — Strength Journal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Leaflet CSS (Zero-API-Key Satellite Map) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <!-- Leaflet JS & Chart.js -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    .st-map-card {
+      padding: 10px;
+    }
+
+    #st-map {
+      width: 100%;
+      height: 360px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b1120;
+    }
+
+    .st-map-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .st-status-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .st-step-prompt {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .st-live-preview {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .st-club-pill {
+      min-width: 52px;
+      padding: 8px 10px;
+    }
+
+    .st-action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .st-header-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <a href="index.html" class="icon-btn back-btn" title="Back to Menu" aria-label="Back to Menu" style="text-decoration:none;">←</a>
+        <div>
+          <h1 style="line-height: 1.15;">Grange Shot Tracker</h1>
+        </div>
+      </div>
+      <div class="st-header-badges">
+        <span id="st-gps-badge" class="sync-badge local">GPS Searching…</span>
+        <span id="st-sync-badge" class="sync-badge local">Local Mode</span>
+      </div>
+    </header>
+
+    <!-- Club Selector -->
+    <section class="day-selector-wrap" aria-label="Select golf club">
+      <div id="st-club-pills" class="day-pills"></div>
+    </section>
+
+    <!-- Satellite Map & Live 3-Step Workflow -->
+    <section class="card st-map-card">
+      <div class="st-status-box">
+        <span id="st-step-prompt" class="st-step-prompt">1. Set Start — Tap 📍 Use My GPS or tap map</span>
+        <span id="st-live-preview" class="st-live-preview">Club: 7i • Waiting for start point</span>
+      </div>
+
+      <div id="st-map"></div>
+
+      <div class="st-map-toolbar">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="st-center-gps-btn" class="chip-btn">🎯 My GPS</button>
+          <button type="button" id="st-center-grange-btn" class="chip-btn">⛳ Grange GC</button>
+        </div>
+        <button type="button" id="st-reset-shot-btn" class="text-btn">↺ Clear Pins</button>
+      </div>
+
+      <!-- Primary GPS Action Button (Start / Finish) -->
+      <button type="button" id="st-use-gps-btn" class="btn btn-primary full-width" style="margin-top: 10px;">
+        📍 Start Here (GPS)
+      </button>
+
+      <!-- Save Shot Row (Appears once Start, Aim & Finish are placed) -->
+      <div id="st-save-row" class="st-action-row hidden">
+        <button type="button" id="st-save-shot-btn" class="btn btn-secondary" style="flex:1;">
+          💾 Save Shot
+        </button>
+        <button type="button" id="st-save-chain-btn" class="btn btn-primary" style="flex:1.3;">
+          💾 Save &amp; Next Shot →
+        </button>
+      </div>
+    </section>
+
+    <!-- Dispersion Stats & Club Filter -->
+    <section class="card">
+      <label for="st-filter-club" class="field-label">Filter Dispersion Stats by Club</label>
+      <select id="st-filter-club" class="select-input" style="margin-bottom: 0;">
+        <option value="ALL">All Clubs</option>
+      </select>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Shots Logged</span>
+        <strong id="st-stat-count">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Avg Distance</span>
+        <strong id="st-stat-avg-dist">—</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Inside 10% Ring</span>
+        <strong id="st-stat-pct10">—</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Avg Miss Bias</span>
+        <strong id="st-stat-bias">—</strong>
+      </div>
+    </section>
+
+    <!-- 2D Dispersion Scatter Plot -->
+    <section class="card chart-card">
+      <div class="chart-header">
+        <h3>Dispersion Pattern</h3>
+        <span class="chart-legend-note">Green: ≤10% • Red: &gt;10%</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="st-dispersion-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- Shot History -->
+    <section class="card history-card">
+      <div class="history-header">
+        <h3>Shot History</h3>
+      </div>
+      <div id="st-history-list" class="history-list"></div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="st-toast" class="toast hidden"></div>
+
+  <script type="module" src="shotTracker.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Grange GC Shot Tracker — Strength Journal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Leaflet CSS (Zero-API-Key Satellite Map) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <!-- Leaflet JS & Chart.js -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    .st-map-card {
+      padding: 10px;
+    }
+
+    #st-map {
+      width: 100%;
+      height: 360px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b1120;
+    }
+
+    .st-map-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .st-status-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .st-step-prompt {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .st-live-preview {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .st-club-pill {
+      min-width: 52px;
+      padding: 8px 10px;
+    }
+
+    .st-action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .st-header-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <a href="index.html" class="icon-btn back-btn" title="Back to Menu" aria-label="Back to Menu" style="text-decoration:none;">←</a>
+        <div>
+          <h1 style="line-height: 1.15;">Grange Shot Tracker</h1>
+        </div>
+      </div>
+      <div class="st-header-badges">
+        <span id="st-gps-badge" class="sync-badge local">GPS Searching…</span>
+        <span id="st-sync-badge" class="sync-badge local">Local Mode</span>
+      </div>
+    </header>
+
+    <!-- Club Selector -->
+    <section class="day-selector-wrap" aria-label="Select golf club">
+      <div id="st-club-pills" class="day-pills"></div>
+    </section>
+
+    <!-- Satellite Map & Live 3-Step Workflow -->
+    <section class="card st-map-card">
+      <div class="st-status-box">
+        <span id="st-step-prompt" class="st-step-prompt">1. Set Start — Tap 📍 Use My GPS or tap map</span>
+        <span id="st-live-preview" class="st-live-preview">Club: 7i • Waiting for start point</span>
+      </div>
+
+      <div id="st-map"></div>
+
+      <div class="st-map-toolbar">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="st-center-gps-btn" class="chip-btn">🎯 My GPS</button>
+          <button type="button" id="st-center-grange-btn" class="chip-btn">⛳ Grange GC</button>
+        </div>
+        <button type="button" id="st-reset-shot-btn" class="text-btn">↺ Clear Pins</button>
+      </div>
+
+      <!-- Primary GPS Action Button (Start / Finish) -->
+      <button type="button" id="st-use-gps-btn" class="btn btn-primary full-width" style="margin-top: 10px;">
+        📍 Start Here (GPS)
+      </button>
+
+      <!-- Save Shot Row (Appears once Start, Aim & Finish are placed) -->
+      <div id="st-save-row" class="st-action-row hidden">
+        <button type="button" id="st-save-shot-btn" class="btn btn-secondary" style="flex:1;">
+          💾 Save Shot
+        </button>
+        <button type="button" id="st-save-chain-btn" class="btn btn-primary" style="flex:1.3;">
+          💾 Save &amp; Next Shot →
+        </button>
+      </div>
+    </section>
+
+    <!-- Dispersion Stats & Club Filter -->
+    <section class="card">
+      <label for="st-filter-club" class="field-label">Filter Dispersion Stats by Club</label>
+      <select id="st-filter-club" class="select-input" style="margin-bottom: 0;">
+        <option value="ALL">All Clubs</option>
+      </select>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Shots Logged</span>
+        <strong id="st-stat-count">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Avg Distance</span>
+        <strong id="st-stat-avg-dist">—</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Inside 10% Ring</span>
+        <strong id="st-stat-pct10">—</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Avg Miss Bias</span>
+        <strong id="st-stat-bias">—</strong>
+      </div>
+    </section>
+
+    <!-- 2D Dispersion Scatter Plot -->
+    <section class="card chart-card">
+      <div class="chart-header">
+        <h3>Dispersion Pattern</h3>
+        <span class="chart-legend-note">Green: ≤10% • Red: &gt;10%</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="st-dispersion-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- Shot History -->
+    <section class="card history-card">
+      <div class="history-header">
+        <h3>Shot History</h3>
+      </div>
+      <div id="st-history-list" class="history-list"></div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="st-toast" class="toast hidden"></div>
+
+  <script type="module" src="shotTracker.js"></script>
+</body>
+</html>

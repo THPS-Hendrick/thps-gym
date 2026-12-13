@@ -28,6 +28,7 @@
       --accent-green-dim: rgba(16, 185, 129, 0.16);
       --accent-amber: #f59e0b;
       --accent-red: #ef4444;
+      --accent-cyan: #38bdf8;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
     }
@@ -566,6 +567,12 @@
       color: #1c1002;
     }
 
+    .btn-cyan.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--accent-cyan);
+    }
+
     .cam-tip {
       font-size: 0.76rem;
       color: var(--text-secondary);
@@ -814,6 +821,16 @@
           <button id="btnResetGrid" class="btn btn-sm">Reset Grid</button>
         </div>
 
+        <button id="btnPlaneLine" class="btn btn-sm btn-cyan active btn-full">Plane Line: ON</button>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span style="color: var(--accent-cyan);">Plane Line Angle (0°–180°)</span>
+            <span id="planeAngleVal" class="slider-val" style="color: var(--accent-cyan);">0°</span>
+          </div>
+          <input id="planeAngleSlider" type="range" min="0" max="180" step="1" value="0" />
+        </div>
+
         <div class="slider-group">
           <div class="slider-header">
             <span>Line Angle</span>
@@ -932,7 +949,9 @@
         gridAxis: 'vertical',  // 'vertical' | 'horizontal'
         gridAngleDeg: 0,
         gridOffsetPct: 0,
-        camZoom: 1.0
+        camZoom: 1.0,
+        planeLineEnabled: true,
+        planeLineAngleDeg: 0   // 0° (horizontal) to 180° (horizontal again)
       };
 
       /* ======================================================================
@@ -1009,6 +1028,9 @@
         btnBackToLive: document.getElementById('btnBackToLive'),
         btnGridAxis: document.getElementById('btnGridAxis'),
         btnResetGrid: document.getElementById('btnResetGrid'),
+        btnPlaneLine: document.getElementById('btnPlaneLine'),
+        planeAngleSlider: document.getElementById('planeAngleSlider'),
+        planeAngleVal: document.getElementById('planeAngleVal'),
         gridAngleSlider: document.getElementById('gridAngleSlider'),
         gridAngleVal: document.getElementById('gridAngleVal'),
         gridOffsetSlider: document.getElementById('gridOffsetSlider'),
@@ -1364,9 +1386,6 @@
         ctx.stroke();
 
         // Calculate bubble position based on slope %
-        // Note: In a real spirit level, the air bubble floats UPWARD toward the high side.
-        // If right side tilts down (+gamma), high side is left (-X).
-        // If top tilts up (+beta), high side is top (-Y).
         const breakPct = Math.tan((state.smoothGamma * Math.PI) / 180) * 100;
         const slopePct = Math.tan((state.smoothBeta * Math.PI) / 180) * 100;
 
@@ -1532,13 +1551,6 @@
         }
       });
 
-      /**
-       * Computes club/putter head position along the track using true 2:1 or 3:1 stroke physics:
-       *  - Phase 1 (0 .. tBack): Backswing from 0 to -1.0 (ease-in-out sine curve, 0 velocity at apex/top)
-       *  - Phase 2 (tBack .. tImpact): Downswing from -1.0 to 0.0 (accelerating power curve peaking at impact)
-       *  - Phase 3 (tImpact .. tFollow): Follow-through deceleration from 0.0 to +0.55
-       *  - Phase 4 (tFollow .. tCycle): Smooth return & pause at address before next repetition
-       */
       function updateTempoPhysics(now) {
         if (!state.tempoRunning) {
           state.impactFlash *= 0.9;
@@ -1557,50 +1569,42 @@
 
         const elapsed = ((now - state.repStartTime) / 1000) % tCycle;
 
-        // Reset cue tracker at start of each repetition
         if (elapsed < 0.05 && state.lastCueTriggered === 'impact') {
           state.lastCueTriggered = '';
         }
 
         if (elapsed < tBack) {
-          // 1. BACKSWING (2T or 3T): Smooth sinusoidal ease-in-out from 0 to -1
           if (state.lastCueTriggered !== 'takeaway') {
             playCueTone('takeaway');
             state.lastCueTriggered = 'takeaway';
           }
-          const u = elapsed / tBack; // 0 -> 1
-          // 0.5 * (1 - cos(pi * u)) starts at 0 velocity, peaks mid-backswing, reaches 0 velocity at apex/top
+          const u = elapsed / tBack;
           state.putterPos = -0.5 * (1 - Math.cos(Math.PI * u));
           state.currentPhaseLabel = mode.phaseBack;
           el.tempoPhaseBadge.style.color = '#9cb0a7';
         } else if (elapsed < tImpact) {
-          // 2. DOWNSWING (1T): Smooth acceleration from -1 to 0, peaking in velocity at impact
           if (state.lastCueTriggered !== 'apex') {
             playCueTone('apex');
             state.lastCueTriggered = 'apex';
           }
-          const u = (elapsed - tBack) / tDown; // 0 -> 1
-          // Slightly steeper acceleration exponent for 3:1 full swing whip vs 2:1 putting pendulum
+          const u = (elapsed - tBack) / tDown;
           const accelExp = ratio === 3 ? 2.1 : 1.85;
           const accelProgress = Math.pow(u, accelExp);
           state.putterPos = -1 + accelProgress;
           state.currentPhaseLabel = mode.phaseDown;
           el.tempoPhaseBadge.style.color = '#34d399';
         } else if (elapsed < tFollow) {
-          // 3. IMPACT & FOLLOW-THROUGH DECELERATION
           if (state.lastCueTriggered !== 'impact') {
             playCueTone('impact');
             state.lastCueTriggered = 'impact';
             state.impactFlash = 1.0;
           }
-          const u = (elapsed - tImpact) / (tFollow - tImpact); // 0 -> 1
-          // Ease-out deceleration from 0 to +0.55
+          const u = (elapsed - tImpact) / (tFollow - tImpact);
           const decelProgress = 1 - Math.pow(1 - u, 2.2);
           state.putterPos = 0.55 * decelProgress;
           state.currentPhaseLabel = 'Impact • Follow-Through';
           el.tempoPhaseBadge.style.color = '#f59e0b';
         } else {
-          // 4. RESET & PAUSE AT ADDRESS
           const pauseElapsed = elapsed - tFollow;
           const resetDuration = 0.35;
           if (pauseElapsed < resetDuration) {
@@ -1618,10 +1622,6 @@
         state.impactFlash *= 0.91;
       }
 
-      /**
-       * Renders the clean geometric club/putter track, ball marker, apex/top marker,
-       * and gliding clubhead block on HTML5 Canvas.
-       */
       function renderTempoCanvas() {
         const canvas = el.tempoCanvas;
         const ctx = canvas.getContext('2d');
@@ -1633,14 +1633,12 @@
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, w, h);
 
-        // Track Geometry (Right-to-Left stroke visual: Ball at center-right, Backswing to the right, Follow-through to the left)
         const trackY = h * 0.56;
-        const ballX = w * 0.60;         // Impact / Address position
-        const backswingSpan = w * 0.30; // Distance to backswing apex/top (right)
+        const ballX = w * 0.60;
+        const backswingSpan = w * 0.30;
         const apexX = ballX + backswingSpan;
         const followX = ballX - backswingSpan * 0.55;
 
-        // Subtle alignment guide rail
         ctx.beginPath();
         ctx.moveTo(w * 0.08, trackY);
         ctx.lineTo(w * 0.92, trackY);
@@ -1649,7 +1647,6 @@
         ctx.lineCap = 'round';
         ctx.stroke();
 
-        // Active stroke zone highlight between Apex/Top and Follow-through
         ctx.beginPath();
         ctx.moveTo(followX, trackY);
         ctx.lineTo(apexX, trackY);
@@ -1657,11 +1654,9 @@
         ctx.lineWidth = 4;
         ctx.stroke();
 
-        // Tick Marks & Labels
         ctx.font = '600 10px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
 
-        // Follow-through marker
         ctx.beginPath();
         ctx.moveTo(followX, trackY - 14);
         ctx.lineTo(followX, trackY + 14);
@@ -1671,7 +1666,6 @@
         ctx.fillStyle = '#657a71';
         ctx.fillText('THROUGH', followX, trackY + 28);
 
-        // Backswing Apex / Top marker
         ctx.beginPath();
         ctx.moveTo(apexX, trackY - 18);
         ctx.lineTo(apexX, trackY + 18);
@@ -1681,7 +1675,6 @@
         ctx.fillStyle = '#9cb0a7';
         ctx.fillText(TEMPO_MODES[state.tempoRatio].apexCanvasLabel, apexX, trackY + 32);
 
-        // Impact Line
         ctx.beginPath();
         ctx.moveTo(ballX, trackY - 26);
         ctx.lineTo(ballX, trackY + 26);
@@ -1693,7 +1686,6 @@
         ctx.fillStyle = '#34d399';
         ctx.fillText('IMPACT', ballX, trackY + 40);
 
-        // Golf Ball Circle (just ahead of impact line to the left)
         const ballRadius = 11;
         const ballCenterX = ballX - ballRadius - 4;
         ctx.save();
@@ -1710,8 +1702,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Putter Head Block (Rectangular geometric mallet/blade block)
-        // putterPos: 0 = ballX, -1 = apexX (+backswingSpan), +0.55 = followX (-backswingSpan*0.55)
         const currentX = ballX - state.putterPos * backswingSpan;
         const putterW = 14;
         const putterH = 46;
@@ -1719,7 +1709,6 @@
         ctx.save();
         ctx.translate(currentX, trackY);
 
-        // Impact flash ring around putter face
         if (state.impactFlash > 0.05) {
           ctx.fillStyle = `rgba(52, 211, 153, ${state.impactFlash * 0.25})`;
           ctx.beginPath();
@@ -1727,7 +1716,6 @@
           ctx.fill();
         }
 
-        // Putter Head Body
         ctx.beginPath();
         ctx.roundRect(0, -putterH / 2, putterW, putterH, 4);
         ctx.fillStyle = '#10b981';
@@ -1736,7 +1724,6 @@
         ctx.strokeStyle = '#6ee7b7';
         ctx.stroke();
 
-        // Putter Sightline (white alignment line on top of putter head)
         ctx.beginPath();
         ctx.moveTo(2, 0);
         ctx.lineTo(putterW - 2, 0);
@@ -1796,7 +1783,6 @@
         requestWakeLock();
         showCamNotice('');
 
-        // Start gyro sensors in parallel for tripod leveling
         if (!state.sensorsActive) {
           startSensors();
         }
@@ -1955,7 +1941,6 @@
           el.camModeBadge.textContent = '● REC 0.0s';
           el.camModeBadge.style.color = '#ef4444';
 
-          // Auto-stop after 5 seconds for hands-free putting capture
           state.recordTimeout = setTimeout(() => {
             stopClipRecording();
           }, 5000);
@@ -2064,7 +2049,7 @@
         ctx.translate(cx, cy);
         ctx.rotate(angleRad);
 
-        // Outer putter-gate rails (+/- 46px scaled subtly with zoom)
+        // Outer putter-gate rails (+/- 42px scaled subtly with zoom)
         const railHalf = 42 * Math.min(1.5, state.camZoom);
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
         ctx.lineWidth = 1.25;
@@ -2106,7 +2091,7 @@
         ctx.lineWidth = 1.75;
         ctx.stroke();
 
-        // Ball Center Ring
+        // Ball Center Ring (Bullseye)
         const ballR = 16 * Math.min(1.6, state.camZoom);
         ctx.beginPath();
         ctx.arc(0, 0, ballR, 0, Math.PI * 2);
@@ -2115,6 +2100,21 @@
         ctx.stroke();
 
         ctx.restore();
+
+        // Plane Line (Always passes through the center bullseye; 0° = horizontal -> 180° = horizontal)
+        if (state.planeLineEnabled) {
+          const planeRad = (state.planeLineAngleDeg * Math.PI) / 180;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(planeRad);
+          ctx.beginPath();
+          ctx.moveTo(-span, 0);
+          ctx.lineTo(span, 0);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.92)';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // Mini Tripod Gyro Bubble Level in bottom-right corner when sensors are active & live
         if (state.sensorsActive && state.camMode !== 'replay') {
@@ -2240,12 +2240,29 @@
           : 'Line Axis: ↔ Horizontal';
       });
 
+      el.btnPlaneLine.addEventListener('click', () => {
+        state.planeLineEnabled = !state.planeLineEnabled;
+        el.btnPlaneLine.textContent = state.planeLineEnabled ? 'Plane Line: ON' : 'Plane Line: OFF';
+        el.btnPlaneLine.classList.toggle('active', state.planeLineEnabled);
+      });
+
+      el.planeAngleSlider.addEventListener('input', (e) => {
+        state.planeLineAngleDeg = parseFloat(e.target.value);
+        el.planeAngleVal.textContent = `${Math.round(state.planeLineAngleDeg)}°`;
+      });
+
       el.btnResetGrid.addEventListener('click', () => {
         state.gridAxis = 'vertical';
         state.gridAngleDeg = 0;
         state.gridOffsetPct = 0;
         state.camZoom = 1.0;
+        state.planeLineEnabled = true;
+        state.planeLineAngleDeg = 0;
         el.btnGridAxis.textContent = 'Line Axis: ↕ Vertical';
+        el.btnPlaneLine.textContent = 'Plane Line: ON';
+        el.btnPlaneLine.classList.add('active');
+        el.planeAngleSlider.value = '0';
+        el.planeAngleVal.textContent = '0°';
         el.gridAngleSlider.value = '0';
         el.gridAngleVal.textContent = '0.0°';
         el.gridOffsetSlider.value = '0';

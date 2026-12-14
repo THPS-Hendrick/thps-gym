@@ -609,6 +609,47 @@
         <button id="player-close-btn" class="icon-btn" aria-label="Close player">✕</button>
       </div>
 
+      <!-- Pre-Start Quick Edit (Weight, Sets, Reps) -->
+      <div id="player-setup-bar" class="player-setup-bar">
+        <div class="player-setup-field">
+          <label for="player-edit-weight">Weight (kg)</label>
+          <input type="number" id="player-edit-weight" min="0" max="500" step="0.5" />
+        </div>
+        <div class="player-setup-field">
+          <label for="player-edit-sets">Sets</label>
+          <input type="number" id="player-edit-sets" min="1" max="30" step="1" />
+        </div>
+        <div class="player-setup-field">
+          <label for="player-edit-reps" id="player-edit-reps-label">Reps</label>
+          <input type="number" id="player-edit-reps" min="1" max="3600" step="1" />
+        </div>
+      </div>
+
+      <!-- Tripod Camera & Rest-Phase Replay View (Shown when Cam is ON) -->
+      <div id="player-cam-wrap" class="player-cam-wrap hidden">
+        <div id="player-cam-stage" class="player-cam-stage">
+          <span id="player-cam-badge" class="player-cam-badge live">LIVE • REAR</span>
+          <video id="player-cam-video" class="player-cam-video" playsinline muted autoplay></video>
+          <canvas id="player-cam-canvas" class="player-cam-canvas"></canvas>
+        </div>
+
+        <div class="player-cam-toolbar">
+          <button type="button" id="player-cam-flip-btn" class="chip-btn">🔄 Rear</button>
+          <button type="button" id="player-cam-skel-btn" class="chip-btn active">🦴 Limbs: ON</button>
+          <button type="button" id="player-cam-clear-line-btn" class="chip-btn">✕ Clear Line</button>
+        </div>
+
+        <div id="player-cam-replay-bar" class="player-cam-replay-bar hidden">
+          <button type="button" id="player-cam-playpause-btn" class="chip-btn active">Pause</button>
+          <div class="player-cam-speeds">
+            <button type="button" class="chip-btn" data-cam-speed="0.25">0.25x</button>
+            <button type="button" class="chip-btn active" data-cam-speed="0.5">0.5x</button>
+            <button type="button" class="chip-btn" data-cam-speed="1">1x</button>
+          </div>
+          <button type="button" id="player-cam-save-btn" class="chip-btn active">💾 Save</button>
+        </div>
+      </div>
+
       <!-- Visual Metronome Ring -->
       <div class="metronome-stage">
         <div id="pulse-ring" class="pulse-ring phase-prep">
@@ -617,9 +658,9 @@
             <circle id="ring-progress" class="ring-fg" cx="110" cy="110" r="98"></circle>
           </svg>
           <div class="ring-center">
-            <span id="phase-label" class="phase-label">GET IN POSITION</span>
-            <div id="big-counter" class="big-counter">5</div>
-            <span id="sub-counter" class="sub-counter">Prep countdown</span>
+            <span id="phase-label" class="phase-label">READY</span>
+            <div id="big-counter" class="big-counter">▶</div>
+            <span id="sub-counter" class="sub-counter">Adjust weight or tap Start</span>
           </div>
         </div>
       </div>
@@ -638,12 +679,13 @@
         </div>
       </div>
 
-      <!-- Live Tempo / Audio Controls -->
+      <!-- Live Tempo / Audio / Cam Controls -->
       <div class="player-toggles">
         <div class="audio-btn-group">
           <button id="audio-toggle-btn" class="chip-btn active">🔊 On</button>
           <button id="cue-mode-btn" class="chip-btn active" title="Toggle between Metronome beeps and Voice rep counting">🎵 Metronome</button>
           <button id="player-track-btn" class="chip-btn" title="Toggle Bar & Rep ECG Tracking">📡 Track Off</button>
+          <button id="player-cam-btn" class="chip-btn" title="Toggle Tripod Recording & Limb Tracking">📹 Cam Off</button>
         </div>
         <div class="tempo-control" id="tempo-control-wrap">
           <button id="tempo-minus" class="mini-btn" aria-label="Faster tempo">−</button>
@@ -652,8 +694,11 @@
         </div>
       </div>
 
-      <!-- Primary Player Actions -->
-      <div class="player-controls">
+      <!-- Pre-Start Button (Shown until user taps Start) -->
+      <button id="player-start-btn" class="btn btn-primary full-width">▶ Start Set</button>
+
+      <!-- Active Player Actions (Shown once running) -->
+      <div id="player-active-controls" class="player-controls hidden">
         <button id="player-pause-btn" class="btn btn-secondary">Pause</button>
         <button id="player-skip-btn" class="btn btn-primary">Skip Phase →</button>
       </div>

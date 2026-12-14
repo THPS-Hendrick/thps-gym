@@ -1488,7 +1488,7 @@ html, body {
   gap: 10px;
 }
 
-/* Audio / Voice / Track / Cam Mode Toggle Group */
+/* Audio / Voice / Track Mode Toggle Group */
 .audio-btn-group {
   display: flex;
   align-items: center;
@@ -1800,7 +1800,7 @@ html, body {
   height: 125px;
 }
 
-/* Pre-Start Quick Edit Bar inside Main Exercise Player */
+/* Pre-Start Quick Edit Bar inside Exercise Player */
 .player-setup-bar {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1816,8 +1816,9 @@ html, body {
   display: block;
   font-size: 0.7rem;
   font-weight: 700;
-  text-transform: uppercase;
   color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   margin-bottom: 4px;
   text-align: center;
 }
@@ -1834,7 +1835,7 @@ html, body {
   text-align: center;
 }
 
-/* Tripod Camera & Rest-Phase Replay inside Main Exercise Player */
+/* Tripod Camera & Rest-Phase Replay View inside Exercise Player */
 .player-cam-wrap {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -1847,10 +1848,13 @@ html, body {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #05080d;
+  max-height: 260px;
+  background: #05080f;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(38, 53, 84, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .player-cam-video {
@@ -1869,8 +1873,9 @@ html, body {
   inset: 0;
   width: 100%;
   height: 100%;
-  touch-action: none;
   z-index: 2;
+  touch-action: none;
+  cursor: crosshair;
 }
 
 .player-cam-badge {
@@ -1878,13 +1883,14 @@ html, body {
   top: 8px;
   left: 8px;
   z-index: 3;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
+  letter-spacing: 0.04em;
   padding: 3px 8px;
   border-radius: 6px;
   background: rgba(11, 17, 32, 0.85);
   border: 1px solid var(--border);
-  color: var(--muted);
+  color: var(--text);
 }
 
 .player-cam-badge.live {
@@ -1893,9 +1899,8 @@ html, body {
 }
 
 .player-cam-badge.rec {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.25);
-  border-color: rgba(239, 68, 68, 0.75);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.65);
 }
 
 .player-cam-badge.replay {
@@ -1912,9 +1917,10 @@ html, body {
   flex-wrap: wrap;
 }
 
-.player-cam-toolbar .chip-btn {
-  padding: 5px 10px;
-  font-size: 0.75rem;
+.player-cam-toolbar .chip-btn,
+.player-cam-replay-bar .chip-btn {
+  padding: 5px 9px;
+  font-size: 0.74rem;
 }
 
 .player-cam-replay-bar {
@@ -1924,13 +1930,8 @@ html, body {
   gap: 6px;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid rgba(38, 53, 84, 0.7);
+  border-top: 1px solid var(--border);
   flex-wrap: wrap;
-}
-
-.player-cam-replay-bar .chip-btn {
-  padding: 5px 9px;
-  font-size: 0.75rem;
 }
 
 .player-cam-speeds {

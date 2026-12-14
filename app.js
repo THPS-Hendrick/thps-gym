@@ -3,6 +3,7 @@ import { audio } from "./audio.js";
 import { initSydney, fetchSydneyCloudLogs, getSydneyBestSummary, syncSydneyCueUI } from "./sydney.js";
 import { initFourByFour, fetchFourByFourCloudLogs, getFourByFourBestSummary, syncFourByFourCueUI } from "./fourByFour.js";
 import { initBarTracker, fetchBarTrackerCloudLogs, getBarTrackerBestSummary, playerTracker } from "./barTracker.js";
+import { liftCam } from "./liftCam.js";
 
 // ============================================================
 // 1. TRAINING PERIODS (Session-Based: 4 Cycles × 6 Sessions = 24)
@@ -777,7 +778,6 @@ async function persistLog(entry) {
   state.logs.sort((a, b) => a.timestamp - b.timestamp);
   saveLocalLogs();
 
-  // Check if all exercises on the current day have been logged today
   await checkAutoCompleteCurrentSession();
   renderAll();
 }
@@ -859,7 +859,6 @@ async function toggleSessionComplete(dayId, forceComplete = false) {
 
   if (ps.completedDaysInCycle.length >= perCycle) {
     if (ps.cycleNumber >= CYCLES_PER_PERIOD) {
-      // Completed all 4 cycles (24 sessions)!
       ps.periodCompletePending = true;
       await persistRoutineState();
       renderAll();
@@ -1300,13 +1299,14 @@ function slugifyId(name) {
 // Audio engine imported from ./audio.js
 
 // ============================================================
-// 8. GUIDED EXERCISE PLAYER (Metronome + Rep Counter + Rest + Bar Tracker)
+// 8. GUIDED EXERCISE PLAYER (Pre-Start Setup + Metronome + Bar Tracker + Tripod Cam)
 // ============================================================
 const player = {
   active: false,
+  started: false,
   paused: false,
   exercise: null,
-  phase: "prep",
+  phase: "ready", // "ready" | "prep" | "work" | "rest"
   currentSet: 1,
   setsCompleted: 0,
   repsCompletedInCurrentSet: 0,
@@ -1341,14 +1341,26 @@ function releaseWakeLock() {
   }
 }
 
+function refreshPlayerHeaderMeta() {
+  const target = player.exercise;
+  if (!target) return;
+  document.getElementById("player-set-badge").textContent = `Set ${player.currentSet} of ${target.sets}`;
+  document.getElementById("player-ex-meta").textContent =
+    target.type === "timed"
+      ? `${target.sets} × ${formatDuration(target.reps)} • Rest ${target.restSec}s`
+      : `${target.weight > 0 ? target.weight + " kg" : "BW"} • Target ${target.reps} reps • Rest ${target.restSec}s`;
+}
+
 function openPlayer(ex) {
   audio.unlock();
   requestWakeLock();
 
   const target = getEffectiveTarget(ex);
   player.active = true;
+  player.started = false;
   player.paused = false;
   player.exercise = target;
+  player.phase = "ready";
   player.currentSet = 1;
   player.setsCompleted = 0;
   player.repsCompletedInCurrentSet = 0;
@@ -1358,20 +1370,62 @@ function openPlayer(ex) {
   player.startedAtMs = Date.now();
 
   document.getElementById("player-ex-name").textContent = target.name;
-  document.getElementById("player-ex-meta").textContent =
-    target.type === "timed"
-      ? `${target.sets} × ${formatDuration(target.reps)} • Rest ${target.restSec}s`
-      : `${target.weight > 0 ? target.weight + " kg" : "BW"} • Target ${target.reps} reps • Rest ${target.restSec}s`;
+  refreshPlayerHeaderMeta();
+
+  // Populate pre-start inline setup inputs
+  document.getElementById("player-edit-weight").value = target.weight;
+  document.getElementById("player-edit-sets").value = target.sets;
+  document.getElementById("player-edit-reps").value = target.reps;
+  document.getElementById("player-edit-reps-label").textContent =
+    target.type === "timed" ? "Sec" : "Reps";
+
+  document.getElementById("player-setup-bar").classList.remove("hidden");
+  document.getElementById("player-start-btn").classList.remove("hidden");
+  document.getElementById("player-active-controls").classList.add("hidden");
+  document.getElementById("player-add-rest-btn").classList.add("hidden");
 
   document.getElementById("tempo-control-wrap").classList.toggle("hidden", target.type === "timed");
   document.getElementById("tempo-display").textContent = `${player.secPerRep.toFixed(1)}s/rep`;
   document.getElementById("player-pause-btn").textContent = "Pause";
   document.getElementById("player-ecg-wrap")?.classList.add("hidden");
   playerTracker.destroyMiniChart();
+
+  // Reset ring to Ready state
+  const ring = document.getElementById("pulse-ring");
+  ring.classList.remove("phase-work", "phase-rest");
+  ring.classList.add("phase-prep");
+  document.getElementById("ring-progress").style.strokeDashoffset = "0";
+  document.getElementById("phase-label").textContent = "READY";
+  document.getElementById("big-counter").textContent = "▶";
+  document.getElementById("sub-counter").textContent = "Adjust weight or tap Start";
+  renderBeatDots(0);
+
   updateCueModeBtnUI();
   updatePlayerTrackBtnUI();
+  updatePlayerCamBtnUI();
 
   document.getElementById("player-modal").classList.remove("hidden");
+}
+
+function startPlayerSession() {
+  if (!player.active || player.started) return;
+  audio.unlock();
+
+  // Apply any pre-start edits to weight, sets, reps
+  const wVal = Math.max(0, parseFloat(document.getElementById("player-edit-weight").value) || 0);
+  const sVal = Math.max(1, parseInt(document.getElementById("player-edit-sets").value, 10) || 1);
+  const rVal = Math.max(1, parseInt(document.getElementById("player-edit-reps").value, 10) || 1);
+  player.exercise.weight = wVal;
+  player.exercise.sets = sVal;
+  player.exercise.reps = rVal;
+  refreshPlayerHeaderMeta();
+
+  player.started = true;
+  player.startedAtMs = Date.now();
+  document.getElementById("player-setup-bar").classList.add("hidden");
+  document.getElementById("player-start-btn").classList.add("hidden");
+  document.getElementById("player-active-controls").classList.remove("hidden");
+
   startPhase("prep");
   loopPlayer();
 }
@@ -1394,11 +1448,22 @@ function updatePlayerTrackBtnUI() {
   btn.classList.toggle("active", on);
 }
 
+function updatePlayerCamBtnUI() {
+  const btn = document.getElementById("player-cam-btn");
+  if (!btn) return;
+  const on = liftCam.isEnabled();
+  btn.textContent = on ? "📹 Cam On" : "📹 Cam Off";
+  btn.classList.toggle("active", on);
+}
+
 function closePlayer() {
   player.active = false;
+  player.started = false;
   audio.cancelSpeech();
   playerTracker.abort();
   playerTracker.destroyMiniChart();
+  liftCam.disable();
+  updatePlayerCamBtnUI();
   document.getElementById("player-ecg-wrap")?.classList.add("hidden");
   if (player.rafId) cancelAnimationFrame(player.rafId);
   releaseWakeLock();
@@ -1436,6 +1501,9 @@ function startPhase(phase) {
     if (trackActive) {
       playerTracker.startCalibration();
     }
+    if (liftCam.isEnabled()) {
+      liftCam.prepareLiveForNextSet();
+    }
   } else if (phase === "work") {
     player.repsCompletedInCurrentSet = 0;
     addRestBtn.classList.add("hidden");
@@ -1454,6 +1522,9 @@ function startPhase(phase) {
         playerTracker.beginRecording();
       }
     }
+    if (liftCam.isEnabled()) {
+      liftCam.startRecording();
+    }
     audio.playGoChime();
     triggerRingPop();
   } else if (phase === "rest") {
@@ -1463,7 +1534,6 @@ function startPhase(phase) {
     addRestBtn.classList.remove("hidden");
     renderBeatDots(0);
 
-    // Show Rest-Phase ECG graph if we captured a tracked set
     const lastTracked = player.trackedSets[player.trackedSets.length - 1];
     if (lastTracked && ecgWrap) {
       const worstTxt = lastTracked.worstWobbleRep ? ` • Wobbliest: Rep ${lastTracked.worstWobbleRep}` : "";
@@ -1505,7 +1575,7 @@ function triggerRingPop() {
 }
 
 function loopPlayer() {
-  if (!player.active) return;
+  if (!player.active || !player.started) return;
 
   const now = performance.now();
   const dt = now - player.lastTickStamp;
@@ -1621,9 +1691,12 @@ function advancePlayerPhase() {
     player.totalRepsAcrossSets.push(completedReps);
 
     if (player.currentSet >= ex.sets) {
+      if (liftCam.isEnabled()) liftCam.stopRecording(false);
       audio.playWorkoutComplete();
       finishPlayerAndOpenLog(true);
     } else {
+      // Stop recording & auto-replay during Rest!
+      if (liftCam.isEnabled()) liftCam.stopRecording(true);
       audio.playSetComplete();
       startPhase("rest");
     }
@@ -1635,11 +1708,16 @@ function advancePlayerPhase() {
 
 function finishPlayerAndOpenLog(fromAutoComplete = false) {
   const ex = player.exercise;
-  const elapsedSec = Math.max(1, Math.round((Date.now() - player.startedAtMs) / 1000));
+  const elapsedSec = player.started
+    ? Math.max(1, Math.round((Date.now() - player.startedAtMs) / 1000))
+    : calcExpectedDurationSec(ex);
 
   if (!fromAutoComplete && player.phase === "work" && state.settings.barTrackEnabled && ex.type !== "timed") {
     const setEcg = playerTracker.finishSet(ex.name);
     if (setEcg) player.trackedSets.push(setEcg);
+  }
+  if (liftCam.isEnabled()) {
+    liftCam.stopRecording(false);
   }
 
   let setsDone = player.setsCompleted;
@@ -2657,6 +2735,21 @@ function wireEvents() {
 
   // Player controls
   document.getElementById("player-close-btn").addEventListener("click", closePlayer);
+  document.getElementById("player-start-btn").addEventListener("click", startPlayerSession);
+
+  // Pre-start inline edits update the player header live
+  ["player-edit-weight", "player-edit-sets", "player-edit-reps"].forEach((id) => {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    inp.addEventListener("input", () => {
+      if (!player.exercise) return;
+      player.exercise.weight = Math.max(0, parseFloat(document.getElementById("player-edit-weight").value) || 0);
+      player.exercise.sets = Math.max(1, parseInt(document.getElementById("player-edit-sets").value, 10) || 1);
+      player.exercise.reps = Math.max(1, parseInt(document.getElementById("player-edit-reps").value, 10) || 1);
+      refreshPlayerHeaderMeta();
+    });
+  });
+
   document.getElementById("player-pause-btn").addEventListener("click", () => {
     player.paused = !player.paused;
     if (player.paused) audio.cancelSpeech();
@@ -2709,7 +2802,7 @@ function wireEvents() {
       saveSettings();
       updatePlayerTrackBtnUI();
 
-      if (player.active && player.exercise && player.exercise.type !== "timed") {
+      if (player.active && player.started && player.exercise && player.exercise.type !== "timed") {
         if (nextOn) {
           if (player.phase === "prep") {
             document.getElementById("phase-label").textContent = "CALIBRATING";
@@ -2727,6 +2820,27 @@ function wireEvents() {
       showToast(nextOn ? "Bar Tracker enabled for all lifts" : "Bar Tracker disabled");
     });
   }
+
+  // Tripod Camera toggle inside Main Exercise Player
+  const camBtn = document.getElementById("player-cam-btn");
+  if (camBtn) {
+    camBtn.addEventListener("click", async () => {
+      if (liftCam.isEnabled()) {
+        liftCam.disable();
+        updatePlayerCamBtnUI();
+        showToast("Tripod camera off");
+      } else {
+        const ok = await liftCam.enable();
+        updatePlayerCamBtnUI();
+        if (ok) {
+          showToast("Tripod camera ready — auto-records during reps!");
+        }
+      }
+    });
+  }
+
+  // Initialize Tripod Camera module
+  liftCam.init({ showToast });
 
   // Front Menu navigation
   const openPlanCard = document.getElementById("menu-open-plan");

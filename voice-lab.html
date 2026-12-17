@@ -6,8 +6,10 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Voice Lab — Pitch, Range, Vibrato & Runs</title>
+  <title>Voice Lab — Pitch, Range, Vibrato & Songs</title>
   <link rel="stylesheet" href="styles.css" />
+  <!-- @tonejs/midi for client-side .mid file parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/@tonejs/midi@2.0.28/build/Midi.js"></script>
   <style>
     .vl-shell {
       max-width: 560px;
@@ -119,7 +121,7 @@
 
     .vl-mode-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
       background: var(--bg);
       padding: 3px;
@@ -131,9 +133,9 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 7px 8px;
+      padding: 7px 6px;
       border-radius: 8px;
       cursor: pointer;
     }
@@ -166,7 +168,7 @@
     .vl-target-note-label {
       min-width: 46px;
       text-align: center;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: #fde047;
       font-variant-numeric: tabular-nums;
@@ -175,7 +177,7 @@
     .vl-bpm-label {
       min-width: 64px;
       text-align: center;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 800;
       color: var(--text);
       font-variant-numeric: tabular-nums;
@@ -207,9 +209,9 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 5px 8px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -219,15 +221,32 @@
       color: #fde047;
     }
 
-    .vl-select {
+    .vl-select,
+    .vl-input {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
+    }
+
+    .vl-lib-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .vl-import-box {
+      background: var(--bg);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .vl-chip-row {
@@ -421,6 +440,7 @@
       <div class="header-left">
         <a href="index.html" class="icon-btn back-btn" title="Back to Menu" aria-label="Back to Menu">←</a>
         <h1>Voice Lab</h1>
+        <span id="vlSyncBadge" class="sync-badge local">Local</span>
       </div>
       <div style="display:flex; gap:6px;">
         <button id="resetBtn" class="btn btn-secondary vl-btn-sm">Reset</button>
@@ -443,11 +463,12 @@
       </div>
     </section>
 
-    <!-- Practice Mode Card (Target Note vs Scale & Run Generator) -->
+    <!-- Practice Mode Card (Target Note / Scale & Run / MIDI Songs) -->
     <section class="vl-target-card">
       <div class="vl-mode-tabs" role="tablist">
         <button id="tabTarget" class="vl-mode-tab active" role="tab" aria-selected="true">Target Note</button>
         <button id="tabScale" class="vl-mode-tab" role="tab" aria-selected="false">Scale &amp; Run</button>
+        <button id="tabMidi" class="vl-mode-tab" role="tab" aria-selected="false">MIDI Songs</button>
       </div>
 
       <!-- MODE A: SINGLE TARGET NOTE -->
@@ -522,6 +543,61 @@
           </div>
         </div>
       </div>
+
+      <!-- MODE C: MIDI SONG IMPORTER & LIBRARY -->
+      <div id="panelMidi" class="vl-mode-panel hidden">
+        <input id="midiFileInput" type="file" accept=".mid,.midi" style="display:none;" />
+
+        <!-- Library Picker + Import Button -->
+        <div class="vl-lib-row">
+          <select id="midiSongSelect" class="vl-select" aria-label="Saved MIDI songs"></select>
+          <button id="midiDeleteBtn" type="button" class="btn btn-secondary vl-btn-sm" title="Delete selected song" aria-label="Delete song">✕</button>
+          <button id="midiImportBtn" type="button" class="btn btn-secondary vl-btn-sm" style="white-space:nowrap;">+ .mid</button>
+        </div>
+
+        <!-- Track Picker (Appears when a .mid file is chosen) -->
+        <div id="midiImportBox" class="vl-import-box hidden">
+          <input id="midiTitleInput" type="text" class="vl-input" placeholder="Song or Challenge Title" />
+          <select id="midiTrackSelect" class="vl-select" aria-label="Choose melody track"></select>
+          <div style="display:flex; gap:6px; justify-content:flex-end;">
+            <button id="midiCancelImportBtn" type="button" class="btn btn-secondary vl-btn-sm">Cancel</button>
+            <button id="midiSaveImportBtn" type="button" class="btn btn-voice-primary vl-btn-sm">Save to Library</button>
+          </div>
+        </div>
+
+        <!-- Transpose & Speed Controls -->
+        <div class="vl-target-row">
+          <div class="vl-note-stepper">
+            <button id="midiTransDownBtn" class="mini-btn" aria-label="Transpose down">−</button>
+            <span id="midiTransLabel" class="vl-bpm-label">0 st</span>
+            <button id="midiTransUpBtn" class="mini-btn" aria-label="Transpose up">+</button>
+          </div>
+
+          <div class="vl-tol-group" role="group" aria-label="Song speed">
+            <button type="button" class="vl-tol-btn midi-speed-btn" data-speed="0.5">0.5x</button>
+            <button type="button" class="vl-tol-btn midi-speed-btn" data-speed="0.75">0.75x</button>
+            <button type="button" class="vl-tol-btn midi-speed-btn active" data-speed="1">1.0x</button>
+            <button type="button" class="vl-tol-btn midi-speed-btn" data-speed="1.25">1.25x</button>
+          </div>
+        </div>
+
+        <div class="vl-target-row">
+          <div class="vl-chip-row">
+            <button id="midiGuideToggleBtn" type="button" class="vl-chip active">🔊 Guide: ON</button>
+          </div>
+          <button id="midiPlayBtn" type="button" class="btn btn-voice-primary vl-btn-sm" disabled>▶ Sing Song</button>
+        </div>
+
+        <div class="vl-hold-wrap">
+          <div class="vl-hold-track">
+            <div id="midiAccFill" class="vl-hold-fill"></div>
+          </div>
+          <div id="midiStatus" class="vl-hold-status">
+            <span id="midiStatusText">Tap "+ .mid" to import a song or scale</span>
+            <span id="midiAccLabel">0%</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Hero Piano-Roll Pitch Canvas -->
@@ -535,7 +611,7 @@
       </div>
     </main>
 
-    <!-- Post-Take Timeline Scrubber (Appears when you stop mic/drill) -->
+    <!-- Post-Take Timeline Scrubber (Appears when you stop mic/drill/song) -->
     <section id="scrubberBar" class="vl-scrubber-bar hidden">
       <div class="vl-scrubber-head">
         <span>Review Take (drag graph or slide)</span>
@@ -564,12 +640,12 @@
     </section>
   </div>
 
-  <script>
+  <script type="module">
     const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     const BLACK_KEY_INDICES = new Set([1, 3, 6, 8, 10]);
     const STORAGE_KEY = "voice_lab_state_v2";
+    const MIDI_LIB_KEY = "voice_lab_midi_library_v1";
 
-    // Scale & Run Patterns (semitone offsets + beat durations)
     const SCALE_PATTERNS = {
       major5: {
         steps: [0, 2, 4, 5, 7, 5, 4, 2, 0],
@@ -602,6 +678,7 @@
     };
 
     // DOM refs
+    const vlSyncBadge = document.getElementById("vlSyncBadge");
     const micBtn = document.getElementById("micBtn");
     const resetBtn = document.getElementById("resetBtn");
     const noteDisplay = document.getElementById("noteDisplay");
@@ -611,8 +688,10 @@
 
     const tabTarget = document.getElementById("tabTarget");
     const tabScale = document.getElementById("tabScale");
+    const tabMidi = document.getElementById("tabMidi");
     const panelTarget = document.getElementById("panelTarget");
     const panelScale = document.getElementById("panelScale");
+    const panelMidi = document.getElementById("panelMidi");
 
     const targetDownBtn = document.getElementById("targetDownBtn");
     const targetUpBtn = document.getElementById("targetUpBtn");
@@ -637,6 +716,26 @@
     const drillStatus = document.getElementById("drillStatus");
     const drillStatusText = document.getElementById("drillStatusText");
     const drillAccLabel = document.getElementById("drillAccLabel");
+
+    // MIDI DOM refs
+    const midiFileInput = document.getElementById("midiFileInput");
+    const midiSongSelect = document.getElementById("midiSongSelect");
+    const midiDeleteBtn = document.getElementById("midiDeleteBtn");
+    const midiImportBtn = document.getElementById("midiImportBtn");
+    const midiImportBox = document.getElementById("midiImportBox");
+    const midiTitleInput = document.getElementById("midiTitleInput");
+    const midiTrackSelect = document.getElementById("midiTrackSelect");
+    const midiCancelImportBtn = document.getElementById("midiCancelImportBtn");
+    const midiSaveImportBtn = document.getElementById("midiSaveImportBtn");
+    const midiTransDownBtn = document.getElementById("midiTransDownBtn");
+    const midiTransUpBtn = document.getElementById("midiTransUpBtn");
+    const midiTransLabel = document.getElementById("midiTransLabel");
+    const midiGuideToggleBtn = document.getElementById("midiGuideToggleBtn");
+    const midiPlayBtn = document.getElementById("midiPlayBtn");
+    const midiAccFill = document.getElementById("midiAccFill");
+    const midiStatus = document.getElementById("midiStatus");
+    const midiStatusText = document.getElementById("midiStatusText");
+    const midiAccLabel = document.getElementById("midiAccLabel");
 
     const scrubberBar = document.getElementById("scrubberBar");
     const scrubberSlider = document.getElementById("scrubberSlider");
@@ -665,32 +764,41 @@
     let rafId = null;
     let wakeLock = null;
 
-    // Synth Tone State (shared by Target Drone & Scale Guide)
+    // Synth Tone State
     let droneActive = false;
     let synthOsc = null;
     let synthGain = null;
     let lastGuideBandIdx = -1;
 
     // Practice Mode State
-    let practiceMode = "target";  // "target" | "scale"
-    let targetMidi = 48;          // C3
+    let practiceMode = "target";  // "target" | "scale" | "midi"
+    let targetMidi = 48;
     let toleranceCents = 25;
     let showTargetBand = true;
     let autoFollow = true;
     let viewCenterMidi = 48;
     let visibleSemitones = 12;
 
-    // Scale / Run Generator State
-    let scaleKeyMidi = 48;        // C3
+    // Scale / Run State
+    let scaleKeyMidi = 48;
     let scaleBpm = 90;
     let guideEnabled = true;
     let autoStepEnabled = false;
-    let drillActive = false;
+    let activeBandMode = "none";  // "none" | "scale" | "midi"
     let noteBands = [];           // [{ midi, start, end }] in ms from take start
     let drillTotalFrames = 0;
     let drillHitFrames = 0;
 
-    // Hold Progress State (Target Note)
+    // MIDI Library State
+    let midiLibrary = [];
+    let pendingParsedMidi = null;
+    let midiTranspose = 0;
+    let midiSpeed = 1.0;
+
+    // Optional Firebase State
+    const fb = { db: null, user: null, fsMod: null };
+
+    // Hold Progress State
     let holdAccumMs = 0;
     const HOLD_GOAL_MS = 3000;
     let lastFrameTime = performance.now();
@@ -709,7 +817,7 @@
     let lastValidMidi = null;
     let lastValidTime = 0;
     const vibratoHistory = [];
-    const traceHistory = [];      // { t, midi }
+    const traceHistory = [];
     const TRACE_WINDOW_MS = 5000;
     const PIANO_W = 54;
 
@@ -723,20 +831,13 @@
     let dragStartTime = 0;
 
     // Helpers
-    function freqToMidi(freq) {
-      return 69 + 12 * Math.log2(freq / 440);
-    }
-
-    function midiToFreq(midi) {
-      return 440 * Math.pow(2, (midi - 69) / 12);
-    }
-
+    function freqToMidi(freq) { return 69 + 12 * Math.log2(freq / 440); }
+    function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
     function midiToNoteName(midi) {
       const idx = ((midi % 12) + 12) % 12;
       const oct = Math.floor(midi / 12) - 1;
       return `${NOTE_NAMES[idx]}${oct}`;
     }
-
     function formatTime(ms) {
       const totalSec = Math.max(0, Math.floor(ms / 1000));
       const m = Math.floor(totalSec / 60);
@@ -747,14 +848,23 @@
     function loadSavedState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const d = JSON.parse(raw);
-        if (typeof d.allTimeLow === "number") allTimeLow = d.allTimeLow;
-        if (typeof d.allTimeHigh === "number") allTimeHigh = d.allTimeHigh;
-        if (typeof d.targetMidi === "number") {
-          targetMidi = d.targetMidi;
-          scaleKeyMidi = d.targetMidi;
-          viewCenterMidi = d.targetMidi;
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (typeof d.allTimeLow === "number") allTimeLow = d.allTimeLow;
+          if (typeof d.allTimeHigh === "number") allTimeHigh = d.allTimeHigh;
+          if (typeof d.targetMidi === "number") {
+            targetMidi = d.targetMidi;
+            scaleKeyMidi = d.targetMidi;
+            viewCenterMidi = d.targetMidi;
+          }
+        }
+      } catch {}
+
+      try {
+        const rawLib = localStorage.getItem(MIDI_LIB_KEY);
+        if (rawLib) {
+          const parsed = JSON.parse(rawLib);
+          if (Array.isArray(parsed)) midiLibrary = parsed;
         }
       } catch {}
     }
@@ -769,12 +879,128 @@
       } catch {}
     }
 
+    function saveMidiLibraryLocal() {
+      try {
+        localStorage.setItem(MIDI_LIB_KEY, JSON.stringify(midiLibrary));
+      } catch {}
+    }
+
+    // Optional Firebase Sync (reuses your existing firebase-config.js)
+    async function initOptionalFirebase() {
+      try {
+        const cfgMod = await import("./firebase-config.js");
+        if (!cfgMod.isFirebaseConfigured || !cfgMod.isFirebaseConfigured()) return;
+
+        const appMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
+        const authMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js");
+        const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
+
+        const fbApp = appMod.getApps().length ? appMod.getApps()[0] : appMod.initializeApp(cfgMod.firebaseConfig);
+        const auth = authMod.getAuth(fbApp);
+        const db = fsMod.getFirestore(fbApp);
+
+        fb.db = db;
+        fb.fsMod = fsMod;
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          fb.user = user;
+          if (user) {
+            vlSyncBadge.textContent = "Cloud";
+            vlSyncBadge.classList.add("cloud");
+            await syncMidiLibraryFromCloud();
+          } else {
+            vlSyncBadge.textContent = "Local";
+            vlSyncBadge.classList.remove("cloud");
+          }
+        });
+      } catch {
+        // Running locally without Firebase config — stay in Local mode
+      }
+    }
+
+    async function syncMidiLibraryFromCloud() {
+      if (!fb.db || !fb.user) return;
+      try {
+        const colRef = fb.fsMod.collection(fb.db, "users", fb.user.uid, "voiceLibrary");
+        const snap = await fb.fsMod.getDocs(colRef);
+        const map = new Map(midiLibrary.map((s) => [s.id, s]));
+        snap.forEach((docSnap) => {
+          const data = { id: docSnap.id, ...docSnap.data() };
+          map.set(data.id, data);
+        });
+        midiLibrary = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        saveMidiLibraryLocal();
+        renderMidiLibrarySelect();
+      } catch (err) {
+        console.warn("Voice library cloud sync skipped:", err);
+      }
+    }
+
+    async function saveSongToCloud(song) {
+      if (!fb.db || !fb.user) return;
+      try {
+        const docRef = fb.fsMod.doc(fb.db, "users", fb.user.uid, "voiceLibrary", song.id);
+        await fb.fsMod.setDoc(docRef, song);
+      } catch (err) {
+        console.warn("Could not sync song to Firestore:", err);
+      }
+    }
+
+    async function deleteSongFromCloud(songId) {
+      if (!fb.db || !fb.user) return;
+      try {
+        const docRef = fb.fsMod.doc(fb.db, "users", fb.user.uid, "voiceLibrary", songId);
+        await fb.fsMod.deleteDoc(docRef);
+      } catch (err) {
+        console.warn("Could not delete song from Firestore:", err);
+      }
+    }
+
+    function getSelectedMidiSong() {
+      const id = midiSongSelect.value;
+      return midiLibrary.find((s) => s.id === id) || null;
+    }
+
+    function renderMidiLibrarySelect(selectId = null) {
+      const prev = selectId || midiSongSelect.value;
+      midiSongSelect.innerHTML = "";
+
+      if (midiLibrary.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No songs saved yet — tap + .mid";
+        midiSongSelect.appendChild(opt);
+        midiPlayBtn.disabled = true;
+        midiDeleteBtn.disabled = true;
+        midiStatusText.textContent = 'Tap "+ .mid" to import a song or scale';
+        return;
+      }
+
+      midiLibrary.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        const bestStr = typeof s.bestAcc === "number" ? ` • Best ${s.bestAcc}%` : "";
+        opt.textContent = `${s.title} (${s.notes.length} notes${bestStr})`;
+        midiSongSelect.appendChild(opt);
+      });
+
+      if (prev && midiLibrary.some((s) => s.id === prev)) {
+        midiSongSelect.value = prev;
+      }
+      midiPlayBtn.disabled = false;
+      midiDeleteBtn.disabled = false;
+      const sel = getSelectedMidiSong();
+      if (sel && !isRunning) {
+        midiStatusText.textContent = `Ready: ${sel.title}`;
+      }
+    }
+
     function renderAllTimeLabels() {
       lowBestEl.textContent = Number.isFinite(allTimeLow) ? `Best: ${midiToNoteName(allTimeLow)}` : "";
       highBestEl.textContent = Number.isFinite(allTimeHigh) ? `Best: ${midiToNoteName(allTimeHigh)}` : "";
     }
 
-    // Build Note Bands for a Scale/Run Rep
+    // Build Note Bands for Scale or MIDI Song
     function appendScaleRep(startMs, rootMidi) {
       const pat = SCALE_PATTERNS[scalePatternSelect.value] || SCALE_PATTERNS.major5;
       const beatMs = 60000 / scaleBpm;
@@ -784,15 +1010,28 @@
         noteBands.push({
           midi: rootMidi + pat.steps[i],
           start: cursor,
-          end: cursor + dur * 0.92 // tiny 8% breath gap between bands
+          end: cursor + dur * 0.92
         });
         cursor += dur;
       }
       return cursor;
     }
 
+    function loadMidiSongIntoBands(song) {
+      noteBands.length = 0;
+      const leadInMs = 2000;
+      const speed = Math.max(0.25, midiSpeed);
+      song.notes.forEach((n) => {
+        noteBands.push({
+          midi: n.midi + midiTranspose,
+          start: leadInMs + (n.start * 1000) / speed,
+          end: leadInMs + (n.end * 1000) / speed
+        });
+      });
+    }
+
     function updateScrubberUI() {
-      const minVal = practiceMode === "scale" ? 0 : Math.min(TRACE_WINDOW_MS, sessionDurationMs);
+      const minVal = practiceMode !== "target" ? 0 : Math.min(TRACE_WINDOW_MS, sessionDurationMs);
       scrubberSlider.min = Math.round(minVal);
       scrubberSlider.max = Math.round(sessionDurationMs);
       scrubberSlider.value = Math.round(viewTimeMs);
@@ -819,6 +1058,9 @@
       drillAccLabel.textContent = "0%";
       drillStatusText.textContent = "Tap Start Drill to sing note bands";
       drillStatus.classList.remove("on-target");
+      midiAccFill.style.width = "0%";
+      midiAccLabel.textContent = "0%";
+      midiStatus.classList.remove("on-target");
       scrubberBar.classList.add("hidden");
     }
 
@@ -828,7 +1070,6 @@
         if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
       } catch {}
     }
-
     function releaseWakeLock() {
       if (wakeLock) {
         wakeLock.release().catch(() => {});
@@ -836,7 +1077,7 @@
       }
     }
 
-    // AudioContext & Synth Engine
+    // AudioContext & Synth
     function ensureAudioContext() {
       if (!audioCtx || audioCtx.state === "closed") {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -876,7 +1117,9 @@
       }
     }
 
-    async function startMic(forDrill = false) {
+    async function startMic(bandMode = "none") {
+      if (bandMode === "midi" && !getSelectedMidiSong()) return;
+
       try {
         micStream = await navigator.mediaDevices.getUserMedia({
           audio: {
@@ -897,18 +1140,27 @@
         sessionStartTime = performance.now();
         lastFrameTime = sessionStartTime;
         isRunning = true;
-        drillActive = forDrill;
+        activeBandMode = bandMode;
 
-        if (drillActive) {
+        if (bandMode === "scale") {
           droneActive = false;
           updateTargetUI();
-          // 1.5s lead-in so first note scrolls cleanly from right
           appendScaleRep(1500, scaleKeyMidi);
           visibleSemitones = Math.max(visibleSemitones, 14);
           scalePlayBtn.textContent = "⏹ Stop Drill";
           scalePlayBtn.classList.remove("btn-voice-primary");
           scalePlayBtn.classList.add("btn-recording");
           drillStatusText.textContent = `Key of ${midiToNoteName(scaleKeyMidi)} — get ready...`;
+        } else if (bandMode === "midi") {
+          const song = getSelectedMidiSong();
+          droneActive = false;
+          updateTargetUI();
+          loadMidiSongIntoBands(song);
+          visibleSemitones = Math.max(visibleSemitones, 14);
+          midiPlayBtn.textContent = "⏹ Stop Song";
+          midiPlayBtn.classList.remove("btn-voice-primary");
+          midiPlayBtn.classList.add("btn-recording");
+          midiStatusText.textContent = `${song.title} — get ready...`;
         }
 
         requestWakeLock();
@@ -922,9 +1174,12 @@
       }
     }
 
-    function stopMic() {
+    function stopMic(finishedSong = false) {
+      const wasMidi = activeBandMode === "midi";
+      const finalPct = drillTotalFrames > 0 ? Math.round((drillHitFrames / drillTotalFrames) * 100) : 0;
+
       isRunning = false;
-      drillActive = false;
+      activeBandMode = "none";
       muteSynthTone();
       droneActive = false;
       updateTargetUI();
@@ -943,6 +1198,25 @@
       scalePlayBtn.textContent = "▶ Start Drill";
       scalePlayBtn.classList.remove("btn-recording");
       scalePlayBtn.classList.add("btn-voice-primary");
+
+      midiPlayBtn.textContent = "▶ Sing Song";
+      midiPlayBtn.classList.remove("btn-recording");
+      midiPlayBtn.classList.add("btn-voice-primary");
+
+      if (wasMidi && drillTotalFrames > 30) {
+        const song = getSelectedMidiSong();
+        if (song) {
+          midiStatusText.textContent = finishedSong
+            ? `Finished ${song.title}! Score: ${finalPct}%`
+            : `Stopped — Score: ${finalPct}%`;
+          if (typeof song.bestAcc !== "number" || finalPct > song.bestAcc) {
+            song.bestAcc = finalPct;
+            saveMidiLibraryLocal();
+            saveSongToCloud(song);
+            renderMidiLibrarySelect(song.id);
+          }
+        }
+      }
 
       noteDisplay.textContent = "--";
       noteDisplay.style.color = "var(--text)";
@@ -964,12 +1238,24 @@
       if (droneActive) setSynthTone(targetMidi, 0.18);
     }
 
+    function updateGuideButtonsUI() {
+      const txt = guideEnabled ? "🔊 Guide: ON" : "🔇 Guide: OFF";
+      guideToggleBtn.textContent = txt;
+      guideToggleBtn.classList.toggle("active", guideEnabled);
+      midiGuideToggleBtn.textContent = txt;
+      midiGuideToggleBtn.classList.toggle("active", guideEnabled);
+    }
+
     function updateScaleUI() {
       scaleKeyLabel.textContent = midiToNoteName(scaleKeyMidi);
       scaleBpmLabel.textContent = `${scaleBpm} BPM`;
-      guideToggleBtn.textContent = guideEnabled ? "🔊 Guide: ON" : "🔇 Guide: OFF";
-      guideToggleBtn.classList.toggle("active", guideEnabled);
       autoStepBtn.classList.toggle("active", autoStepEnabled);
+      updateGuideButtonsUI();
+    }
+
+    function updateMidiUI() {
+      midiTransLabel.textContent = `${midiTranspose > 0 ? "+" : ""}${midiTranspose} st`;
+      updateGuideButtonsUI();
     }
 
     // YIN Pitch Detection Algorithm
@@ -984,7 +1270,6 @@
       const maxLag = Math.min(halfLen - 1, Math.floor(sampleRate / 65));
 
       const yinBuf = new Float32Array(maxLag + 1);
-
       for (let tau = minLag; tau <= maxLag; tau++) {
         let sum = 0;
         for (let i = 0; i < halfLen; i += 2) {
@@ -1005,14 +1290,11 @@
       let bestTau = -1;
       for (let tau = minLag; tau <= maxLag; tau++) {
         if (yinBuf[tau] < threshold) {
-          while (tau + 1 <= maxLag && yinBuf[tau + 1] < yinBuf[tau]) {
-            tau++;
-          }
+          while (tau + 1 <= maxLag && yinBuf[tau + 1] < yinBuf[tau]) tau++;
           bestTau = tau;
           break;
         }
       }
-
       if (bestTau === -1) return -1;
 
       let betterTau = bestTau;
@@ -1025,7 +1307,6 @@
           betterTau = bestTau + (s2 - s0) / (2 * denom);
         }
       }
-
       return sampleRate / betterTau;
     }
 
@@ -1085,7 +1366,7 @@
 
       ctx2d.clearRect(0, 0, w, h);
 
-      const hasBands = practiceMode === "scale" && noteBands.length > 0;
+      const hasBands = practiceMode !== "target" && noteBands.length > 0;
       const graphW = w - PIANO_W;
       const playheadX = hasBands ? PIANO_W + graphW * 0.52 : w - 22;
       const pxPerMs = graphW / TRACE_WINDOW_MS;
@@ -1093,7 +1374,6 @@
       const windowStart = currentTimeMs - (playheadX - PIANO_W) / pxPerMs;
       const windowEnd = currentTimeMs + (w - playheadX) / pxPerMs;
 
-      // Determine vertical center
       let desiredCenter = practiceMode === "scale" ? scaleKeyMidi + 4 : targetMidi;
       if (autoFollow) {
         if (hasBands) {
@@ -1180,7 +1460,7 @@
       ctx2d.rect(PIANO_W, 0, graphW, h);
       ctx2d.clip();
 
-      // 3A. Single Target Note Band (Target Mode)
+      // 3A. Single Target Note Band
       if (practiceMode === "target" && showTargetBand) {
         const tolSemis = toleranceCents / 100;
         const yTop = midiToY(targetMidi + tolSemis);
@@ -1205,7 +1485,7 @@
         ctx2d.setLineDash([]);
       }
 
-      // 3B. Scrolling Note Bands (Scale & Run Mode)
+      // 3B. Scrolling Note Bands (Scale & MIDI Modes)
       if (hasBands) {
         const bandH = Math.max(10, rowH * 0.72);
         const activeIdx = getActiveBandIndex(currentTimeMs);
@@ -1248,7 +1528,6 @@
           }
         }
 
-        // Vertical Playhead Line
         ctx2d.strokeStyle = "rgba(250, 204, 21, 0.55)";
         ctx2d.lineWidth = 1.5;
         ctx2d.beginPath();
@@ -1305,10 +1584,8 @@
       // Live glowing playhead dot
       if (liveMidi !== null) {
         const py = midiToY(liveMidi);
-        const headCol = "#fde047";
-
         const glow = ctx2d.createRadialGradient(playheadX, py, 2, playheadX, py, 22);
-        glow.addColorStop(0, headCol);
+        glow.addColorStop(0, "#fde047");
         glow.addColorStop(1, "rgba(250, 204, 21, 0)");
         ctx2d.fillStyle = glow;
         ctx2d.shadowBlur = 0;
@@ -1334,13 +1611,9 @@
         const isTarget = practiceMode === "target" && showTargetBand && m === targetMidi;
 
         const keyY = y - rowH / 2;
-        if (isLive) {
-          ctx2d.fillStyle = "#fde047";
-        } else if (isTarget) {
-          ctx2d.fillStyle = "rgba(250, 204, 21, 0.32)";
-        } else {
-          ctx2d.fillStyle = isBlack ? "#111827" : "#cbd5e1";
-        }
+        if (isLive) ctx2d.fillStyle = "#fde047";
+        else if (isTarget) ctx2d.fillStyle = "rgba(250, 204, 21, 0.32)";
+        else ctx2d.fillStyle = isBlack ? "#111827" : "#cbd5e1";
 
         const keyW = isBlack ? PIANO_W - 10 : PIANO_W - 2;
         ctx2d.fillRect(0, keyY + 0.5, keyW, Math.max(2, rowH - 1));
@@ -1375,15 +1648,12 @@
       const rawFreq = detectPitchYIN(timeDomainBuf, audioCtx.sampleRate);
 
       let smoothMidi = null;
-
       if (rawFreq > 65 && rawFreq < 1200) {
         const rawMidi = freqToMidi(rawFreq);
-
         medianBuf.push(rawMidi);
         if (medianBuf.length > 3) medianBuf.shift();
         const sorted = [...medianBuf].sort((a, b) => a - b);
         smoothMidi = sorted[Math.floor(sorted.length / 2)];
-
         lastValidMidi = smoothMidi;
         lastValidTime = now;
       } else if (lastValidMidi !== null && now - lastValidTime < 110) {
@@ -1393,19 +1663,28 @@
         lastValidMidi = null;
       }
 
-      // Scale / Run Drill Engine (Guide Tone + Auto-Step + Accuracy)
-      if (drillActive && noteBands.length > 0) {
+      // Scrolling Band Engine (Scale Drill & MIDI Song)
+      if (activeBandMode !== "none" && noteBands.length > 0) {
         const lastBand = noteBands[noteBands.length - 1];
-        if (elapsedMs > lastBand.end + 800) {
+
+        if (activeBandMode === "scale" && elapsedMs > lastBand.end + 800) {
           if (autoStepEnabled) {
             scaleKeyMidi = Math.min(72, scaleKeyMidi + 1);
             updateScaleUI();
           }
           appendScaleRep(elapsedMs + 900, scaleKeyMidi);
           drillStatusText.textContent = `Key of ${midiToNoteName(scaleKeyMidi)}`;
+        } else if (activeBandMode === "midi" && elapsedMs > lastBand.end + 1400) {
+          stopMic(true);
+          return;
         }
 
         const activeIdx = getActiveBandIndex(elapsedMs);
+        const fillEl = activeBandMode === "midi" ? midiAccFill : drillAccFill;
+        const labelEl = activeBandMode === "midi" ? midiAccLabel : drillAccLabel;
+        const statusEl = activeBandMode === "midi" ? midiStatus : drillStatus;
+        const textEl = activeBandMode === "midi" ? midiStatusText : drillStatusText;
+
         if (activeIdx !== -1) {
           const band = noteBands[activeIdx];
           if (guideEnabled && activeIdx !== lastGuideBandIdx) {
@@ -1415,14 +1694,14 @@
           drillTotalFrames++;
           if (smoothMidi !== null && Math.abs((smoothMidi - band.midi) * 100) <= toleranceCents) {
             drillHitFrames++;
-            drillStatus.classList.add("on-target");
+            statusEl.classList.add("on-target");
           } else {
-            drillStatus.classList.remove("on-target");
+            statusEl.classList.remove("on-target");
           }
           const pct = Math.round((drillHitFrames / Math.max(1, drillTotalFrames)) * 100);
-          drillAccFill.style.width = `${pct}%`;
-          drillAccLabel.textContent = `${pct}%`;
-          drillStatusText.textContent = `Target: ${midiToNoteName(band.midi)} (${midiToNoteName(scaleKeyMidi)} key)`;
+          fillEl.style.width = `${pct}%`;
+          labelEl.textContent = `${pct}%`;
+          textEl.textContent = `Target: ${midiToNoteName(band.midi)}`;
         } else if (lastGuideBandIdx !== -1) {
           muteSynthTone();
           lastGuideBandIdx = -1;
@@ -1446,7 +1725,6 @@
         const pct = 50 + (Math.max(-50, Math.min(50, cents)) / 50) * 44;
         tunerNeedle.style.left = `${pct}%`;
 
-        // Target Note Hold Bar
         if (practiceMode === "target" && showTargetBand) {
           const distFromTarget = Math.abs((smoothMidi - targetMidi) * 100);
           if (distFromTarget <= toleranceCents) {
@@ -1462,7 +1740,6 @@
           holdTimer.textContent = `${(holdAccumMs / 1000).toFixed(1)} / 3.0 s`;
         }
 
-        // Range lock (~230ms steady hold)
         if (absCents <= 35 && roundedMidi === rangeHoldMidi) {
           rangeHoldFrames++;
           if (rangeHoldFrames >= RANGE_LOCK_FRAMES) {
@@ -1507,28 +1784,36 @@
 
     // Mode Switching
     function setPracticeMode(mode) {
-      if (isRunning) stopMic();
+      if (isRunning) stopMic(false);
       practiceMode = mode;
       tabTarget.classList.toggle("active", mode === "target");
       tabScale.classList.toggle("active", mode === "scale");
+      tabMidi.classList.toggle("active", mode === "midi");
       panelTarget.classList.toggle("hidden", mode !== "target");
       panelScale.classList.toggle("hidden", mode !== "scale");
+      panelMidi.classList.toggle("hidden", mode !== "midi");
       targetToggleBtn.classList.toggle("hidden", mode !== "target");
       drawPianoRoll(viewTimeMs, null, true);
     }
 
     tabTarget.addEventListener("click", () => setPracticeMode("target"));
     tabScale.addEventListener("click", () => setPracticeMode("scale"));
+    tabMidi.addEventListener("click", () => setPracticeMode("midi"));
 
-    // Event Wiring
+    // Main Start / Stop Controls
     micBtn.addEventListener("click", () => {
-      if (isRunning) stopMic();
-      else startMic(practiceMode === "scale");
+      if (isRunning) stopMic(false);
+      else startMic(practiceMode === "scale" ? "scale" : practiceMode === "midi" ? "midi" : "none");
     });
 
     scalePlayBtn.addEventListener("click", () => {
-      if (isRunning) stopMic();
-      else startMic(true);
+      if (isRunning) stopMic(false);
+      else startMic("scale");
+    });
+
+    midiPlayBtn.addEventListener("click", () => {
+      if (isRunning) stopMic(false);
+      else startMic("midi");
     });
 
     resetBtn.addEventListener("click", () => {
@@ -1544,7 +1829,115 @@
       drawPianoRoll(0, null, true);
     });
 
-    // Scrubber Slider
+    // MIDI File Import & Track Selection
+    midiImportBtn.addEventListener("click", () => midiFileInput.click());
+
+    midiFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+
+      if (typeof window.Midi === "undefined") {
+        midiStatusText.textContent = "MIDI parser failed to load (check internet)";
+        return;
+      }
+
+      try {
+        const buf = await file.arrayBuffer();
+        const parsed = new window.Midi(buf);
+        const nonEmptyTracks = parsed.tracks
+          .map((t, idx) => ({ track: t, idx }))
+          .filter((item) => item.track.notes && item.track.notes.length > 0);
+
+        if (nonEmptyTracks.length === 0) {
+          midiStatusText.textContent = "No notes found in that MIDI file";
+          return;
+        }
+
+        pendingParsedMidi = { parsed, nonEmptyTracks };
+        midiTitleInput.value = file.name.replace(/\.(mid|midi)$/i, "");
+        midiTrackSelect.innerHTML = "";
+
+        nonEmptyTracks.forEach((item, i) => {
+          const t = item.track;
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          const name = t.name || t.instrument?.name || `Track ${item.idx + 1}`;
+          opt.textContent = `${name} (${t.notes.length} notes)`;
+          midiTrackSelect.appendChild(opt);
+        });
+
+        midiImportBox.classList.remove("hidden");
+      } catch {
+        midiStatusText.textContent = "Could not read that .mid file";
+      }
+    });
+
+    midiCancelImportBtn.addEventListener("click", () => {
+      pendingParsedMidi = null;
+      midiImportBox.classList.add("hidden");
+    });
+
+    midiSaveImportBtn.addEventListener("click", async () => {
+      if (!pendingParsedMidi) return;
+      const trackChoice = pendingParsedMidi.nonEmptyTracks[parseInt(midiTrackSelect.value, 10) || 0];
+      if (!trackChoice) return;
+
+      const rawNotes = trackChoice.track.notes;
+      const firstTime = rawNotes.length ? rawNotes[0].time : 0;
+      const cleanNotes = rawNotes.map((n) => ({
+        midi: n.midi,
+        start: Math.round((n.time - firstTime) * 1000) / 1000,
+        end: Math.round((n.time - firstTime + Math.max(0.08, n.duration)) * 1000) / 1000
+      }));
+
+      const song = {
+        id: "song_" + Date.now().toString(36),
+        title: midiTitleInput.value.trim() || "Untitled Song",
+        createdAt: Date.now(),
+        bestAcc: null,
+        notes: cleanNotes
+      };
+
+      midiLibrary.unshift(song);
+      saveMidiLibraryLocal();
+      await saveSongToCloud(song);
+
+      pendingParsedMidi = null;
+      midiImportBox.classList.add("hidden");
+      renderMidiLibrarySelect(song.id);
+      midiStatusText.textContent = `Saved "${song.title}" (${song.notes.length} notes)`;
+    });
+
+    midiDeleteBtn.addEventListener("click", async () => {
+      const song = getSelectedMidiSong();
+      if (!song) return;
+      if (!confirm(`Delete "${song.title}" from your Voice Lab library?`)) return;
+      midiLibrary = midiLibrary.filter((s) => s.id !== song.id);
+      saveMidiLibraryLocal();
+      await deleteSongFromCloud(song.id);
+      renderMidiLibrarySelect();
+    });
+
+    midiTransDownBtn.addEventListener("click", () => {
+      midiTranspose = Math.max(-12, midiTranspose - 1);
+      updateMidiUI();
+    });
+
+    midiTransUpBtn.addEventListener("click", () => {
+      midiTranspose = Math.min(12, midiTranspose + 1);
+      updateMidiUI();
+    });
+
+    document.querySelectorAll(".midi-speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        midiSpeed = parseFloat(btn.dataset.speed);
+        document.querySelectorAll(".midi-speed-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    // Scrubber & Drag-to-Scroll
     scrubberSlider.addEventListener("input", () => {
       if (isRunning) return;
       viewTimeMs = parseFloat(scrubberSlider.value);
@@ -1552,7 +1945,6 @@
       drawPianoRoll(viewTimeMs, null, true);
     });
 
-    // Direct Canvas Drag-to-Scroll
     pitchCanvas.addEventListener("pointerdown", (e) => {
       if (isRunning || sessionDurationMs <= 300) return;
       isDraggingCanvas = true;
@@ -1566,7 +1958,7 @@
       const dx = e.clientX - dragStartX;
       const graphW = Math.max(100, pitchCanvas.clientWidth - PIANO_W);
       const dtMs = -(dx / graphW) * TRACE_WINDOW_MS;
-      const minTime = practiceMode === "scale" ? 0 : Math.min(TRACE_WINDOW_MS, sessionDurationMs);
+      const minTime = practiceMode !== "target" ? 0 : Math.min(TRACE_WINDOW_MS, sessionDurationMs);
       viewTimeMs = Math.max(minTime, Math.min(sessionDurationMs, dragStartTime + dtMs));
       updateScrubberUI();
       drawPianoRoll(viewTimeMs, null, true);
@@ -1618,21 +2010,24 @@
       updateScaleUI();
     });
 
-    guideToggleBtn.addEventListener("click", () => {
+    function toggleGuide() {
       guideEnabled = !guideEnabled;
-      if (!guideEnabled && drillActive) muteSynthTone();
-      updateScaleUI();
-    });
+      if (!guideEnabled && activeBandMode !== "none") muteSynthTone();
+      updateGuideButtonsUI();
+    }
+
+    guideToggleBtn.addEventListener("click", toggleGuide);
+    midiGuideToggleBtn.addEventListener("click", toggleGuide);
 
     autoStepBtn.addEventListener("click", () => {
       autoStepEnabled = !autoStepEnabled;
       updateScaleUI();
     });
 
-    document.querySelectorAll(".vl-tol-btn").forEach((btn) => {
+    document.querySelectorAll(".vl-tol-btn:not(.midi-speed-btn)").forEach((btn) => {
       btn.addEventListener("click", () => {
         toleranceCents = parseInt(btn.dataset.tol, 10);
-        document.querySelectorAll(".vl-tol-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".vl-tol-btn:not(.midi-speed-btn)").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
       });
@@ -1664,10 +2059,14 @@
     // Init
     loadSavedState();
     renderAllTimeLabels();
+    renderMidiLibrarySelect();
     updateTargetUI();
     updateScaleUI();
+    updateMidiUI();
     resizeCanvas();
     drawPianoRoll(0, null, true);
+    initOptionalFirebase();
+
     window.addEventListener("resize", () => {
       resizeCanvas();
       if (!isRunning) drawPianoRoll(viewTimeMs, null, true);

@@ -168,6 +168,11 @@
     .hud-left { left: 10px; }
     .hud-right { right: 10px; }
 
+    .hud-left.rec {
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+
     .hud-right.good {
       color: var(--accent-green-bright);
       border-color: rgba(52, 211, 153, 0.55);
@@ -242,16 +247,33 @@
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    .btn-full {
+      width: 100%;
+    }
+
     .btn-primary {
       background: var(--accent-green);
       border-color: var(--accent-green-bright);
       color: #04130d;
     }
 
-    .btn-primary.running {
+    .btn-primary.running,
+    .btn.running {
       background: var(--accent-red);
       border-color: #f87171;
       color: #ffffff;
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+    }
+
+    .btn-amber.armed {
+      background: var(--accent-amber);
+      border-color: #fcd34d;
+      color: #1c1002;
     }
 
     .btn-chip {
@@ -348,6 +370,16 @@
       display: none;
     }
 
+    .cam-tip {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -368,7 +400,7 @@
       <span id="hudRight" class="hud-right">No Body</span>
       <div id="emptyMsg" class="empty-msg">
         <strong style="color: var(--text-primary); font-size: 0.95rem;">Voice-Coached Swing Plane</strong>
-        <span>Tap <b>Start Live Cam</b> for real-time body coaching, or <b>Load Video</b> to analyze a 240fps clip against your Plane Line.</span>
+        <span>Tap <b>Start Live Cam</b> for real-time body coaching &amp; 5s voice-triggered clips, or <b>Load Video</b> to analyze a clip against your Plane Line.</span>
       </div>
       <video id="videoEl" class="stage-video" playsinline muted autoplay></video>
       <canvas id="overlayCanvas" class="stage-canvas"></canvas>
@@ -376,7 +408,7 @@
 
     <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
 
-    <!-- Primary Camera & Voice Controls -->
+    <!-- Primary Camera, Recording & Voice Controls -->
     <div class="card">
       <div class="btn-row">
         <button id="btnStartCam" class="btn btn-primary">▶ Start Live Cam</button>
@@ -384,14 +416,22 @@
       </div>
 
       <div class="btn-row">
-        <button id="btnVoiceCoach" class="btn btn-cyan active">🗣️ Voice: ON</button>
+        <button id="btnRecordClip" class="btn" disabled>● Record 5s Clip</button>
+        <button id="btnVoiceArm" class="btn btn-amber" disabled>🎙 Voice: OFF</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnVoiceCoach" class="btn btn-cyan active">🗣️ Coach: ON</button>
         <button id="btnLoadVideo" class="btn">📁 Load Video</button>
       </div>
 
       <div id="noticeBox" class="notice"></div>
+      <div class="cam-tip">
+        <b>Hands-free loop:</b> Tap <b>Start Live Cam</b> → arm <b>Voice</b>. Say <b>"Go"</b> to record a 5s clip, watch slow-mo AI replay, then say <b>"Reset"</b> to return to live cam.
+      </div>
     </div>
 
-    <!-- Video Replay Controls (Visible when a video file is loaded) -->
+    <!-- Video Replay Controls (Visible when a recorded or loaded video is active) -->
     <div id="replayCard" class="card hidden">
       <div class="slider-header">
         <span style="color: var(--accent-green-bright); font-weight: 700;">Slow-Mo AI Replay</span>
@@ -408,6 +448,7 @@
         <button id="btnReplayPlayPause" class="btn btn-primary">Pause</button>
         <button id="btnCloseReplay" class="btn">✕ Close Video</button>
       </div>
+      <button id="btnBackToLive" class="btn btn-full">↺ Reset to Live Cam (or say "Reset")</button>
     </div>
 
     <!-- Coaching Focus & Plane Line Tuning -->
@@ -471,7 +512,7 @@
     const state = {
       poseLandmarker: null,
       aiReady: false,
-      mode: "idle", // "idle" | "live" | "replay"
+      mode: "idle", // "idle" | "live" | "recording" | "replay"
       facingMode: "environment", // "environment" | "user"
       stream: null,
       replayUrl: null,
@@ -486,7 +527,15 @@
       lastVideoTime: -1,
       lastSpokenMs: 0,
       lastCueKey: "",
-      latestLandmarks: null
+      latestLandmarks: null,
+
+      // 5s Clip Recording & Voice Trigger State
+      mediaRecorder: null,
+      recordChunks: [],
+      recordTimeout: null,
+      recordStartMs: 0,
+      voiceArmed: false,
+      recognition: null
     };
 
     const el = {
@@ -500,6 +549,8 @@
       videoFileInput: document.getElementById("videoFileInput"),
       btnStartCam: document.getElementById("btnStartCam"),
       btnFlipCam: document.getElementById("btnFlipCam"),
+      btnRecordClip: document.getElementById("btnRecordClip"),
+      btnVoiceArm: document.getElementById("btnVoiceArm"),
       btnVoiceCoach: document.getElementById("btnVoiceCoach"),
       btnLoadVideo: document.getElementById("btnLoadVideo"),
       noticeBox: document.getElementById("noticeBox"),
@@ -508,6 +559,7 @@
       replayScrub: document.getElementById("replayScrub"),
       btnReplayPlayPause: document.getElementById("btnReplayPlayPause"),
       btnCloseReplay: document.getElementById("btnCloseReplay"),
+      btnBackToLive: document.getElementById("btnBackToLive"),
       planeAngleSlider: document.getElementById("planeAngleSlider"),
       planeAngleVal: document.getElementById("planeAngleVal"),
       offsetXSlider: document.getElementById("offsetXSlider"),
@@ -587,8 +639,25 @@
     }
 
     // ============================================================
-    // 4. CAMERA & VIDEO REPLAY MANAGEMENT
+    // 4. CAMERA, 5s RECORDING, VOICE TRIGGER & VIDEO REPLAY
     // ============================================================
+    function updateVoiceButtonUI() {
+      if (!state.voiceArmed) {
+        el.btnVoiceArm.textContent = "🎙 Voice: OFF";
+        el.btnVoiceArm.classList.remove("armed");
+        return;
+      }
+
+      el.btnVoiceArm.classList.add("armed");
+      if (state.mode === "replay") {
+        el.btnVoiceArm.textContent = '🎙 Say "Reset"';
+      } else if (state.mode === "recording") {
+        el.btnVoiceArm.textContent = "🎙 Recording...";
+      } else {
+        el.btnVoiceArm.textContent = '🎙 Say "Go"';
+      }
+    }
+
     function stopStream() {
       if (state.stream) {
         state.stream.getTracks().forEach((t) => t.stop());
@@ -605,7 +674,7 @@
       el.videoEl.removeAttribute("src");
     }
 
-    async function startLiveCam() {
+    async function startLiveCam(preserveVoice = false) {
       showNotice("");
       clearReplay();
       stopStream();
@@ -636,37 +705,58 @@
 
         el.emptyMsg.classList.add("hidden");
         el.hudLeft.textContent = state.facingMode === "user" ? "LIVE • FRONT" : "LIVE • REAR";
+        el.hudLeft.classList.remove("rec");
         el.btnStartCam.textContent = "⏹ Stop Cam";
         el.btnStartCam.classList.add("running");
+        el.btnRecordClip.disabled = false;
+        el.btnVoiceArm.disabled = false;
+
+        if (!preserveVoice && state.voiceArmed) {
+          disarmVoice();
+        } else {
+          updateVoiceButtonUI();
+        }
       } catch (err) {
         showNotice("Camera permission denied or unavailable (HTTPS required).");
       }
     }
 
     function stopLiveCam() {
+      if (state.mode === "recording") {
+        stopClipRecording();
+      }
+      disarmVoice();
       stopStream();
       el.videoEl.srcObject = null;
       state.mode = "idle";
       state.latestLandmarks = null;
       el.emptyMsg.classList.remove("hidden");
       el.hudLeft.textContent = "IDLE";
+      el.hudLeft.classList.remove("rec");
       el.hudRight.textContent = "No Body";
       el.hudRight.className = "hud-right";
       el.btnStartCam.textContent = "▶ Start Live Cam";
       el.btnStartCam.classList.remove("running");
+      el.btnRecordClip.disabled = true;
+      el.btnVoiceArm.disabled = true;
     }
 
-    function loadVideoFile(file) {
-      if (!file) return;
-      showNotice("");
-      stopStream();
+    function enterReplayMode(url, labelText, preserveVoice = false) {
+      const keepVoice = preserveVoice && state.voiceArmed;
+
       clearReplay();
+      if (!keepVoice) {
+        disarmVoice();
+      }
+      stopStream();
       el.videoEl.srcObject = null;
       el.videoEl.classList.remove("mirrored");
       el.btnStartCam.textContent = "▶ Start Live Cam";
       el.btnStartCam.classList.remove("running");
+      el.btnRecordClip.disabled = true;
+      el.btnVoiceArm.disabled = !keepVoice;
 
-      state.replayUrl = URL.createObjectURL(file);
+      state.replayUrl = url;
       state.mode = "replay";
       state.lastVideoTime = -1;
 
@@ -679,7 +769,137 @@
       el.emptyMsg.classList.add("hidden");
       el.replayCard.classList.remove("hidden");
       el.btnReplayPlayPause.textContent = "Pause";
-      el.hudLeft.textContent = `REPLAY • ${state.replaySpeed}x`;
+      el.hudLeft.textContent = `${labelText} • ${state.replaySpeed}x`;
+      el.hudLeft.classList.remove("rec");
+      updateVoiceButtonUI();
+    }
+
+    function startClipRecording() {
+      if (!state.stream || state.mode === "recording") return;
+      if (typeof MediaRecorder === "undefined") {
+        showNotice("In-browser recording is not supported here. Use Load Video instead.");
+        return;
+      }
+
+      const mimeCandidates = [
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm",
+        "video/mp4"
+      ];
+      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+
+      try {
+        state.recordChunks = [];
+        const recorder = mimeType
+          ? new MediaRecorder(state.stream, { mimeType, videoBitsPerSecond: 4000000 })
+          : new MediaRecorder(state.stream);
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) state.recordChunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          clearTimeout(state.recordTimeout);
+          const blobType = mimeType || "video/webm";
+          const blob = new Blob(state.recordChunks, { type: blobType });
+          state.recordChunks = [];
+          if (blob.size > 0) {
+            const url = URL.createObjectURL(blob);
+            enterReplayMode(url, "REPLAY", true);
+          }
+        };
+
+        state.mediaRecorder = recorder;
+        state.mode = "recording";
+        state.recordStartMs = performance.now();
+        recorder.start(100);
+
+        el.btnRecordClip.textContent = "■ Stop Recording";
+        el.btnRecordClip.classList.add("running");
+        el.hudLeft.textContent = "● REC 0.0s";
+        el.hudLeft.classList.add("rec");
+        updateVoiceButtonUI();
+
+        state.recordTimeout = setTimeout(() => {
+          stopClipRecording();
+        }, 5000);
+      } catch (err) {
+        showNotice("Could not start clip recording on this browser.");
+      }
+    }
+
+    function stopClipRecording() {
+      clearTimeout(state.recordTimeout);
+      el.btnRecordClip.textContent = "● Record 5s Clip";
+      el.btnRecordClip.classList.remove("running");
+      if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+        state.mediaRecorder.stop();
+      }
+    }
+
+    function armVoice() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showNotice("Voice trigger is not supported on this browser. Tap Record 5s Clip manually.");
+        return;
+      }
+      if (state.voiceArmed) return;
+
+      const rec = new SpeechRec();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = "en-US";
+
+      rec.onresult = (event) => {
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript.toLowerCase();
+          if (state.mode === "live" && /\b(go|record|putt|swing|start)\b/.test(transcript)) {
+            startClipRecording();
+            break;
+          } else if (state.mode === "replay" && /\b(reset|ready|again|back)\b/.test(transcript)) {
+            clearReplay();
+            startLiveCam(true);
+            break;
+          } else if (state.mode === "recording" && /\b(stop|done)\b/.test(transcript)) {
+            stopClipRecording();
+            break;
+          }
+        }
+      };
+
+      rec.onend = () => {
+        if (state.voiceArmed && (state.mode === "live" || state.mode === "recording" || state.mode === "replay")) {
+          try { rec.start(); } catch {}
+        }
+      };
+
+      rec.onerror = () => {};
+
+      try {
+        rec.start();
+        state.recognition = rec;
+        state.voiceArmed = true;
+        updateVoiceButtonUI();
+      } catch {
+        showNotice("Could not start voice listener. Check microphone permission.");
+      }
+    }
+
+    function disarmVoice() {
+      state.voiceArmed = false;
+      if (state.recognition) {
+        try { state.recognition.stop(); } catch {}
+        state.recognition = null;
+      }
+      updateVoiceButtonUI();
+    }
+
+    function loadVideoFile(file) {
+      if (!file) return;
+      showNotice("");
+      const url = URL.createObjectURL(file);
+      enterReplayMode(url, "REPLAY", false);
     }
 
     // ============================================================
@@ -697,7 +917,7 @@
     window.addEventListener("resize", resizeCanvas);
 
     function evaluateBodyAgainstPlane(landmarks, w, h, cx, cy) {
-      const mirrored = state.mode === "live" && state.facingMode === "user";
+      const mirrored = (state.mode === "live" || state.mode === "recording") && state.facingMode === "user";
       const toPx = (lm) => ({
         x: (mirrored ? 1 - lm.x : lm.x) * w,
         y: lm.y * h
@@ -735,7 +955,6 @@
       const rad = (state.planeAngleDeg * Math.PI) / 180;
       const dx = targetPt.x - cx;
       const dy = targetPt.y - cy;
-      // Normal vector pointing "above" the line (negative Y when angle = 0°)
       const nx = Math.sin(rad);
       const ny = -Math.cos(rad);
       const signedDistPx = dx * nx + dy * ny;
@@ -815,7 +1034,6 @@
       ctx.translate(cx, cy);
       ctx.rotate(planeRad);
 
-      // Green tolerance corridor
       ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
       ctx.fillRect(-span, -tolPx, span * 2, tolPx * 2);
 
@@ -830,7 +1048,6 @@
       });
       ctx.setLineDash([]);
 
-      // Main Cyan Plane Line
       ctx.beginPath();
       ctx.moveTo(-span, 0);
       ctx.lineTo(span, 0);
@@ -838,7 +1055,6 @@
       ctx.lineWidth = 2.4;
       ctx.stroke();
 
-      // Center Bullseye
       ctx.beginPath();
       ctx.arc(0, 0, 14, 0, Math.PI * 2);
       ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
@@ -849,7 +1065,7 @@
       // 2. Draw MediaPipe Skeleton & Active Coaching Point
       if (state.latestLandmarks && state.latestLandmarks.length > 0) {
         const lms = state.latestLandmarks;
-        const mirrored = state.mode === "live" && state.facingMode === "user";
+        const mirrored = (state.mode === "live" || state.mode === "recording") && state.facingMode === "user";
         const toPx = (lm) => ({
           x: (mirrored ? 1 - lm.x : lm.x) * w,
           y: lm.y * h
@@ -916,7 +1132,10 @@
         }
       }
 
-      if (state.mode === "replay" && isFinite(el.videoEl.duration) && el.videoEl.duration > 0) {
+      if (state.mode === "recording") {
+        const sec = ((now - state.recordStartMs) / 1000).toFixed(1);
+        el.hudLeft.textContent = `● REC ${sec}s`;
+      } else if (state.mode === "replay" && isFinite(el.videoEl.duration) && el.videoEl.duration > 0) {
         const cur = el.videoEl.currentTime || 0;
         const dur = el.videoEl.duration;
         el.replayScrub.value = (cur / dur).toFixed(3);
@@ -931,19 +1150,29 @@
     // 7. EVENT WIRING
     // ============================================================
     el.btnStartCam.addEventListener("click", () => {
-      if (state.mode === "live") stopLiveCam();
-      else startLiveCam();
+      if (state.mode === "live" || state.mode === "recording") stopLiveCam();
+      else startLiveCam(false);
     });
 
     el.btnFlipCam.addEventListener("click", () => {
       state.facingMode = state.facingMode === "environment" ? "user" : "environment";
       el.btnFlipCam.textContent = state.facingMode === "environment" ? "🔄 Rear Cam" : "🔄 Front Cam";
-      if (state.mode === "live") startLiveCam();
+      if (state.mode === "live") startLiveCam(state.voiceArmed);
+    });
+
+    el.btnRecordClip.addEventListener("click", () => {
+      if (state.mode === "recording") stopClipRecording();
+      else startClipRecording();
+    });
+
+    el.btnVoiceArm.addEventListener("click", () => {
+      if (state.voiceArmed) disarmVoice();
+      else armVoice();
     });
 
     el.btnVoiceCoach.addEventListener("click", () => {
       state.voiceEnabled = !state.voiceEnabled;
-      el.btnVoiceCoach.textContent = state.voiceEnabled ? "🗣️ Voice: ON" : "🔇 Voice: OFF";
+      el.btnVoiceCoach.textContent = state.voiceEnabled ? "🗣️ Coach: ON" : "🔇 Coach: OFF";
       el.btnVoiceCoach.classList.toggle("active", state.voiceEnabled);
       if (!state.voiceEnabled && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -987,13 +1216,21 @@
     });
 
     el.btnCloseReplay.addEventListener("click", () => {
+      disarmVoice();
       clearReplay();
       state.mode = "idle";
       state.latestLandmarks = null;
       el.emptyMsg.classList.remove("hidden");
       el.hudLeft.textContent = "IDLE";
+      el.hudLeft.classList.remove("rec");
       el.hudRight.textContent = "No Body";
       el.hudRight.className = "hud-right";
+    });
+
+    el.btnBackToLive.addEventListener("click", () => {
+      const keepVoice = state.voiceArmed;
+      clearReplay();
+      startLiveCam(keepVoice);
     });
 
     document.querySelectorAll("[data-focus]").forEach((btn) => {

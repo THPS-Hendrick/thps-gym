@@ -466,6 +466,20 @@
       background: #050807;
     }
 
+    /* Fullscreen Camera Mode (Works on iOS Safari & Android) */
+    .cam-stage-wrap.cam-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      aspect-ratio: auto !important;
+      border-radius: 0;
+      border: none;
+      z-index: 9999;
+      background: #000;
+    }
+
     .cam-video {
       width: 100%;
       height: 100%;
@@ -507,6 +521,62 @@
     .cam-hud-right.tilted {
       color: var(--accent-amber);
       border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    /* Corner Fullscreen Button & Voice Pill inside Stage */
+    .cam-corner-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cam-fs-btn {
+      appearance: none;
+      background: rgba(18, 28, 24, 0.86);
+      backdrop-filter: blur(6px);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .cam-fs-btn:active {
+      transform: scale(0.94);
+    }
+
+    .cam-fs-btn.active {
+      border-color: var(--accent-green-bright);
+      color: var(--accent-green-bright);
+    }
+
+    .cam-voice-hud {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.92);
+      color: #1c1002;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .cam-stage-wrap.cam-fullscreen .cam-voice-hud.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .cam-empty-msg {
@@ -758,6 +828,12 @@
         </div>
         <video id="camVideo" class="cam-video" playsinline muted autoplay></video>
         <canvas id="camOverlayCanvas" class="cam-overlay-canvas"></canvas>
+
+        <!-- Corner Fullscreen Toggle & Fullscreen Voice Status Pill -->
+        <div class="cam-corner-controls">
+          <button id="btnCamFullscreen" class="cam-fs-btn" title="Toggle Full Screen Camera" aria-label="Toggle Full Screen Camera">⛶</button>
+          <span id="camVoiceHud" class="cam-voice-hud">🎙 Say "Go"</span>
+        </div>
       </div>
 
       <!-- Hidden File Inputs for Native Camera & Video Upload -->
@@ -783,7 +859,7 @@
 
         <div id="camNotice" class="banner-msg" style="display: none;"></div>
         <div class="cam-tip">
-          <b>240 fps workflow:</b> Use <b>Start Cam + Level</b> to level your tripod over the ball. Switch to your phone's Camera app in <b>Slow-Mo</b> to record, then return here and tap <b>Load Video</b> to replay under the straight-line grid.
+          <b>Hands-free loop:</b> Tap <b>Start Cam + Level</b> → arm <b>Voice</b> → tap <b>⛶</b> for full screen. Say <b>"Go"</b> to record 5s, watch slow-mo replay, then say <b>"Reset"</b> to line up the next ball.
         </div>
       </div>
 
@@ -811,7 +887,7 @@
           </div>
         </div>
 
-        <button id="btnBackToLive" class="btn btn-sm btn-full">✕ Close Replay &amp; Return to Live Cam</button>
+        <button id="btnBackToLive" class="btn btn-sm btn-full">↺ Reset to Live Cam (or say "Reset")</button>
       </div>
 
       <!-- Straight-Line Overlay Tuning Card -->
@@ -908,35 +984,36 @@
       };
 
       const state = {
-        activeTab: 'reader', // 'reader' | 'tempo'
+        activeTab: 'reader', // 'reader' | 'tempo' | 'cam'
         wakeLock: null,
 
         // Green Reader (Spirit Level) State
         sensorsActive: false,
         usingSimulation: false,
-        rawBeta: 0,      // Front-to-back tilt in degrees
-        rawGamma: 0,     // Left-to-right tilt in degrees
-        offsetBeta: 0,   // Calibration zero offset
-        offsetGamma: 0,  // Calibration zero offset
-        smoothBeta: 0,   // Low-pass filtered beta for jitter-free bubble
-        smoothGamma: 0,  // Low-pass filtered gamma for jitter-free bubble
+        rawBeta: 0,
+        rawGamma: 0,
+        offsetBeta: 0,
+        offsetGamma: 0,
+        smoothBeta: 0,
+        smoothGamma: 0,
 
         // Tempo Pacer State (2:1 Putting or 3:1 Full Swing)
-        tempoRatio: 2,         // 2 for 2:1 Putting, 3 for 3:1 Full Swing
+        tempoRatio: 2,
         tempoRunning: false,
         soundEnabled: true,
-        totalStrokeTime: 1.05, // Seconds from address to impact
-        pauseDuration: 1.25,   // Seconds pause between reps
+        totalStrokeTime: 1.05,
+        pauseDuration: 1.25,
         repStartTime: 0,
-        lastCueTriggered: '',  // Prevents double-firing audio cues
-        putterPos: 0,          // Normalized track position: 0 = ball, -1 = apex/top, +0.55 = follow-through
+        lastCueTriggered: '',
+        putterPos: 0,
         currentPhaseLabel: 'Ready • 2:1 Ratio',
-        impactFlash: 0,        // Visual pulse intensity at impact (0..1)
+        impactFlash: 0,
 
         // Stroke Cam & Slow-Mo Replay State
         camStream: null,
         camActive: false,
         camMode: 'idle',       // 'idle' | 'live' | 'recording' | 'replay'
+        camFullscreen: false,
         replayUrl: null,
         replaySpeed: 0.25,
         replayPaused: false,
@@ -951,7 +1028,7 @@
         gridOffsetPct: 0,
         camZoom: 1.0,
         planeLineEnabled: true,
-        planeLineAngleDeg: 0   // 0° (horizontal) to 180° (horizontal again)
+        planeLineAngleDeg: 0
       };
 
       /* ======================================================================
@@ -1009,6 +1086,8 @@
         camEmptyMsg: document.getElementById('camEmptyMsg'),
         camVideo: document.getElementById('camVideo'),
         camOverlayCanvas: document.getElementById('camOverlayCanvas'),
+        btnCamFullscreen: document.getElementById('btnCamFullscreen'),
+        camVoiceHud: document.getElementById('camVoiceHud'),
         camUploadInput: document.getElementById('camUploadInput'),
         camNativeInput: document.getElementById('camNativeInput'),
         btnStartCam: document.getElementById('btnStartCam'),
@@ -1061,7 +1140,7 @@
       }
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && (state.sensorsActive || state.tempoRunning)) {
+        if (document.visibilityState === 'visible' && (state.sensorsActive || state.tempoRunning || state.camActive)) {
           requestWakeLock();
         }
       });
@@ -1083,12 +1162,6 @@
         }
       }
 
-      /**
-       * Plays a clean synthesized tone for putting checkpoints:
-       * 'takeaway' -> subtle low woodblock/sine tick
-       * 'apex'     -> mid-pitch transition ping
-       * 'impact'   -> crisp high harmonic strike tone
-       */
       function playCueTone(type) {
         if (!state.soundEnabled) return;
         initAudio();
@@ -1100,7 +1173,7 @@
 
         if (type === 'takeaway') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(440, now); // A4
+          osc.frequency.setValueAtTime(440, now);
           gain.gain.setValueAtTime(0.001, now);
           gain.gain.exponentialRampToValueAtTime(0.18, now + 0.008);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
@@ -1110,7 +1183,7 @@
           osc.stop(now + 0.08);
         } else if (type === 'apex') {
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(587.33, now); // D5
+          osc.frequency.setValueAtTime(587.33, now);
           gain.gain.setValueAtTime(0.001, now);
           gain.gain.exponentialRampToValueAtTime(0.22, now + 0.008);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
@@ -1120,7 +1193,7 @@
           osc.stop(now + 0.095);
         } else if (type === 'impact') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, now); // A5
+          osc.frequency.setValueAtTime(880, now);
           osc.frequency.exponentialRampToValueAtTime(660, now + 0.11);
           gain.gain.setValueAtTime(0.001, now);
           gain.gain.exponentialRampToValueAtTime(0.32, now + 0.005);
@@ -1136,6 +1209,9 @@
          5. TAB NAVIGATION
          ====================================================================== */
       function switchTab(tabName) {
+        if (state.camFullscreen && tabName !== 'cam') {
+          setCamFullscreen(false);
+        }
         state.activeTab = tabName;
         const isReader = tabName === 'reader';
         const isTempo = tabName === 'tempo';
@@ -1196,13 +1272,11 @@
         requestWakeLock();
         el.sensorNotice.style.display = 'none';
 
-        // Check if DeviceOrientationEvent exists
         if (typeof window.DeviceOrientationEvent === 'undefined') {
           enableSimulationMode('Orientation sensors are not available on this browser. Use the sliders below to test the spirit level.');
           return;
         }
 
-        // iOS 13+ Explicit Permission Request
         if (typeof DeviceOrientationEvent.requestPermission === 'function') {
           try {
             const response = await DeviceOrientationEvent.requestPermission();
@@ -1217,12 +1291,10 @@
             enableSimulationMode('Could not access motion sensors (requires HTTPS on mobile). Using desktop simulator below.');
           }
         } else {
-          // Android / Non-iOS Mobile / Desktop
           window.addEventListener('deviceorientation', handleDeviceOrientation, true);
           el.sensorBadge.textContent = 'Listening...';
           el.btnZeroLevel.disabled = false;
 
-          // Verify if actual events arrive within 700ms (detects desktop browsers with empty sensor APIs)
           setTimeout(() => {
             if (!state.sensorsActive) {
               enableSimulationMode('No physical gyroscope detected on this device. Use the simulator sliders below to test slope readings.');
@@ -1234,7 +1306,6 @@
       function calibrateZero() {
         state.offsetBeta = state.rawBeta;
         state.offsetGamma = state.rawGamma;
-        // Snap smoothed values immediately to zero on calibration
         state.smoothBeta = 0;
         state.smoothGamma = 0;
 
@@ -1248,7 +1319,6 @@
       el.btnStartSensors.addEventListener('click', startSensors);
       el.btnZeroLevel.addEventListener('click', calibrateZero);
 
-      // Simulation slider bindings
       el.simGamma.addEventListener('input', (e) => {
         const val = parseFloat(e.target.value);
         state.rawGamma = val;
@@ -1261,24 +1331,17 @@
         el.simBetaVal.textContent = `${val.toFixed(1)}°`;
       });
 
-      /**
-       * Converts calibrated tilt angles (degrees) into AimPoint slope percentages
-       * and updates DOM readouts cleanly.
-       */
       function updateReaderMetrics() {
         const calGamma = state.rawGamma - state.offsetGamma;
         const calBeta = state.rawBeta - state.offsetBeta;
 
-        // Exponential moving average (low-pass filter) to eliminate hand/sensor micro-jitter
         const alpha = 0.16;
         state.smoothGamma += (calGamma - state.smoothGamma) * alpha;
         state.smoothBeta += (calBeta - state.smoothBeta) * alpha;
 
-        // Clamp angles to +/- 45 deg to avoid tangent asymptotes
         const clampedGamma = Math.max(-45, Math.min(45, state.smoothGamma));
         const clampedBeta = Math.max(-45, Math.min(45, state.smoothBeta));
 
-        // Slope % = tan(radians) * 100
         const breakPercent = Math.tan((clampedGamma * Math.PI) / 180) * 100;
         const slopePercent = Math.tan((clampedBeta * Math.PI) / 180) * 100;
 
@@ -1292,7 +1355,6 @@
           el.breakDir.textContent = 'FLAT';
           el.breakDir.className = 'metric-dir neutral';
         } else if (breakPercent > 0) {
-          // Right side lower -> ball breaks Left-to-Right (or tilts Right)
           el.breakDir.textContent = 'L → R';
           el.breakDir.className = 'metric-dir';
         } else {
@@ -1307,7 +1369,6 @@
           el.slopeDir.textContent = 'LEVEL';
           el.slopeDir.className = 'metric-dir neutral';
         } else if (slopePercent > 0) {
-          // Top of phone tilted up -> Uphill putt
           el.slopeDir.textContent = 'UPHILL';
           el.slopeDir.className = 'metric-dir';
         } else {
@@ -1316,9 +1377,6 @@
         }
       }
 
-      /**
-       * Renders the circular bullseye spirit level on HTML5 Canvas.
-       */
       function renderLevelCanvas() {
         const canvas = el.levelCanvas;
         const ctx = canvas.getContext('2d');
@@ -1334,7 +1392,6 @@
         const cy = h / 2;
         const maxRadius = Math.min(w, h) * 0.43;
 
-        // Outer dial background
         const bgGrad = ctx.createRadialGradient(cx, cy, maxRadius * 0.1, cx, cy, maxRadius);
         bgGrad.addColorStop(0, '#13201b');
         bgGrad.addColorStop(1, '#0a110e');
@@ -1346,8 +1403,6 @@
         ctx.strokeStyle = '#2d473d';
         ctx.stroke();
 
-        // Concentric Slope Rings (1%, 2%, 3%, 4% slope rings)
-        // Map 5% slope (~2.86 degrees) to maxRadius
         const maxSlopePct = 5.0;
         const ringSteps = [1, 2, 3, 4];
 
@@ -1367,7 +1422,6 @@
           ctx.fillText(`${pct}%`, cx, cy - r - 2);
         });
 
-        // Crosshairs
         ctx.beginPath();
         ctx.moveTo(cx - maxRadius, cy);
         ctx.lineTo(cx + maxRadius, cy);
@@ -1377,7 +1431,6 @@
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        // Center Target Bullseye Ring
         const bullseyeR = maxRadius * 0.14;
         ctx.beginPath();
         ctx.arc(cx, cy, bullseyeR, 0, Math.PI * 2);
@@ -1385,14 +1438,12 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Calculate bubble position based on slope %
         const breakPct = Math.tan((state.smoothGamma * Math.PI) / 180) * 100;
         const slopePct = Math.tan((state.smoothBeta * Math.PI) / 180) * 100;
 
         let normX = -breakPct / maxSlopePct;
         let normY = -slopePct / maxSlopePct;
 
-        // Clamp bubble inside outer bezel
         const dist = Math.hypot(normX, normY);
         const bubbleR = maxRadius * 0.11;
         const maxTravel = (maxRadius - bubbleR - 4) / maxRadius;
@@ -1403,11 +1454,8 @@
 
         const bx = cx + normX * maxRadius;
         const by = cy + normY * maxRadius;
-
-        // Check if level (within 0.2% slope)
         const isLevel = Math.hypot(breakPct, slopePct) < 0.22;
 
-        // Bubble glow & body
         ctx.save();
         ctx.beginPath();
         ctx.arc(bx, by, bubbleR, 0, Math.PI * 2);
@@ -1416,7 +1464,6 @@
         ctx.shadowBlur = 14;
         ctx.fill();
 
-        // Crisp specular highlight on bubble
         ctx.beginPath();
         ctx.arc(bx - bubbleR * 0.28, by - bubbleR * 0.28, bubbleR * 0.28, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
@@ -1437,8 +1484,8 @@
 
       function updateTempoTimingDisplay() {
         const total = state.totalStrokeTime;
-        const ratio = state.tempoRatio; // 2 or 3
-        const denom = ratio + 1;        // 3 for 2:1, 4 for 3:1
+        const ratio = state.tempoRatio;
+        const denom = ratio + 1;
         const backTime = (total * ratio) / denom;
         const downTime = total / denom;
 
@@ -1452,18 +1499,15 @@
         state.tempoRatio = newRatio;
         const mode = TEMPO_MODES[newRatio];
 
-        // Update segmented toggle buttons
         el.btnRatio2to1.classList.toggle('active', newRatio === 2);
         el.btnRatio3to1.classList.toggle('active', newRatio === 3);
 
-        // Update labels & badges
         el.backswingLabel.textContent = mode.backLabel;
         el.backswingPartBadge.textContent = mode.backPart;
         el.backswingSubLabel.textContent = mode.backSub;
         el.downswingSubLabel.textContent = mode.downSub;
         el.totalTimeLabel.textContent = mode.sliderLabel;
 
-        // Update preset buttons for the selected ratio
         el.presetBtns.forEach((btn, idx) => {
           const preset = mode.presets[idx];
           btn.dataset.total = preset.total.toFixed(2);
@@ -1471,7 +1515,6 @@
           btn.querySelector('.preset-time').textContent = preset.timeText;
         });
 
-        // Keep slider synced: if a preset was active, switch to the corresponding preset in the new mode
         const activePresetBtn = document.querySelector('.preset-btn.active');
         if (activePresetBtn) {
           const newTotal = parseFloat(activePresetBtn.dataset.total);
@@ -1496,7 +1539,6 @@
       el.btnRatio2to1.addEventListener('click', () => setTempoRatio(2));
       el.btnRatio3to1.addEventListener('click', () => setTempoRatio(3));
 
-      // Preset buttons
       el.presetBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           el.presetBtns.forEach((b) => b.classList.remove('active'));
@@ -1512,7 +1554,6 @@
         });
       });
 
-      // Custom slider
       el.totalTimeSlider.addEventListener('input', (e) => {
         const val = parseFloat(e.target.value);
         state.totalStrokeTime = val;
@@ -1520,7 +1561,6 @@
         updateTempoTimingDisplay();
       });
 
-      // Sound toggle
       el.btnToggleSound.addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
         el.btnToggleSound.textContent = state.soundEnabled ? 'Sound: ON' : 'Sound: OFF';
@@ -1529,7 +1569,6 @@
         }
       });
 
-      // Start / Stop Pacer
       el.btnToggleTempo.addEventListener('click', () => {
         state.tempoRunning = !state.tempoRunning;
 
@@ -1558,13 +1597,13 @@
         }
 
         const mode = TEMPO_MODES[state.tempoRatio];
-        const ratio = state.tempoRatio; // 2 or 3
-        const denom = ratio + 1;        // 3 or 4
+        const ratio = state.tempoRatio;
+        const denom = ratio + 1;
 
-        const tBack = (state.totalStrokeTime * ratio) / denom; // 2 parts or 3 parts
-        const tDown = state.totalStrokeTime / denom;           // 1 part
+        const tBack = (state.totalStrokeTime * ratio) / denom;
+        const tDown = state.totalStrokeTime / denom;
         const tImpact = tBack + tDown;
-        const tFollow = tImpact + tDown * 1.15;                // Natural follow-through deceleration
+        const tFollow = tImpact + tDown * 1.15;
         const tCycle = tFollow + state.pauseDuration;
 
         const elapsed = ((now - state.repStartTime) / 1000) % tCycle;
@@ -1736,7 +1775,7 @@
       }
 
       /* ======================================================================
-         8. STROKE CAM, GYRO LEVEL HUD & SLOW-MOTION REPLAY
+         8. STROKE CAM, GYRO LEVEL HUD, FULLSCREEN & VOICE LOOP
          ====================================================================== */
       function showCamNotice(msg) {
         if (!msg) {
@@ -1746,6 +1785,59 @@
         el.camNotice.textContent = msg;
         el.camNotice.style.display = 'block';
       }
+
+      function updateVoiceButtonUI() {
+        if (!state.voiceArmed) {
+          el.btnVoiceArm.textContent = '🎙 Voice: OFF';
+          el.btnVoiceArm.classList.remove('armed');
+          el.camVoiceHud.classList.remove('visible');
+          return;
+        }
+
+        el.btnVoiceArm.classList.add('armed');
+        let label = '🎙 Say "Go"';
+        if (state.camMode === 'replay') {
+          label = '🎙 Say "Reset"';
+        } else if (state.camMode === 'recording') {
+          label = '🎙 Recording...';
+        }
+        el.btnVoiceArm.textContent = label;
+        el.camVoiceHud.textContent = label;
+        el.camVoiceHud.classList.add('visible');
+      }
+
+      function setCamFullscreen(enable) {
+        state.camFullscreen = Boolean(enable);
+        el.camStage.classList.toggle('cam-fullscreen', state.camFullscreen);
+        el.btnCamFullscreen.classList.toggle('active', state.camFullscreen);
+        el.btnCamFullscreen.textContent = state.camFullscreen ? '✕' : '⛶';
+        el.btnCamFullscreen.title = state.camFullscreen ? 'Exit Full Screen' : 'Full Screen Camera';
+
+        if (state.camFullscreen) {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+          syncStageAspectToVideo();
+        }
+
+        // Wait a tick for layout to settle, then resize overlay canvas
+        setTimeout(resizeCanvases, 60);
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && state.camFullscreen) {
+          state.camFullscreen = false;
+          el.camStage.classList.remove('cam-fullscreen');
+          el.btnCamFullscreen.classList.remove('active');
+          el.btnCamFullscreen.textContent = '⛶';
+          syncStageAspectToVideo();
+          setTimeout(resizeCanvases, 60);
+        }
+      });
 
       function updateCamGyroHUD() {
         if (!state.sensorsActive) {
@@ -1769,6 +1861,10 @@
       }
 
       function syncStageAspectToVideo() {
+        if (state.camFullscreen) {
+          resizeCanvases();
+          return;
+        }
         const vw = el.camVideo.videoWidth;
         const vh = el.camVideo.videoHeight;
         if (vw > 0 && vh > 0) {
@@ -1779,7 +1875,7 @@
 
       el.camVideo.addEventListener('loadedmetadata', syncStageAspectToVideo);
 
-      async function startCamera() {
+      async function startCamera(preserveVoice = false) {
         requestWakeLock();
         showCamNotice('');
 
@@ -1827,6 +1923,12 @@
           el.btnStartCam.classList.add('running');
           el.btnCamRecord.disabled = false;
           el.btnVoiceArm.disabled = false;
+
+          if (!preserveVoice && state.voiceArmed) {
+            disarmVoice();
+          } else {
+            updateVoiceButtonUI();
+          }
         } catch (err) {
           showCamNotice('Camera permission was blocked or unavailable (HTTPS required on mobile). Use Load Video to inspect a recorded clip.');
         }
@@ -1869,14 +1971,18 @@
       }
 
       function enterReplayMode(url, labelText) {
+        const keepVoice = state.voiceArmed && labelText === 'Replay';
+
         clearReplayState();
-        disarmVoice();
+        if (!keepVoice) {
+          disarmVoice();
+        }
         stopCameraStreamOnly();
         el.camVideo.srcObject = null;
         el.btnStartCam.textContent = 'Start Cam + Level';
         el.btnStartCam.classList.remove('running');
         el.btnCamRecord.disabled = true;
-        el.btnVoiceArm.disabled = true;
+        el.btnVoiceArm.disabled = !keepVoice;
 
         state.replayUrl = url;
         state.camMode = 'replay';
@@ -1893,6 +1999,8 @@
         el.btnReplayPlayPause.textContent = 'Pause';
         el.camModeBadge.textContent = `${labelText} • ${state.replaySpeed}x`;
         el.camModeBadge.style.color = '#f59e0b';
+
+        updateVoiceButtonUI();
       }
 
       function startClipRecording() {
@@ -1940,6 +2048,7 @@
           el.btnCamRecord.classList.add('running');
           el.camModeBadge.textContent = '● REC 0.0s';
           el.camModeBadge.style.color = '#ef4444';
+          updateVoiceButtonUI();
 
           state.recordTimeout = setTimeout(() => {
             stopClipRecording();
@@ -1974,20 +2083,22 @@
         rec.onresult = (event) => {
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const transcript = event.results[i][0].transcript.toLowerCase();
-            if (/\b(record|putt|go|start)\b/.test(transcript)) {
-              if (state.camMode === 'live') {
-                startClipRecording();
-              }
-            } else if (/\b(stop|done)\b/.test(transcript)) {
-              if (state.camMode === 'recording') {
-                stopClipRecording();
-              }
+            if (state.camMode === 'live' && /\b(go|record|putt|start)\b/.test(transcript)) {
+              startClipRecording();
+              break;
+            } else if (state.camMode === 'replay' && /\b(reset|ready|again|back)\b/.test(transcript)) {
+              clearReplayState();
+              startCamera(true);
+              break;
+            } else if (state.camMode === 'recording' && /\b(stop|done)\b/.test(transcript)) {
+              stopClipRecording();
+              break;
             }
           }
         };
 
         rec.onend = () => {
-          if (state.voiceArmed && state.camActive && state.camMode !== 'replay') {
+          if (state.voiceArmed && (state.camActive || state.camMode === 'replay')) {
             try { rec.start(); } catch {}
           }
         };
@@ -1998,8 +2109,7 @@
           rec.start();
           state.recognition = rec;
           state.voiceArmed = true;
-          el.btnVoiceArm.textContent = '🎙 Say "Putt"';
-          el.btnVoiceArm.classList.add('armed');
+          updateVoiceButtonUI();
         } catch {
           showCamNotice('Could not start voice listener. Check microphone permission.');
         }
@@ -2011,8 +2121,7 @@
           try { state.recognition.stop(); } catch {}
           state.recognition = null;
         }
-        el.btnVoiceArm.textContent = '🎙 Voice: OFF';
-        el.btnVoiceArm.classList.remove('armed');
+        updateVoiceButtonUI();
       }
 
       function handleVideoFilePicked(file) {
@@ -2049,7 +2158,6 @@
         ctx.translate(cx, cy);
         ctx.rotate(angleRad);
 
-        // Outer putter-gate rails (+/- 42px scaled subtly with zoom)
         const railHalf = 42 * Math.min(1.5, state.camZoom);
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
         ctx.lineWidth = 1.25;
@@ -2062,7 +2170,6 @@
         });
         ctx.setLineDash([]);
 
-        // Primary Target Line (straight center line)
         ctx.beginPath();
         ctx.moveTo(0, -span);
         ctx.lineTo(0, span);
@@ -2070,7 +2177,6 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Distance ruler tick marks along target line
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
         ctx.lineWidth = 1.2;
         const tickStep = 36 * Math.min(1.5, state.camZoom);
@@ -2083,7 +2189,6 @@
           });
         }
 
-        // Perpendicular Face-Square Reference Line at Ball Position
         ctx.beginPath();
         ctx.moveTo(-w * 0.42, 0);
         ctx.lineTo(w * 0.42, 0);
@@ -2091,7 +2196,6 @@
         ctx.lineWidth = 1.75;
         ctx.stroke();
 
-        // Ball Center Ring (Bullseye)
         const ballR = 16 * Math.min(1.6, state.camZoom);
         ctx.beginPath();
         ctx.arc(0, 0, ballR, 0, Math.PI * 2);
@@ -2101,7 +2205,6 @@
 
         ctx.restore();
 
-        // Plane Line (Always passes through the center bullseye; 0° = horizontal -> 180° = horizontal)
         if (state.planeLineEnabled) {
           const planeRad = (state.planeLineAngleDeg * Math.PI) / 180;
           ctx.save();
@@ -2116,7 +2219,6 @@
           ctx.restore();
         }
 
-        // Mini Tripod Gyro Bubble Level in bottom-right corner when sensors are active & live
         if (state.sensorsActive && state.camMode !== 'replay') {
           const bx = w - 38;
           const by = h - 38;
@@ -2148,9 +2250,13 @@
       }
 
       // Stroke Cam Event Bindings
+      el.btnCamFullscreen.addEventListener('click', () => {
+        setCamFullscreen(!state.camFullscreen);
+      });
+
       el.btnStartCam.addEventListener('click', () => {
         if (state.camActive) stopCamera();
-        else startCamera();
+        else startCamera(false);
       });
 
       el.btnCamZero.addEventListener('click', () => {
@@ -2229,8 +2335,9 @@
       el.btnStepFwd.addEventListener('click', () => stepReplayFrame(1));
 
       el.btnBackToLive.addEventListener('click', () => {
+        const keepVoice = state.voiceArmed;
         clearReplayState();
-        startCamera();
+        startCamera(keepVoice);
       });
 
       el.btnGridAxis.addEventListener('click', () => {
@@ -2328,7 +2435,6 @@
         requestAnimationFrame(mainLoop);
       }
 
-      // Initialize application on load
       window.addEventListener('load', () => {
         resizeCanvases();
         updateTempoTimingDisplay();

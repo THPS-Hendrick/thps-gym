@@ -106,7 +106,7 @@
       color: #fff;
     }
 
-    /* Target Note & Tolerance Panel (Larkara-style) */
+    /* Target Note & Tolerance Panel */
     .vl-target-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -228,6 +228,12 @@
       width: 100%;
       height: 100%;
       display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .vl-canvas:active {
+      cursor: grabbing;
     }
 
     .vl-stage-controls {
@@ -264,6 +270,34 @@
 
     .vl-overlay-btn:active {
       transform: scale(0.95);
+    }
+
+    /* Post-Take Review Scrubber Bar */
+    .vl-scrubber-bar {
+      background: var(--surface);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      border-radius: 14px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vl-scrubber-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--purple);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vl-scrubber-slider {
+      width: 100%;
+      accent-color: var(--purple);
+      height: 6px;
+      cursor: pointer;
     }
 
     /* Bottom Stats Grid */
@@ -372,6 +406,15 @@
       </div>
     </main>
 
+    <!-- Post-Take Timeline Scrubber (Appears when you stop mic) -->
+    <section id="scrubberBar" class="vl-scrubber-bar hidden">
+      <div class="vl-scrubber-head">
+        <span>Review Take (drag graph or slide)</span>
+        <span id="scrubberTimeLabel">0:00 / 0:00</span>
+      </div>
+      <input id="scrubberSlider" class="vl-scrubber-slider" type="range" min="0" max="0" step="20" value="0" />
+    </section>
+
     <!-- Session Stats -->
     <section class="vl-stats-grid">
       <div class="vl-stat-card">
@@ -414,6 +457,10 @@
     const holdText = document.getElementById("holdText");
     const holdTimer = document.getElementById("holdTimer");
 
+    const scrubberBar = document.getElementById("scrubberBar");
+    const scrubberSlider = document.getElementById("scrubberSlider");
+    const scrubberTimeLabel = document.getElementById("scrubberTimeLabel");
+
     const lowNoteEl = document.getElementById("lowNote");
     const highNoteEl = document.getElementById("highNote");
     const lowBestEl = document.getElementById("lowBest");
@@ -447,8 +494,8 @@
     let toleranceCents = 25;      // ±25¢ default
     let showTargetBand = true;
     let autoFollow = true;
-    let viewCenterMidi = 48;      // Smoothly interpolated vertical center
-    let visibleSemitones = 12;    // Vertical zoom (6 to 24 semitones)
+    let viewCenterMidi = 48;
+    let visibleSemitones = 12;
 
     // Hold Progress State (3.0 seconds on target)
     let holdAccumMs = 0;
@@ -464,14 +511,23 @@
     let rangeHoldFrames = 0;
     const RANGE_LOCK_FRAMES = 14;
 
-    // Smoothing & Trace History
+    // Full-Take Recording & Review State
     const medianBuf = [];
     let lastValidMidi = null;
     let lastValidTime = 0;
     const vibratoHistory = [];    // { time, cents }
-    const traceHistory = [];      // { time, midi }
+    const traceHistory = [];      // { t, midi } where t = ms since start of take
     const TRACE_WINDOW_MS = 5000;
     const PIANO_W = 54;
+
+    let sessionStartTime = 0;
+    let sessionDurationMs = 0;
+    let viewEndTimeMs = 0;
+
+    // Canvas Drag-to-Scroll State
+    let isDraggingCanvas = false;
+    let dragStartX = 0;
+    let dragStartEndTime = 0;
 
     // Helpers
     function freqToMidi(freq) {
@@ -486,6 +542,13 @@
       const idx = ((midi % 12) + 12) % 12;
       const oct = Math.floor(midi / 12) - 1;
       return `${NOTE_NAMES[idx]}${oct}`;
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
     }
 
     function loadSavedState() {
@@ -515,6 +578,29 @@
     function renderAllTimeLabels() {
       lowBestEl.textContent = Number.isFinite(allTimeLow) ? `Best: ${midiToNoteName(allTimeLow)}` : "";
       highBestEl.textContent = Number.isFinite(allTimeHigh) ? `Best: ${midiToNoteName(allTimeHigh)}` : "";
+    }
+
+    function updateScrubberUI() {
+      const minVal = Math.min(TRACE_WINDOW_MS, sessionDurationMs);
+      scrubberSlider.min = Math.round(minVal);
+      scrubberSlider.max = Math.round(sessionDurationMs);
+      scrubberSlider.value = Math.round(viewEndTimeMs);
+      scrubberTimeLabel.textContent = `${formatTime(viewEndTimeMs)} / ${formatTime(sessionDurationMs)}`;
+    }
+
+    function clearTakeData() {
+      traceHistory.length = 0;
+      vibratoHistory.length = 0;
+      medianBuf.length = 0;
+      lastValidMidi = null;
+      sessionDurationMs = 0;
+      viewEndTimeMs = 0;
+      holdAccumMs = 0;
+      holdFill.style.width = "0%";
+      holdTimer.textContent = "0.0 / 3.0 s";
+      holdText.textContent = "Sing target note to fill bar";
+      holdStatus.classList.remove("on-target");
+      scrubberBar.classList.add("hidden");
     }
 
     // Wake Lock
@@ -551,14 +637,18 @@
         });
         const ctx = ensureAudioContext();
         analyser = ctx.createAnalyser();
-        analyser.fftSize = 4096; // 4096 gives rock-solid low-note detection
+        analyser.fftSize = 4096;
         timeDomainBuf = new Float32Array(analyser.fftSize);
 
         const source = ctx.createMediaStreamSource(micStream);
         source.connect(analyser);
 
+        // Fresh take on each Start Mic
+        clearTakeData();
+        sessionStartTime = performance.now();
+        lastFrameTime = sessionStartTime;
         isRunning = true;
-        lastFrameTime = performance.now();
+
         requestWakeLock();
         micBtn.textContent = "Stop Mic";
         micBtn.classList.remove("btn-voice-primary");
@@ -578,13 +668,21 @@
         micStream = null;
       }
       releaseWakeLock();
+
       micBtn.textContent = "Start Mic";
       micBtn.classList.remove("btn-recording");
       micBtn.classList.add("btn-voice-primary");
       noteDisplay.textContent = "--";
       noteDisplay.style.color = "var(--text)";
       freqDisplay.textContent = "0.0 Hz";
-      centsLabel.textContent = "Paused";
+      centsLabel.textContent = sessionDurationMs > 0 ? "Reviewing take" : "Paused";
+
+      if (traceHistory.length > 0 && sessionDurationMs > 300) {
+        viewEndTimeMs = sessionDurationMs;
+        updateScrubberUI();
+        scrubberBar.classList.remove("hidden");
+        drawPianoRoll(viewEndTimeMs, null, true);
+      }
     }
 
     // Reference Drone
@@ -636,31 +734,28 @@
       updateTargetUI();
     }
 
-    // YIN Pitch Detection Algorithm (CMND + Parabolic Interpolation)
+    // YIN Pitch Detection Algorithm
     function detectPitchYIN(buf, sampleRate) {
-      // 1. RMS volume gate
       let rms = 0;
       for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
       rms = Math.sqrt(rms / buf.length);
       if (rms < 0.01) return -1;
 
       const halfLen = Math.floor(buf.length / 2);
-      const minLag = Math.floor(sampleRate / 1200); // ~1200 Hz max
-      const maxLag = Math.min(halfLen - 1, Math.floor(sampleRate / 65)); // ~65 Hz min
+      const minLag = Math.floor(sampleRate / 1200);
+      const maxLag = Math.min(halfLen - 1, Math.floor(sampleRate / 65));
 
       const yinBuf = new Float32Array(maxLag + 1);
 
-      // 2. Difference function
       for (let tau = minLag; tau <= maxLag; tau++) {
         let sum = 0;
-        for (let i = 0; i < halfLen; i += 2) { // stride 2 for fast 60fps mobile performance
+        for (let i = 0; i < halfLen; i += 2) {
           const delta = buf[i] - buf[i + tau];
           sum += delta * delta;
         }
         yinBuf[tau] = sum;
       }
 
-      // 3. Cumulative Mean Normalized Difference (CMND)
       yinBuf[0] = 1;
       let runningSum = 0;
       for (let tau = 1; tau <= maxLag; tau++) {
@@ -668,7 +763,6 @@
         yinBuf[tau] = runningSum > 0 ? (yinBuf[tau] * tau) / runningSum : 1;
       }
 
-      // 4. Absolute threshold search (first dip below 0.16)
       const threshold = 0.16;
       let bestTau = -1;
       for (let tau = minLag; tau <= maxLag; tau++) {
@@ -683,7 +777,6 @@
 
       if (bestTau === -1) return -1;
 
-      // 5. Parabolic interpolation for sub-sample precision
       let betterTau = bestTau;
       if (bestTau > minLag && bestTau < maxLag) {
         const s0 = yinBuf[bestTau - 1];
@@ -730,7 +823,7 @@
       }
     }
 
-    // Canvas Sizing & Larkara Piano-Roll Renderer
+    // Canvas Sizing & Piano-Roll Renderer
     function resizeCanvas() {
       const rect = pitchCanvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -740,18 +833,36 @@
       ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function drawPianoRoll(now, liveMidi) {
+    function drawPianoRoll(endTimeMs, liveMidi, snapCenter = false) {
       const w = pitchCanvas.clientWidth;
       const h = pitchCanvas.clientHeight;
       if (!w || !h) return;
 
       ctx2d.clearRect(0, 0, w, h);
 
-      // Smoothly pan vertical view
-      const desiredCenter = autoFollow && liveMidi !== null
-        ? liveMidi
-        : showTargetBand ? targetMidi : viewCenterMidi;
-      viewCenterMidi += (desiredCenter - viewCenterMidi) * 0.08;
+      const windowStart = endTimeMs - TRACE_WINDOW_MS;
+
+      // Determine vertical center (auto-follows live voice OR visible notes when scrubbing)
+      let desiredCenter = showTargetBand ? targetMidi : viewCenterMidi;
+      if (autoFollow) {
+        if (liveMidi !== null) {
+          desiredCenter = liveMidi;
+        } else if (!isRunning && traceHistory.length > 0) {
+          let sum = 0, count = 0;
+          for (let i = 0; i < traceHistory.length; i++) {
+            const p = traceHistory[i];
+            if (p.t >= windowStart && p.t <= endTimeMs && p.midi !== null) {
+              sum += p.midi;
+              count++;
+            }
+          }
+          if (count > 0) desiredCenter = sum / count;
+        }
+      }
+
+      viewCenterMidi = snapCenter
+        ? desiredCenter
+        : viewCenterMidi + (desiredCenter - viewCenterMidi) * 0.1;
 
       const halfSpan = visibleSemitones / 2;
       const yMin = viewCenterMidi - halfSpan;
@@ -769,13 +880,11 @@
         const isBlack = BLACK_KEY_INDICES.has(((m % 12) + 12) % 12);
         const isC = ((m % 12) + 12) % 12 === 0;
 
-        // Subtle dark lane for black keys
         if (isBlack) {
           ctx2d.fillStyle = "rgba(0, 0, 0, 0.25)";
           ctx2d.fillRect(PIANO_W, y - rowH / 2, w - PIANO_W, rowH);
         }
 
-        // Semitone center line
         ctx2d.strokeStyle = isC ? "rgba(250, 204, 21, 0.28)" : "rgba(148, 163, 184, 0.12)";
         ctx2d.lineWidth = isC ? 1.2 : 1;
         ctx2d.beginPath();
@@ -784,16 +893,29 @@
         ctx2d.stroke();
       }
 
-      // 2. Vertical Time Grid Lines (every 1s)
+      // 2. Vertical Time Grid Lines (aligned to actual seconds of the take)
       const graphW = w - PIANO_W;
-      ctx2d.strokeStyle = "rgba(148, 163, 184, 0.07)";
+      const playheadX = w - 22;
+      const traceSpanW = playheadX - PIANO_W;
+      const timeToX = (t) => PIANO_W + traceSpanW * (1 - (endTimeMs - t) / TRACE_WINDOW_MS);
+
+      const firstSec = Math.max(0, Math.ceil(windowStart / 1000));
+      const lastSec = Math.floor(endTimeMs / 1000);
+      ctx2d.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      ctx2d.fillStyle = "rgba(148, 163, 184, 0.45)";
+      ctx2d.font = "10px -apple-system, sans-serif";
+      ctx2d.textAlign = "center";
+      ctx2d.textBaseline = "top";
       ctx2d.lineWidth = 1;
-      for (let s = 1; s < 5; s++) {
-        const x = PIANO_W + graphW * (1 - s / 5);
+
+      for (let s = firstSec; s <= lastSec; s++) {
+        const x = timeToX(s * 1000);
+        if (x < PIANO_W + 8 || x > w - 8) continue;
         ctx2d.beginPath();
         ctx2d.moveTo(x, 0);
         ctx2d.lineTo(x, h);
         ctx2d.stroke();
+        ctx2d.fillText(`${s}s`, x, 6);
       }
 
       // 3. Glowing Target Note Tolerance Band
@@ -821,14 +943,7 @@
         ctx2d.setLineDash([]);
       }
 
-      // 4. Prune & Draw Thick Glowing Pitch Trace
-      while (traceHistory.length > 0 && now - traceHistory[0].time > TRACE_WINDOW_MS) {
-        traceHistory.shift();
-      }
-
-      const playheadX = w - 22;
-      const traceSpanW = playheadX - PIANO_W;
-
+      // 4. Draw Thick Glowing Pitch Trace for Visible Window
       ctx2d.save();
       ctx2d.beginPath();
       ctx2d.rect(PIANO_W, 0, graphW, h);
@@ -840,16 +955,17 @@
       for (let i = 1; i < traceHistory.length; i++) {
         const prev = traceHistory[i - 1];
         const curr = traceHistory[i];
+        if (curr.t < windowStart) continue;
+        if (prev.t > endTimeMs) break;
         if (prev.midi === null || curr.midi === null) continue;
-        if (curr.time - prev.time > 140) continue; // bridge tiny dropouts, break on real pauses
+        if (curr.t - prev.t > 140) continue;
 
-        const x1 = PIANO_W + traceSpanW * (1 - (now - prev.time) / TRACE_WINDOW_MS);
+        const x1 = timeToX(prev.t);
         const y1 = midiToY(prev.midi);
-        const x2 = PIANO_W + traceSpanW * (1 - (now - curr.time) / TRACE_WINDOW_MS);
+        const x2 = timeToX(curr.t);
         const y2 = midiToY(curr.midi);
 
-        // Color based on target band (if shown) or nearest semitone
-        let strokeCol = "#facc15"; // glowing gold/amber default
+        let strokeCol = "#facc15";
         if (showTargetBand) {
           const distCents = Math.abs((curr.midi - targetMidi) * 100);
           strokeCol = distCents <= toleranceCents ? "#4ade80" : distCents <= 60 ? "#facc15" : "#f97316";
@@ -912,7 +1028,6 @@
         const keyW = isBlack ? PIANO_W - 10 : PIANO_W - 2;
         ctx2d.fillRect(0, keyY + 0.5, keyW, Math.max(2, rowH - 1));
 
-        // Note Label
         ctx2d.fillStyle = isLive ? "#0b1120" : isBlack ? "#94a3b8" : "#0f172a";
         ctx2d.font = `700 ${Math.min(11, Math.max(8, rowH * 0.44))}px -apple-system, sans-serif`;
         ctx2d.textAlign = "right";
@@ -920,7 +1035,6 @@
         ctx2d.fillText(midiToNoteName(m), keyW - 4, y);
       }
 
-      // Divider line between piano & graph
       ctx2d.strokeStyle = "rgba(250, 204, 21, 0.35)";
       ctx2d.lineWidth = 1.5;
       ctx2d.beginPath();
@@ -936,6 +1050,10 @@
       const dt = Math.min(100, now - lastFrameTime);
       lastFrameTime = now;
 
+      const elapsedMs = now - sessionStartTime;
+      sessionDurationMs = elapsedMs;
+      viewEndTimeMs = elapsedMs;
+
       analyser.getFloatTimeDomainData(timeDomainBuf);
       const rawFreq = detectPitchYIN(timeDomainBuf, audioCtx.sampleRate);
 
@@ -944,7 +1062,6 @@
       if (rawFreq > 65 && rawFreq < 1200) {
         const rawMidi = freqToMidi(rawFreq);
 
-        // 3-frame median filter removes single-frame octave spikes
         medianBuf.push(rawMidi);
         if (medianBuf.length > 3) medianBuf.shift();
         const sorted = [...medianBuf].sort((a, b) => a - b);
@@ -953,7 +1070,6 @@
         lastValidMidi = smoothMidi;
         lastValidTime = now;
       } else if (lastValidMidi !== null && now - lastValidTime < 110) {
-        // Bridge tiny <110ms dropouts so line stays smooth
         smoothMidi = lastValidMidi;
       } else {
         medianBuf.length = 0;
@@ -1022,17 +1138,17 @@
         }
 
         updateVibrato(now, smoothMidi * 100);
-        traceHistory.push({ time: now, midi: smoothMidi });
+        traceHistory.push({ t: elapsedMs, midi: smoothMidi });
       } else {
         rangeHoldFrames = 0;
         holdAccumMs = Math.max(0, holdAccumMs - dt * 0.5);
         holdFill.style.width = `${(holdAccumMs / HOLD_GOAL_MS) * 100}%`;
         holdTimer.textContent = `${(holdAccumMs / 1000).toFixed(1)} / 3.0 s`;
         holdStatus.classList.remove("on-target");
-        traceHistory.push({ time: now, midi: null });
+        traceHistory.push({ t: elapsedMs, midi: null });
       }
 
-      drawPianoRoll(now, smoothMidi);
+      drawPianoRoll(viewEndTimeMs, smoothMidi, false);
       rafId = requestAnimationFrame(loop);
     }
 
@@ -1044,18 +1160,47 @@
       highestMidi = -Infinity;
       rangeHoldMidi = null;
       rangeHoldFrames = 0;
-      holdAccumMs = 0;
       lowNoteEl.textContent = "--";
       highNoteEl.textContent = "--";
       vibratoEl.textContent = "--";
       vibratoDepthEl.textContent = "";
-      holdFill.style.width = "0%";
-      holdTimer.textContent = "0.0 / 3.0 s";
-      holdText.textContent = "Sing target note to fill bar";
-      vibratoHistory.length = 0;
-      traceHistory.length = 0;
-      drawPianoRoll(performance.now(), null);
+      clearTakeData();
+      drawPianoRoll(0, null, true);
     });
+
+    // Scrubber Slider
+    scrubberSlider.addEventListener("input", () => {
+      if (isRunning) return;
+      viewEndTimeMs = parseFloat(scrubberSlider.value);
+      scrubberTimeLabel.textContent = `${formatTime(viewEndTimeMs)} / ${formatTime(sessionDurationMs)}`;
+      drawPianoRoll(viewEndTimeMs, null, true);
+    });
+
+    // Direct Canvas Drag-to-Scroll (Mouse & Touch)
+    pitchCanvas.addEventListener("pointerdown", (e) => {
+      if (isRunning || sessionDurationMs <= TRACE_WINDOW_MS) return;
+      isDraggingCanvas = true;
+      dragStartX = e.clientX;
+      dragStartEndTime = viewEndTimeMs;
+      pitchCanvas.setPointerCapture(e.pointerId);
+    });
+
+    pitchCanvas.addEventListener("pointermove", (e) => {
+      if (!isDraggingCanvas) return;
+      const dx = e.clientX - dragStartX;
+      const graphSpanPx = Math.max(100, pitchCanvas.clientWidth - PIANO_W - 22);
+      const dtMs = -(dx / graphSpanPx) * TRACE_WINDOW_MS;
+      const minEnd = Math.min(TRACE_WINDOW_MS, sessionDurationMs);
+      viewEndTimeMs = Math.max(minEnd, Math.min(sessionDurationMs, dragStartEndTime + dtMs));
+      updateScrubberUI();
+      drawPianoRoll(viewEndTimeMs, null, true);
+    });
+
+    function endCanvasDrag() {
+      isDraggingCanvas = false;
+    }
+    pitchCanvas.addEventListener("pointerup", endCanvasDrag);
+    pitchCanvas.addEventListener("pointercancel", endCanvasDrag);
 
     function shiftTarget(delta) {
       targetMidi = Math.max(36, Math.min(76, targetMidi + delta));
@@ -1063,7 +1208,7 @@
       if (!autoFollow) viewCenterMidi = targetMidi;
       saveState();
       updateTargetUI();
-      if (!isRunning) drawPianoRoll(performance.now(), null);
+      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
     }
 
     targetDownBtn.addEventListener("click", () => shiftTarget(-1));
@@ -1075,31 +1220,31 @@
         toleranceCents = parseInt(btn.dataset.tol, 10);
         document.querySelectorAll(".vl-tol-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        if (!isRunning) drawPianoRoll(performance.now(), null);
+        if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
       });
     });
 
     zoomInBtn.addEventListener("click", () => {
       visibleSemitones = Math.max(6, visibleSemitones - 2);
-      if (!isRunning) drawPianoRoll(performance.now(), null);
+      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
     });
 
     zoomOutBtn.addEventListener("click", () => {
       visibleSemitones = Math.min(24, visibleSemitones + 2);
-      if (!isRunning) drawPianoRoll(performance.now(), null);
+      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
     });
 
     autoCenterBtn.addEventListener("click", () => {
       autoFollow = !autoFollow;
       autoCenterBtn.classList.toggle("active", autoFollow);
       if (!autoFollow) viewCenterMidi = targetMidi;
-      if (!isRunning) drawPianoRoll(performance.now(), null);
+      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
     });
 
     targetToggleBtn.addEventListener("click", () => {
       showTargetBand = !showTargetBand;
       targetToggleBtn.classList.toggle("active", showTargetBand);
-      if (!isRunning) drawPianoRoll(performance.now(), null);
+      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
     });
 
     // Init
@@ -1107,10 +1252,10 @@
     renderAllTimeLabels();
     updateTargetUI();
     resizeCanvas();
-    drawPianoRoll(performance.now(), null);
+    drawPianoRoll(0, null, true);
     window.addEventListener("resize", () => {
       resizeCanvas();
-      if (!isRunning) drawPianoRoll(performance.now(), null);
+      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
     });
   </script>
 </body>

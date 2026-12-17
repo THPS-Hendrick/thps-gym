@@ -22,7 +22,7 @@ const TRAINING_PERIODS = [
     tempoSec: 3.5,
     targetRpe: 8,
     restMult: 1.0,
-    ruleSummary: "8–12 reps @ RPE 7.5–8.5. Add reps first (8 → 12), then bump weight."
+    ruleSummary: "8–12 reps @ RPE 7.5–8.5. Loadable DBs (2.5kg jumps) + 12kg Slam Ball active."
   },
   {
     id: "strength",
@@ -35,7 +35,7 @@ const TRAINING_PERIODS = [
     tempoSec: 4.5,
     targetRpe: 8,
     restMult: 1.25,
-    ruleSummary: "5–8 reps @ RPE 7.5–8.5 with 3s controlled lowers. Add weight when RPE ≤ 7.5."
+    ruleSummary: "5–8 reps @ RPE 7.5–8.5 with 3s lowers. Auto-unlocks 130kg barbell cap + Landmine work."
   },
   {
     id: "power",
@@ -48,14 +48,14 @@ const TRAINING_PERIODS = [
     tempoSec: 3.0,
     targetRpe: 7,
     restMult: 1.15,
-    ruleSummary: "Crisp 4–6 rep strength @ RPE 7 + max-speed rotational throws & ropes. Zero grind."
+    ruleSummary: "Crisp 4–6 rep strength @ RPE 7 + Explosive Landmine Presses, 12kg Slams & ropes."
   }
 ];
 
 const CATEGORY_DEFAULTS = {
   compound_upper: { weightInc: 2.5, maxWeight: 100 },
   compound_lower: { weightInc: 5, maxWeight: 100 },
-  db_isolation: { weightInc: 2, maxWeight: 18 },
+  db_isolation: { weightInc: 2.5, maxWeight: 35 },
   bodyweight: { weightInc: 2.5, maxWeight: 0 },
   power: { weightInc: 0, maxWeight: 0 },
   cardio: { weightInc: 0, maxWeight: 0 }
@@ -110,8 +110,8 @@ const DEFAULT_WORKOUT_PLAN = [
         sets: 3,
         reps: 10,
         weight: 16,
-        maxWeight: 18,
-        weightInc: 2,
+        maxWeight: 35,
+        weightInc: 2.5,
         rpe: 8,
         secPerRep: 3.5,
         restSec: 60,
@@ -179,8 +179,8 @@ const DEFAULT_WORKOUT_PLAN = [
         sets: 3,
         reps: 8,
         weight: 10,
-        maxWeight: 18,
-        weightInc: 2,
+        maxWeight: 35,
+        weightInc: 2.5,
         rpe: 7.5,
         secPerRep: 4.5,
         restSec: 75,
@@ -209,6 +209,21 @@ const DEFAULT_WORKOUT_PLAN = [
         secPerRep: 2.5,
         restSec: 75,
         cue: "5 reps/side — 100% explosive intent, full reset each rep"
+      },
+      {
+        id: "slamball_rotational_slams",
+        name: "12kg Slam Ball Rotational Slams",
+        type: "reps",
+        category: "power",
+        sets: 3,
+        reps: 5,
+        weight: 12,
+        maxWeight: 0,
+        weightInc: 0,
+        rpe: 7.5,
+        secPerRep: 3,
+        restSec: 75,
+        cue: "5 reps/side — drive ball hard into floor with lats & hips"
       },
       {
         id: "bike_zone2",
@@ -341,8 +356,8 @@ const DEFAULT_WORKOUT_PLAN = [
         sets: 3,
         reps: 8,
         weight: 12,
-        maxWeight: 18,
-        weightInc: 2,
+        maxWeight: 35,
+        weightInc: 2.5,
         rpe: 8,
         secPerRep: 4,
         restSec: 75,
@@ -421,8 +436,56 @@ const DEFAULT_WORKOUT_PLAN = [
   }
 ];
 
-// Extra library items from v1-v3 so users can always restore them
+// Extra library items & phased Period 2/3 Landmine unlocks
 const EXTRA_LIBRARY_ITEMS = [
+  {
+    id: "landmine_anti_rotation",
+    name: "Landmine Anti-Rotation (Rainbows)",
+    type: "reps",
+    category: "compound_upper",
+    sets: 3,
+    reps: 8,
+    weight: 20,
+    maxWeight: 60,
+    weightInc: 2.5,
+    rpe: 7.5,
+    secPerRep: 3.5,
+    restSec: 60,
+    cue: "8 reps/side — lock ribs down, control arc side-to-side",
+    originDayId: "sun"
+  },
+  {
+    id: "landmine_half_kneeling_press",
+    name: "Half-Kneeling Landmine Press",
+    type: "reps",
+    category: "compound_upper",
+    sets: 3,
+    reps: 8,
+    weight: 20,
+    maxWeight: 60,
+    weightInc: 2.5,
+    rpe: 7.5,
+    secPerRep: 3.5,
+    restSec: 90,
+    cue: "8 reps/arm — ribs stacked, glute squeezed, smooth arc",
+    originDayId: "wed"
+  },
+  {
+    id: "landmine_rotational_press",
+    name: "Explosive Landmine Rotational Press",
+    type: "reps",
+    category: "power",
+    sets: 3,
+    reps: 5,
+    weight: 20,
+    maxWeight: 50,
+    weightInc: 2.5,
+    rpe: 7,
+    secPerRep: 2.5,
+    restSec: 75,
+    cue: "5 reps/side — pivot trail hip, punch bar explosively",
+    originDayId: "tue"
+  },
   {
     id: "db_lateral_raise",
     name: "Dumbbell Lateral Raises",
@@ -431,8 +494,8 @@ const EXTRA_LIBRARY_ITEMS = [
     sets: 2,
     reps: 14,
     weight: 8,
-    maxWeight: 18,
-    weightInc: 2,
+    maxWeight: 35,
+    weightInc: 2.5,
     rpe: 8,
     secPerRep: 3,
     restSec: 60,
@@ -447,8 +510,8 @@ const EXTRA_LIBRARY_ITEMS = [
     sets: 2,
     reps: 11,
     weight: 12,
-    maxWeight: 18,
-    weightInc: 2,
+    maxWeight: 35,
+    weightInc: 2.5,
     rpe: 8,
     secPerRep: 3.5,
     restSec: 60,
@@ -463,8 +526,8 @@ const EXTRA_LIBRARY_ITEMS = [
     sets: 2,
     reps: 10,
     weight: 10,
-    maxWeight: 20,
-    weightInc: 2,
+    maxWeight: 35,
+    weightInc: 2.5,
     rpe: 7.5,
     secPerRep: 3.5,
     restSec: 75,
@@ -558,6 +621,37 @@ const state = {
   }
 };
 
+// Upgrade existing saved DB caps (18kg -> 35kg, 2kg -> 2.5kg) without wiping custom edits
+function applyCurrentGearUpgrades() {
+  let changed = false;
+  state.plan.forEach((day) => {
+    day.exercises.forEach((ex) => {
+      if (ex.category === "db_isolation") {
+        if (ex.maxWeight === 18) {
+          ex.maxWeight = 35;
+          changed = true;
+        }
+        if (ex.weightInc === 2) {
+          ex.weightInc = 2.5;
+          changed = true;
+        }
+      }
+    });
+  });
+
+  // Ensure new Slam Ball & Landmine items exist in library
+  const defLib = buildDefaultLibrary();
+  Object.keys(defLib).forEach((id) => {
+    if (!state.library[id]) {
+      state.library[id] = defLib[id];
+      changed = true;
+    }
+  });
+
+  if (changed) saveLocalRoutineState();
+}
+
+applyCurrentGearUpgrades();
 state.selectedDayId = getNextUncompletedDayId();
 
 function loadSettings() {
@@ -681,6 +775,7 @@ async function fetchCloudRoutineState() {
       if (data.periodState && typeof data.periodState === "object") {
         state.periodState = { ...defaultPeriodState(), ...data.periodState };
       }
+      applyCurrentGearUpgrades();
       state.selectedDayId = getNextUncompletedDayId();
       saveLocalRoutineState();
     }
@@ -799,7 +894,7 @@ async function deleteLog(logId) {
 }
 
 // ============================================================
-// 4. SESSION-BASED PERIODIZATION ENGINE
+// 4. SESSION-BASED PERIODIZATION ENGINE + AUTO-UNLOCKS
 // ============================================================
 function getActivePeriod() {
   return (
@@ -891,6 +986,63 @@ async function checkAutoCompleteCurrentSession() {
   }
 }
 
+// Auto-unlocks 130kg barbell caps & Landmine exercises on Period 2 & Period 3
+function applyPeriodGearUnlocks(periodId) {
+  const unlockedNotes = [];
+  const defLib = buildDefaultLibrary();
+
+  const swapExercise = (dayId, oldId, newId) => {
+    const day = state.plan.find((d) => d.id === dayId);
+    if (!day) return false;
+    if (day.exercises.some((e) => e.id === newId)) return false;
+    const newEx = state.library[newId] || defLib[newId];
+    if (!newEx) return false;
+
+    const oldIdx = day.exercises.findIndex((e) => e.id === oldId);
+    if (oldIdx !== -1) {
+      const oldEx = day.exercises[oldIdx];
+      state.library[oldEx.id] = { ...deepClone(oldEx), originDayId: dayId };
+      day.exercises[oldIdx] = deepClone(newEx);
+      return true;
+    }
+    return false;
+  };
+
+  if (periodId === "strength" || periodId === "power") {
+    let capRaised = false;
+    state.plan.forEach((day) => {
+      day.exercises.forEach((ex) => {
+        if (
+          (ex.category === "compound_lower" || ex.category === "compound_upper") &&
+          ex.maxWeight === 100
+        ) {
+          ex.maxWeight = 130;
+          capRaised = true;
+        }
+      });
+    });
+    if (capRaised) unlockedNotes.push("130kg barbell cap");
+
+    if (swapExercise("sun", "band_pallof_press", "landmine_anti_rotation")) {
+      unlockedNotes.push("Landmine Anti-Rotation");
+    }
+    if (swapExercise("wed", "seated_ohp", "landmine_half_kneeling_press")) {
+      unlockedNotes.push("Half-Kneeling Landmine Press");
+    }
+  }
+
+  if (periodId === "power") {
+    const day3 = state.plan.find((d) => d.id === "tue");
+    const newEx = state.library.landmine_rotational_press || defLib.landmine_rotational_press;
+    if (day3 && newEx && !day3.exercises.some((e) => e.id === "landmine_rotational_press")) {
+      day3.exercises.unshift(deepClone(newEx));
+      unlockedNotes.push("Explosive Landmine Press");
+    }
+  }
+
+  return unlockedNotes;
+}
+
 async function switchToPeriod(periodId) {
   state.periodState = {
     currentPeriodId: periodId,
@@ -898,13 +1050,15 @@ async function switchToPeriod(periodId) {
     completedDaysInCycle: [],
     periodCompletePending: false
   };
+  const unlocked = applyPeriodGearUnlocks(periodId);
   state.selectedDayId = state.plan[0].id;
   await persistRoutineState();
   closePeriodModal();
   closePeriodDoneModal();
   renderAll();
   const p = getActivePeriod();
-  showToast(`Switched to ${p.badge}`);
+  const unlockMsg = unlocked.length ? ` • Unlocked: ${unlocked.join(", ")}` : "";
+  showToast(`Switched to ${p.badge}${unlockMsg}`);
 }
 
 function openPeriodModal() {
@@ -1695,7 +1849,6 @@ function advancePlayerPhase() {
       audio.playWorkoutComplete();
       finishPlayerAndOpenLog(true);
     } else {
-      // Stop recording & auto-replay during Rest!
       if (liftCam.isEnabled()) liftCam.stopRecording(true);
       audio.playSetComplete();
       startPhase("rest");
@@ -2401,7 +2554,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
 }
 
 // ============================================================

@@ -106,12 +106,44 @@
       color: #fff;
     }
 
-    /* Target Note & Tolerance Panel */
+    /* Mode Tabs & Control Card */
     .vl-target-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 13px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vl-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .vl-mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .vl-mode-tab.active {
+      background: var(--surface-elevated);
+      color: #fde047;
+    }
+
+    .vl-mode-panel {
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -128,21 +160,30 @@
     .vl-note-stepper {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .vl-target-note-label {
-      min-width: 48px;
+      min-width: 46px;
       text-align: center;
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: #fde047;
       font-variant-numeric: tabular-nums;
     }
 
+    .vl-bpm-label {
+      min-width: 64px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
     .vl-listen-btn {
-      padding: 7px 13px;
-      font-size: 0.82rem;
+      padding: 7px 12px;
+      font-size: 0.8rem;
       border-radius: 999px;
     }
 
@@ -176,6 +217,41 @@
     .vl-tol-btn.active {
       background: var(--surface-elevated);
       color: #fde047;
+    }
+
+    .vl-select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .vl-chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vl-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vl-chip.active {
+      background: rgba(167, 139, 250, 0.16);
+      border-color: var(--purple);
+      color: var(--purple);
     }
 
     .vl-hold-wrap {
@@ -367,30 +443,83 @@
       </div>
     </section>
 
-    <!-- Target Note & Tolerance Panel -->
+    <!-- Practice Mode Card (Target Note vs Scale & Run Generator) -->
     <section class="vl-target-card">
-      <div class="vl-target-row">
-        <div class="vl-note-stepper">
-          <button id="targetDownBtn" class="mini-btn" aria-label="Lower target note">−</button>
-          <span id="targetNoteLabel" class="vl-target-note-label">C3</span>
-          <button id="targetUpBtn" class="mini-btn" aria-label="Higher target note">+</button>
-          <button id="listenBtn" class="btn btn-secondary vl-listen-btn">▶ Listen</button>
+      <div class="vl-mode-tabs" role="tablist">
+        <button id="tabTarget" class="vl-mode-tab active" role="tab" aria-selected="true">Target Note</button>
+        <button id="tabScale" class="vl-mode-tab" role="tab" aria-selected="false">Scale &amp; Run</button>
+      </div>
+
+      <!-- MODE A: SINGLE TARGET NOTE -->
+      <div id="panelTarget" class="vl-mode-panel">
+        <div class="vl-target-row">
+          <div class="vl-note-stepper">
+            <button id="targetDownBtn" class="mini-btn" aria-label="Lower target note">−</button>
+            <span id="targetNoteLabel" class="vl-target-note-label">C3</span>
+            <button id="targetUpBtn" class="mini-btn" aria-label="Higher target note">+</button>
+            <button id="listenBtn" class="btn btn-secondary vl-listen-btn">▶ Listen</button>
+          </div>
+
+          <div class="vl-tol-group" role="group" aria-label="Pitch tolerance">
+            <button type="button" class="vl-tol-btn" data-tol="10">±10¢</button>
+            <button type="button" class="vl-tol-btn active" data-tol="25">±25¢</button>
+            <button type="button" class="vl-tol-btn" data-tol="50">±50¢</button>
+          </div>
         </div>
 
-        <div class="vl-tol-group" role="group" aria-label="Pitch tolerance">
-          <button type="button" class="vl-tol-btn" data-tol="10">±10¢</button>
-          <button type="button" class="vl-tol-btn active" data-tol="25">±25¢</button>
-          <button type="button" class="vl-tol-btn" data-tol="50">±50¢</button>
+        <div class="vl-hold-wrap">
+          <div class="vl-hold-track">
+            <div id="holdFill" class="vl-hold-fill"></div>
+          </div>
+          <div id="holdStatus" class="vl-hold-status">
+            <span id="holdText">Sing target note to fill bar</span>
+            <span id="holdTimer">0.0 / 3.0 s</span>
+          </div>
         </div>
       </div>
 
-      <div class="vl-hold-wrap">
-        <div class="vl-hold-track">
-          <div id="holdFill" class="vl-hold-fill"></div>
+      <!-- MODE B: SCALE & RUN GENERATOR -->
+      <div id="panelScale" class="vl-mode-panel hidden">
+        <select id="scalePatternSelect" class="vl-select" aria-label="Scale or run pattern">
+          <option value="major5">5-Note Major (1-2-3-4-5-4-3-2-1)</option>
+          <option value="major8">Full Major Scale (1–8–1)</option>
+          <option value="arpeggio">Major Arpeggio (1-3-5-8-5-3-1)</option>
+          <option value="pentatonic">Minor Pentatonic Run</option>
+          <option value="rnb">R&amp;B Riff (1-b3-4-5-4-b3-1)</option>
+          <option value="chromatic">Chromatic Agility (Half Steps)</option>
+          <option value="octave">Octave Jump &amp; Hold (1-8-1)</option>
+        </select>
+
+        <div class="vl-target-row">
+          <div class="vl-note-stepper">
+            <button id="scaleKeyDownBtn" class="mini-btn" aria-label="Lower start key">−</button>
+            <span id="scaleKeyLabel" class="vl-target-note-label">C3</span>
+            <button id="scaleKeyUpBtn" class="mini-btn" aria-label="Higher start key">+</button>
+          </div>
+
+          <div class="vl-note-stepper">
+            <button id="scaleBpmDownBtn" class="mini-btn" aria-label="Slower BPM">−</button>
+            <span id="scaleBpmLabel" class="vl-bpm-label">90 BPM</span>
+            <button id="scaleBpmUpBtn" class="mini-btn" aria-label="Faster BPM">+</button>
+          </div>
         </div>
-        <div id="holdStatus" class="vl-hold-status">
-          <span id="holdText">Sing target note to fill bar</span>
-          <span id="holdTimer">0.0 / 3.0 s</span>
+
+        <div class="vl-target-row">
+          <div class="vl-chip-row">
+            <button id="guideToggleBtn" type="button" class="vl-chip active">🔊 Guide: ON</button>
+            <button id="autoStepBtn" type="button" class="vl-chip">↑ Step +1</button>
+          </div>
+          <button id="scalePlayBtn" type="button" class="btn btn-voice-primary vl-btn-sm">▶ Start Drill</button>
+        </div>
+
+        <div class="vl-hold-wrap">
+          <div class="vl-hold-track">
+            <div id="drillAccFill" class="vl-hold-fill"></div>
+          </div>
+          <div id="drillStatus" class="vl-hold-status">
+            <span id="drillStatusText">Tap Start Drill to sing note bands</span>
+            <span id="drillAccLabel">0%</span>
+          </div>
         </div>
       </div>
     </section>
@@ -406,7 +535,7 @@
       </div>
     </main>
 
-    <!-- Post-Take Timeline Scrubber (Appears when you stop mic) -->
+    <!-- Post-Take Timeline Scrubber (Appears when you stop mic/drill) -->
     <section id="scrubberBar" class="vl-scrubber-bar hidden">
       <div class="vl-scrubber-head">
         <span>Review Take (drag graph or slide)</span>
@@ -440,6 +569,38 @@
     const BLACK_KEY_INDICES = new Set([1, 3, 6, 8, 10]);
     const STORAGE_KEY = "voice_lab_state_v2";
 
+    // Scale & Run Patterns (semitone offsets + beat durations)
+    const SCALE_PATTERNS = {
+      major5: {
+        steps: [0, 2, 4, 5, 7, 5, 4, 2, 0],
+        beats: [1, 1, 1, 1, 1.5, 1, 1, 1, 2]
+      },
+      major8: {
+        steps: [0, 2, 4, 5, 7, 9, 11, 12, 11, 9, 7, 5, 4, 2, 0],
+        beats: [1, 1, 1, 1, 1, 1, 1, 1.5, 1, 1, 1, 1, 1, 1, 2]
+      },
+      arpeggio: {
+        steps: [0, 4, 7, 12, 7, 4, 0],
+        beats: [1, 1, 1, 1.5, 1, 1, 2]
+      },
+      pentatonic: {
+        steps: [0, 3, 5, 7, 10, 12, 10, 7, 5, 3, 0],
+        beats: [0.75, 0.75, 0.75, 0.75, 0.75, 1.5, 0.75, 0.75, 0.75, 0.75, 1.5]
+      },
+      rnb: {
+        steps: [0, 3, 5, 7, 5, 3, 0, -2, 0],
+        beats: [0.5, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 2]
+      },
+      chromatic: {
+        steps: [0, 1, 2, 3, 4, 3, 2, 1, 0],
+        beats: [0.75, 0.75, 0.75, 0.75, 1.25, 0.75, 0.75, 0.75, 1.5]
+      },
+      octave: {
+        steps: [0, 12, 0],
+        beats: [2, 3, 2]
+      }
+    };
+
     // DOM refs
     const micBtn = document.getElementById("micBtn");
     const resetBtn = document.getElementById("resetBtn");
@@ -447,6 +608,11 @@
     const freqDisplay = document.getElementById("freqDisplay");
     const centsLabel = document.getElementById("centsLabel");
     const tunerNeedle = document.getElementById("tunerNeedle");
+
+    const tabTarget = document.getElementById("tabTarget");
+    const tabScale = document.getElementById("tabScale");
+    const panelTarget = document.getElementById("panelTarget");
+    const panelScale = document.getElementById("panelScale");
 
     const targetDownBtn = document.getElementById("targetDownBtn");
     const targetUpBtn = document.getElementById("targetUpBtn");
@@ -456,6 +622,21 @@
     const holdStatus = document.getElementById("holdStatus");
     const holdText = document.getElementById("holdText");
     const holdTimer = document.getElementById("holdTimer");
+
+    const scalePatternSelect = document.getElementById("scalePatternSelect");
+    const scaleKeyDownBtn = document.getElementById("scaleKeyDownBtn");
+    const scaleKeyUpBtn = document.getElementById("scaleKeyUpBtn");
+    const scaleKeyLabel = document.getElementById("scaleKeyLabel");
+    const scaleBpmDownBtn = document.getElementById("scaleBpmDownBtn");
+    const scaleBpmUpBtn = document.getElementById("scaleBpmUpBtn");
+    const scaleBpmLabel = document.getElementById("scaleBpmLabel");
+    const guideToggleBtn = document.getElementById("guideToggleBtn");
+    const autoStepBtn = document.getElementById("autoStepBtn");
+    const scalePlayBtn = document.getElementById("scalePlayBtn");
+    const drillAccFill = document.getElementById("drillAccFill");
+    const drillStatus = document.getElementById("drillStatus");
+    const drillStatusText = document.getElementById("drillStatusText");
+    const drillAccLabel = document.getElementById("drillAccLabel");
 
     const scrubberBar = document.getElementById("scrubberBar");
     const scrubberSlider = document.getElementById("scrubberSlider");
@@ -484,20 +665,32 @@
     let rafId = null;
     let wakeLock = null;
 
-    // Reference Tone State
+    // Synth Tone State (shared by Target Drone & Scale Guide)
     let droneActive = false;
-    let droneOsc = null;
-    let droneGain = null;
+    let synthOsc = null;
+    let synthGain = null;
+    let lastGuideBandIdx = -1;
 
-    // Musical & UI State
-    let targetMidi = 48;          // C3 default
-    let toleranceCents = 25;      // ±25¢ default
+    // Practice Mode State
+    let practiceMode = "target";  // "target" | "scale"
+    let targetMidi = 48;          // C3
+    let toleranceCents = 25;
     let showTargetBand = true;
     let autoFollow = true;
     let viewCenterMidi = 48;
     let visibleSemitones = 12;
 
-    // Hold Progress State (3.0 seconds on target)
+    // Scale / Run Generator State
+    let scaleKeyMidi = 48;        // C3
+    let scaleBpm = 90;
+    let guideEnabled = true;
+    let autoStepEnabled = false;
+    let drillActive = false;
+    let noteBands = [];           // [{ midi, start, end }] in ms from take start
+    let drillTotalFrames = 0;
+    let drillHitFrames = 0;
+
+    // Hold Progress State (Target Note)
     let holdAccumMs = 0;
     const HOLD_GOAL_MS = 3000;
     let lastFrameTime = performance.now();
@@ -515,19 +708,19 @@
     const medianBuf = [];
     let lastValidMidi = null;
     let lastValidTime = 0;
-    const vibratoHistory = [];    // { time, cents }
-    const traceHistory = [];      // { t, midi } where t = ms since start of take
+    const vibratoHistory = [];
+    const traceHistory = [];      // { t, midi }
     const TRACE_WINDOW_MS = 5000;
     const PIANO_W = 54;
 
     let sessionStartTime = 0;
     let sessionDurationMs = 0;
-    let viewEndTimeMs = 0;
+    let viewTimeMs = 0;
 
     // Canvas Drag-to-Scroll State
     let isDraggingCanvas = false;
     let dragStartX = 0;
-    let dragStartEndTime = 0;
+    let dragStartTime = 0;
 
     // Helpers
     function freqToMidi(freq) {
@@ -560,6 +753,7 @@
         if (typeof d.allTimeHigh === "number") allTimeHigh = d.allTimeHigh;
         if (typeof d.targetMidi === "number") {
           targetMidi = d.targetMidi;
+          scaleKeyMidi = d.targetMidi;
           viewCenterMidi = d.targetMidi;
         }
       } catch {}
@@ -580,26 +774,51 @@
       highBestEl.textContent = Number.isFinite(allTimeHigh) ? `Best: ${midiToNoteName(allTimeHigh)}` : "";
     }
 
+    // Build Note Bands for a Scale/Run Rep
+    function appendScaleRep(startMs, rootMidi) {
+      const pat = SCALE_PATTERNS[scalePatternSelect.value] || SCALE_PATTERNS.major5;
+      const beatMs = 60000 / scaleBpm;
+      let cursor = startMs;
+      for (let i = 0; i < pat.steps.length; i++) {
+        const dur = pat.beats[i] * beatMs;
+        noteBands.push({
+          midi: rootMidi + pat.steps[i],
+          start: cursor,
+          end: cursor + dur * 0.92 // tiny 8% breath gap between bands
+        });
+        cursor += dur;
+      }
+      return cursor;
+    }
+
     function updateScrubberUI() {
-      const minVal = Math.min(TRACE_WINDOW_MS, sessionDurationMs);
+      const minVal = practiceMode === "scale" ? 0 : Math.min(TRACE_WINDOW_MS, sessionDurationMs);
       scrubberSlider.min = Math.round(minVal);
       scrubberSlider.max = Math.round(sessionDurationMs);
-      scrubberSlider.value = Math.round(viewEndTimeMs);
-      scrubberTimeLabel.textContent = `${formatTime(viewEndTimeMs)} / ${formatTime(sessionDurationMs)}`;
+      scrubberSlider.value = Math.round(viewTimeMs);
+      scrubberTimeLabel.textContent = `${formatTime(viewTimeMs)} / ${formatTime(sessionDurationMs)}`;
     }
 
     function clearTakeData() {
       traceHistory.length = 0;
       vibratoHistory.length = 0;
       medianBuf.length = 0;
+      noteBands.length = 0;
       lastValidMidi = null;
+      lastGuideBandIdx = -1;
       sessionDurationMs = 0;
-      viewEndTimeMs = 0;
+      viewTimeMs = 0;
       holdAccumMs = 0;
+      drillTotalFrames = 0;
+      drillHitFrames = 0;
       holdFill.style.width = "0%";
       holdTimer.textContent = "0.0 / 3.0 s";
       holdText.textContent = "Sing target note to fill bar";
       holdStatus.classList.remove("on-target");
+      drillAccFill.style.width = "0%";
+      drillAccLabel.textContent = "0%";
+      drillStatusText.textContent = "Tap Start Drill to sing note bands";
+      drillStatus.classList.remove("on-target");
       scrubberBar.classList.add("hidden");
     }
 
@@ -617,7 +836,7 @@
       }
     }
 
-    // AudioContext & Mic
+    // AudioContext & Synth Engine
     function ensureAudioContext() {
       if (!audioCtx || audioCtx.state === "closed") {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -626,7 +845,38 @@
       return audioCtx;
     }
 
-    async function startMic() {
+    function setSynthTone(midi, vol = 0.16) {
+      const ctx = ensureAudioContext();
+      if (!synthOsc) {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        filter.type = "lowpass";
+        filter.frequency.value = 950;
+        gain.gain.value = 0.0001;
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        synthOsc = osc;
+        synthGain = gain;
+      }
+      const now = ctx.currentTime;
+      synthOsc.frequency.setTargetAtTime(midiToFreq(midi), now, 0.015);
+      synthGain.gain.cancelScheduledValues(now);
+      synthGain.gain.setTargetAtTime(vol, now, 0.02);
+    }
+
+    function muteSynthTone() {
+      if (synthGain && audioCtx) {
+        const now = audioCtx.currentTime;
+        synthGain.gain.cancelScheduledValues(now);
+        synthGain.gain.setTargetAtTime(0.0001, now, 0.03);
+      }
+    }
+
+    async function startMic(forDrill = false) {
       try {
         micStream = await navigator.mediaDevices.getUserMedia({
           audio: {
@@ -643,11 +893,23 @@
         const source = ctx.createMediaStreamSource(micStream);
         source.connect(analyser);
 
-        // Fresh take on each Start Mic
         clearTakeData();
         sessionStartTime = performance.now();
         lastFrameTime = sessionStartTime;
         isRunning = true;
+        drillActive = forDrill;
+
+        if (drillActive) {
+          droneActive = false;
+          updateTargetUI();
+          // 1.5s lead-in so first note scrolls cleanly from right
+          appendScaleRep(1500, scaleKeyMidi);
+          visibleSemitones = Math.max(visibleSemitones, 14);
+          scalePlayBtn.textContent = "⏹ Stop Drill";
+          scalePlayBtn.classList.remove("btn-voice-primary");
+          scalePlayBtn.classList.add("btn-recording");
+          drillStatusText.textContent = `Key of ${midiToNoteName(scaleKeyMidi)} — get ready...`;
+        }
 
         requestWakeLock();
         micBtn.textContent = "Stop Mic";
@@ -662,6 +924,11 @@
 
     function stopMic() {
       isRunning = false;
+      drillActive = false;
+      muteSynthTone();
+      droneActive = false;
+      updateTargetUI();
+
       if (rafId) cancelAnimationFrame(rafId);
       if (micStream) {
         micStream.getTracks().forEach((t) => t.stop());
@@ -672,66 +939,37 @@
       micBtn.textContent = "Start Mic";
       micBtn.classList.remove("btn-recording");
       micBtn.classList.add("btn-voice-primary");
+
+      scalePlayBtn.textContent = "▶ Start Drill";
+      scalePlayBtn.classList.remove("btn-recording");
+      scalePlayBtn.classList.add("btn-voice-primary");
+
       noteDisplay.textContent = "--";
       noteDisplay.style.color = "var(--text)";
       freqDisplay.textContent = "0.0 Hz";
       centsLabel.textContent = sessionDurationMs > 0 ? "Reviewing take" : "Paused";
 
       if (traceHistory.length > 0 && sessionDurationMs > 300) {
-        viewEndTimeMs = sessionDurationMs;
+        viewTimeMs = sessionDurationMs;
         updateScrubberUI();
         scrubberBar.classList.remove("hidden");
-        drawPianoRoll(viewEndTimeMs, null, true);
+        drawPianoRoll(viewTimeMs, null, true);
       }
     }
 
-    // Reference Drone
     function updateTargetUI() {
       targetNoteLabel.textContent = midiToNoteName(targetMidi);
       listenBtn.textContent = droneActive ? "⏹ Stop" : "▶ Listen";
       listenBtn.classList.toggle("active", droneActive);
-      if (droneActive && droneOsc && audioCtx) {
-        droneOsc.frequency.setTargetAtTime(midiToFreq(targetMidi), audioCtx.currentTime, 0.03);
-      }
+      if (droneActive) setSynthTone(targetMidi, 0.18);
     }
 
-    function startDrone() {
-      const ctx = ensureAudioContext();
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-
-      osc.type = "triangle";
-      osc.frequency.value = midiToFreq(targetMidi);
-      filter.type = "lowpass";
-      filter.frequency.value = 950;
-
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.06);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-
-      droneOsc = osc;
-      droneGain = gain;
-      droneActive = true;
-      updateTargetUI();
-    }
-
-    function stopDrone() {
-      if (droneGain && audioCtx) {
-        const now = audioCtx.currentTime;
-        droneGain.gain.cancelScheduledValues(now);
-        droneGain.gain.setTargetAtTime(0.0001, now, 0.04);
-      }
-      const oldOsc = droneOsc;
-      setTimeout(() => { try { oldOsc && oldOsc.stop(); } catch {} }, 140);
-      droneOsc = null;
-      droneGain = null;
-      droneActive = false;
-      updateTargetUI();
+    function updateScaleUI() {
+      scaleKeyLabel.textContent = midiToNoteName(scaleKeyMidi);
+      scaleBpmLabel.textContent = `${scaleBpm} BPM`;
+      guideToggleBtn.textContent = guideEnabled ? "🔊 Guide: ON" : "🔇 Guide: OFF";
+      guideToggleBtn.classList.toggle("active", guideEnabled);
+      autoStepBtn.classList.toggle("active", autoStepEnabled);
     }
 
     // YIN Pitch Detection Algorithm
@@ -833,25 +1071,49 @@
       ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function drawPianoRoll(endTimeMs, liveMidi, snapCenter = false) {
+    function getActiveBandIndex(tMs) {
+      for (let i = 0; i < noteBands.length; i++) {
+        if (tMs >= noteBands[i].start && tMs <= noteBands[i].end) return i;
+      }
+      return -1;
+    }
+
+    function drawPianoRoll(currentTimeMs, liveMidi, snapCenter = false) {
       const w = pitchCanvas.clientWidth;
       const h = pitchCanvas.clientHeight;
       if (!w || !h) return;
 
       ctx2d.clearRect(0, 0, w, h);
 
-      const windowStart = endTimeMs - TRACE_WINDOW_MS;
+      const hasBands = practiceMode === "scale" && noteBands.length > 0;
+      const graphW = w - PIANO_W;
+      const playheadX = hasBands ? PIANO_W + graphW * 0.52 : w - 22;
+      const pxPerMs = graphW / TRACE_WINDOW_MS;
+      const timeToX = (t) => playheadX + (t - currentTimeMs) * pxPerMs;
+      const windowStart = currentTimeMs - (playheadX - PIANO_W) / pxPerMs;
+      const windowEnd = currentTimeMs + (w - playheadX) / pxPerMs;
 
-      // Determine vertical center (auto-follows live voice OR visible notes when scrubbing)
-      let desiredCenter = showTargetBand ? targetMidi : viewCenterMidi;
+      // Determine vertical center
+      let desiredCenter = practiceMode === "scale" ? scaleKeyMidi + 4 : targetMidi;
       if (autoFollow) {
-        if (liveMidi !== null) {
+        if (hasBands) {
+          let sum = 0, count = 0;
+          for (let i = 0; i < noteBands.length; i++) {
+            const b = noteBands[i];
+            if (b.end >= windowStart && b.start <= windowEnd) {
+              sum += b.midi;
+              count++;
+            }
+          }
+          if (count > 0) desiredCenter = sum / count;
+          else if (liveMidi !== null) desiredCenter = liveMidi;
+        } else if (liveMidi !== null) {
           desiredCenter = liveMidi;
         } else if (!isRunning && traceHistory.length > 0) {
           let sum = 0, count = 0;
           for (let i = 0; i < traceHistory.length; i++) {
             const p = traceHistory[i];
-            if (p.t >= windowStart && p.t <= endTimeMs && p.midi !== null) {
+            if (p.t >= windowStart && p.t <= windowEnd && p.midi !== null) {
               sum += p.midi;
               count++;
             }
@@ -862,7 +1124,7 @@
 
       viewCenterMidi = snapCenter
         ? desiredCenter
-        : viewCenterMidi + (desiredCenter - viewCenterMidi) * 0.1;
+        : viewCenterMidi + (desiredCenter - viewCenterMidi) * 0.08;
 
       const halfSpan = visibleSemitones / 2;
       const yMin = viewCenterMidi - halfSpan;
@@ -874,7 +1136,7 @@
       const endMidi = Math.ceil(yMax) + 1;
       const liveRounded = liveMidi !== null ? Math.round(liveMidi) : null;
 
-      // 1. Horizontal Semitone Grid & Subtle Row Shading
+      // 1. Horizontal Semitone Grid
       for (let m = startMidi; m <= endMidi; m++) {
         const y = midiToY(m);
         const isBlack = BLACK_KEY_INDICES.has(((m % 12) + 12) % 12);
@@ -882,10 +1144,10 @@
 
         if (isBlack) {
           ctx2d.fillStyle = "rgba(0, 0, 0, 0.25)";
-          ctx2d.fillRect(PIANO_W, y - rowH / 2, w - PIANO_W, rowH);
+          ctx2d.fillRect(PIANO_W, y - rowH / 2, graphW, rowH);
         }
 
-        ctx2d.strokeStyle = isC ? "rgba(250, 204, 21, 0.28)" : "rgba(148, 163, 184, 0.12)";
+        ctx2d.strokeStyle = isC ? "rgba(250, 204, 21, 0.25)" : "rgba(148, 163, 184, 0.11)";
         ctx2d.lineWidth = isC ? 1.2 : 1;
         ctx2d.beginPath();
         ctx2d.moveTo(PIANO_W, y);
@@ -893,14 +1155,9 @@
         ctx2d.stroke();
       }
 
-      // 2. Vertical Time Grid Lines (aligned to actual seconds of the take)
-      const graphW = w - PIANO_W;
-      const playheadX = w - 22;
-      const traceSpanW = playheadX - PIANO_W;
-      const timeToX = (t) => PIANO_W + traceSpanW * (1 - (endTimeMs - t) / TRACE_WINDOW_MS);
-
+      // 2. Vertical Time Grid Lines
       const firstSec = Math.max(0, Math.ceil(windowStart / 1000));
-      const lastSec = Math.floor(endTimeMs / 1000);
+      const lastSec = Math.floor(windowEnd / 1000);
       ctx2d.strokeStyle = "rgba(148, 163, 184, 0.08)";
       ctx2d.fillStyle = "rgba(148, 163, 184, 0.45)";
       ctx2d.font = "10px -apple-system, sans-serif";
@@ -918,8 +1175,13 @@
         ctx2d.fillText(`${s}s`, x, 6);
       }
 
-      // 3. Glowing Target Note Tolerance Band
-      if (showTargetBand) {
+      ctx2d.save();
+      ctx2d.beginPath();
+      ctx2d.rect(PIANO_W, 0, graphW, h);
+      ctx2d.clip();
+
+      // 3A. Single Target Note Band (Target Mode)
+      if (practiceMode === "target" && showTargetBand) {
         const tolSemis = toleranceCents / 100;
         const yTop = midiToY(targetMidi + tolSemis);
         const yBot = midiToY(targetMidi - tolSemis);
@@ -943,12 +1205,59 @@
         ctx2d.setLineDash([]);
       }
 
-      // 4. Draw Thick Glowing Pitch Trace for Visible Window
-      ctx2d.save();
-      ctx2d.beginPath();
-      ctx2d.rect(PIANO_W, 0, graphW, h);
-      ctx2d.clip();
+      // 3B. Scrolling Note Bands (Scale & Run Mode)
+      if (hasBands) {
+        const bandH = Math.max(10, rowH * 0.72);
+        const activeIdx = getActiveBandIndex(currentTimeMs);
 
+        for (let i = 0; i < noteBands.length; i++) {
+          const b = noteBands[i];
+          if (b.end < windowStart || b.start > windowEnd) continue;
+
+          const x1 = timeToX(b.start);
+          const x2 = timeToX(b.end);
+          const bw = Math.max(6, x2 - x1);
+          const y = midiToY(b.midi) - bandH / 2;
+
+          const isNow = i === activeIdx;
+          const isHit = isNow && liveMidi !== null && Math.abs((liveMidi - b.midi) * 100) <= toleranceCents;
+
+          ctx2d.fillStyle = isHit
+            ? "rgba(74, 222, 128, 0.42)"
+            : isNow
+            ? "rgba(250, 204, 21, 0.36)"
+            : "rgba(167, 139, 250, 0.26)";
+          ctx2d.strokeStyle = isHit
+            ? "#4ade80"
+            : isNow
+            ? "#fde047"
+            : "rgba(167, 139, 250, 0.72)";
+          ctx2d.lineWidth = isNow ? 2 : 1.2;
+
+          ctx2d.beginPath();
+          ctx2d.roundRect(x1, y, bw, bandH, 6);
+          ctx2d.fill();
+          ctx2d.stroke();
+
+          if (bw > 24) {
+            ctx2d.fillStyle = "#f8fafc";
+            ctx2d.font = "700 10px -apple-system, sans-serif";
+            ctx2d.textAlign = "left";
+            ctx2d.textBaseline = "middle";
+            ctx2d.fillText(midiToNoteName(b.midi), x1 + 6, midiToY(b.midi));
+          }
+        }
+
+        // Vertical Playhead Line
+        ctx2d.strokeStyle = "rgba(250, 204, 21, 0.55)";
+        ctx2d.lineWidth = 1.5;
+        ctx2d.beginPath();
+        ctx2d.moveTo(playheadX, 0);
+        ctx2d.lineTo(playheadX, h);
+        ctx2d.stroke();
+      }
+
+      // 4. Thick Glowing Pitch Trace
       ctx2d.lineCap = "round";
       ctx2d.lineJoin = "round";
 
@@ -956,7 +1265,7 @@
         const prev = traceHistory[i - 1];
         const curr = traceHistory[i];
         if (curr.t < windowStart) continue;
-        if (prev.t > endTimeMs) break;
+        if (prev.t > windowEnd) break;
         if (prev.midi === null || curr.midi === null) continue;
         if (curr.t - prev.t > 140) continue;
 
@@ -966,7 +1275,16 @@
         const y2 = midiToY(curr.midi);
 
         let strokeCol = "#facc15";
-        if (showTargetBand) {
+        if (hasBands) {
+          const bIdx = getActiveBandIndex(curr.t);
+          if (bIdx !== -1) {
+            const distCents = Math.abs((curr.midi - noteBands[bIdx].midi) * 100);
+            strokeCol = distCents <= toleranceCents ? "#4ade80" : distCents <= 60 ? "#facc15" : "#f97316";
+          } else {
+            const centsOff = Math.abs((curr.midi - Math.round(curr.midi)) * 100);
+            strokeCol = centsOff <= 20 ? "#38bdf8" : "#facc15";
+          }
+        } else if (showTargetBand) {
           const distCents = Math.abs((curr.midi - targetMidi) * 100);
           strokeCol = distCents <= toleranceCents ? "#4ade80" : distCents <= 60 ? "#facc15" : "#f97316";
         } else {
@@ -987,8 +1305,7 @@
       // Live glowing playhead dot
       if (liveMidi !== null) {
         const py = midiToY(liveMidi);
-        const onTarget = showTargetBand && Math.abs((liveMidi - targetMidi) * 100) <= toleranceCents;
-        const headCol = onTarget ? "#4ade80" : "#fde047";
+        const headCol = "#fde047";
 
         const glow = ctx2d.createRadialGradient(playheadX, py, 2, playheadX, py, 22);
         glow.addColorStop(0, headCol);
@@ -1014,7 +1331,7 @@
         const y = midiToY(m);
         const isBlack = BLACK_KEY_INDICES.has(((m % 12) + 12) % 12);
         const isLive = m === liveRounded;
-        const isTarget = showTargetBand && m === targetMidi;
+        const isTarget = practiceMode === "target" && showTargetBand && m === targetMidi;
 
         const keyY = y - rowH / 2;
         if (isLive) {
@@ -1052,7 +1369,7 @@
 
       const elapsedMs = now - sessionStartTime;
       sessionDurationMs = elapsedMs;
-      viewEndTimeMs = elapsedMs;
+      viewTimeMs = elapsedMs;
 
       analyser.getFloatTimeDomainData(timeDomainBuf);
       const rawFreq = detectPitchYIN(timeDomainBuf, audioCtx.sampleRate);
@@ -1076,6 +1393,42 @@
         lastValidMidi = null;
       }
 
+      // Scale / Run Drill Engine (Guide Tone + Auto-Step + Accuracy)
+      if (drillActive && noteBands.length > 0) {
+        const lastBand = noteBands[noteBands.length - 1];
+        if (elapsedMs > lastBand.end + 800) {
+          if (autoStepEnabled) {
+            scaleKeyMidi = Math.min(72, scaleKeyMidi + 1);
+            updateScaleUI();
+          }
+          appendScaleRep(elapsedMs + 900, scaleKeyMidi);
+          drillStatusText.textContent = `Key of ${midiToNoteName(scaleKeyMidi)}`;
+        }
+
+        const activeIdx = getActiveBandIndex(elapsedMs);
+        if (activeIdx !== -1) {
+          const band = noteBands[activeIdx];
+          if (guideEnabled && activeIdx !== lastGuideBandIdx) {
+            setSynthTone(band.midi, 0.14);
+            lastGuideBandIdx = activeIdx;
+          }
+          drillTotalFrames++;
+          if (smoothMidi !== null && Math.abs((smoothMidi - band.midi) * 100) <= toleranceCents) {
+            drillHitFrames++;
+            drillStatus.classList.add("on-target");
+          } else {
+            drillStatus.classList.remove("on-target");
+          }
+          const pct = Math.round((drillHitFrames / Math.max(1, drillTotalFrames)) * 100);
+          drillAccFill.style.width = `${pct}%`;
+          drillAccLabel.textContent = `${pct}%`;
+          drillStatusText.textContent = `Target: ${midiToNoteName(band.midi)} (${midiToNoteName(scaleKeyMidi)} key)`;
+        } else if (lastGuideBandIdx !== -1) {
+          muteSynthTone();
+          lastGuideBandIdx = -1;
+        }
+      }
+
       if (smoothMidi !== null) {
         const roundedMidi = Math.round(smoothMidi);
         const cents = Math.round((smoothMidi - roundedMidi) * 100);
@@ -1094,7 +1447,7 @@
         tunerNeedle.style.left = `${pct}%`;
 
         // Target Note Hold Bar
-        if (showTargetBand) {
+        if (practiceMode === "target" && showTargetBand) {
           const distFromTarget = Math.abs((smoothMidi - targetMidi) * 100);
           if (distFromTarget <= toleranceCents) {
             holdAccumMs = Math.min(HOLD_GOAL_MS, holdAccumMs + dt);
@@ -1148,12 +1501,35 @@
         traceHistory.push({ t: elapsedMs, midi: null });
       }
 
-      drawPianoRoll(viewEndTimeMs, smoothMidi, false);
+      drawPianoRoll(viewTimeMs, smoothMidi, false);
       rafId = requestAnimationFrame(loop);
     }
 
+    // Mode Switching
+    function setPracticeMode(mode) {
+      if (isRunning) stopMic();
+      practiceMode = mode;
+      tabTarget.classList.toggle("active", mode === "target");
+      tabScale.classList.toggle("active", mode === "scale");
+      panelTarget.classList.toggle("hidden", mode !== "target");
+      panelScale.classList.toggle("hidden", mode !== "scale");
+      targetToggleBtn.classList.toggle("hidden", mode !== "target");
+      drawPianoRoll(viewTimeMs, null, true);
+    }
+
+    tabTarget.addEventListener("click", () => setPracticeMode("target"));
+    tabScale.addEventListener("click", () => setPracticeMode("scale"));
+
     // Event Wiring
-    micBtn.addEventListener("click", () => (isRunning ? stopMic() : startMic()));
+    micBtn.addEventListener("click", () => {
+      if (isRunning) stopMic();
+      else startMic(practiceMode === "scale");
+    });
+
+    scalePlayBtn.addEventListener("click", () => {
+      if (isRunning) stopMic();
+      else startMic(true);
+    });
 
     resetBtn.addEventListener("click", () => {
       lowestMidi = Infinity;
@@ -1171,91 +1547,130 @@
     // Scrubber Slider
     scrubberSlider.addEventListener("input", () => {
       if (isRunning) return;
-      viewEndTimeMs = parseFloat(scrubberSlider.value);
-      scrubberTimeLabel.textContent = `${formatTime(viewEndTimeMs)} / ${formatTime(sessionDurationMs)}`;
-      drawPianoRoll(viewEndTimeMs, null, true);
+      viewTimeMs = parseFloat(scrubberSlider.value);
+      scrubberTimeLabel.textContent = `${formatTime(viewTimeMs)} / ${formatTime(sessionDurationMs)}`;
+      drawPianoRoll(viewTimeMs, null, true);
     });
 
-    // Direct Canvas Drag-to-Scroll (Mouse & Touch)
+    // Direct Canvas Drag-to-Scroll
     pitchCanvas.addEventListener("pointerdown", (e) => {
-      if (isRunning || sessionDurationMs <= TRACE_WINDOW_MS) return;
+      if (isRunning || sessionDurationMs <= 300) return;
       isDraggingCanvas = true;
       dragStartX = e.clientX;
-      dragStartEndTime = viewEndTimeMs;
+      dragStartTime = viewTimeMs;
       pitchCanvas.setPointerCapture(e.pointerId);
     });
 
     pitchCanvas.addEventListener("pointermove", (e) => {
       if (!isDraggingCanvas) return;
       const dx = e.clientX - dragStartX;
-      const graphSpanPx = Math.max(100, pitchCanvas.clientWidth - PIANO_W - 22);
-      const dtMs = -(dx / graphSpanPx) * TRACE_WINDOW_MS;
-      const minEnd = Math.min(TRACE_WINDOW_MS, sessionDurationMs);
-      viewEndTimeMs = Math.max(minEnd, Math.min(sessionDurationMs, dragStartEndTime + dtMs));
+      const graphW = Math.max(100, pitchCanvas.clientWidth - PIANO_W);
+      const dtMs = -(dx / graphW) * TRACE_WINDOW_MS;
+      const minTime = practiceMode === "scale" ? 0 : Math.min(TRACE_WINDOW_MS, sessionDurationMs);
+      viewTimeMs = Math.max(minTime, Math.min(sessionDurationMs, dragStartTime + dtMs));
       updateScrubberUI();
-      drawPianoRoll(viewEndTimeMs, null, true);
+      drawPianoRoll(viewTimeMs, null, true);
     });
 
-    function endCanvasDrag() {
-      isDraggingCanvas = false;
-    }
+    function endCanvasDrag() { isDraggingCanvas = false; }
     pitchCanvas.addEventListener("pointerup", endCanvasDrag);
     pitchCanvas.addEventListener("pointercancel", endCanvasDrag);
 
+    // Target Note Controls
     function shiftTarget(delta) {
       targetMidi = Math.max(36, Math.min(76, targetMidi + delta));
       holdAccumMs = 0;
       if (!autoFollow) viewCenterMidi = targetMidi;
       saveState();
       updateTargetUI();
-      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
+      if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
     }
 
     targetDownBtn.addEventListener("click", () => shiftTarget(-1));
     targetUpBtn.addEventListener("click", () => shiftTarget(1));
-    listenBtn.addEventListener("click", () => (droneActive ? stopDrone() : startDrone()));
+    listenBtn.addEventListener("click", () => {
+      droneActive = !droneActive;
+      if (droneActive) setSynthTone(targetMidi, 0.18);
+      else muteSynthTone();
+      updateTargetUI();
+    });
+
+    // Scale Generator Controls
+    scaleKeyDownBtn.addEventListener("click", () => {
+      scaleKeyMidi = Math.max(36, scaleKeyMidi - 1);
+      updateScaleUI();
+      if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
+    });
+
+    scaleKeyUpBtn.addEventListener("click", () => {
+      scaleKeyMidi = Math.min(72, scaleKeyMidi + 1);
+      updateScaleUI();
+      if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
+    });
+
+    scaleBpmDownBtn.addEventListener("click", () => {
+      scaleBpm = Math.max(50, scaleBpm - 5);
+      updateScaleUI();
+    });
+
+    scaleBpmUpBtn.addEventListener("click", () => {
+      scaleBpm = Math.min(160, scaleBpm + 5);
+      updateScaleUI();
+    });
+
+    guideToggleBtn.addEventListener("click", () => {
+      guideEnabled = !guideEnabled;
+      if (!guideEnabled && drillActive) muteSynthTone();
+      updateScaleUI();
+    });
+
+    autoStepBtn.addEventListener("click", () => {
+      autoStepEnabled = !autoStepEnabled;
+      updateScaleUI();
+    });
 
     document.querySelectorAll(".vl-tol-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         toleranceCents = parseInt(btn.dataset.tol, 10);
         document.querySelectorAll(".vl-tol-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
+        if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
       });
     });
 
     zoomInBtn.addEventListener("click", () => {
       visibleSemitones = Math.max(6, visibleSemitones - 2);
-      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
+      if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
     });
 
     zoomOutBtn.addEventListener("click", () => {
       visibleSemitones = Math.min(24, visibleSemitones + 2);
-      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
+      if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
     });
 
     autoCenterBtn.addEventListener("click", () => {
       autoFollow = !autoFollow;
       autoCenterBtn.classList.toggle("active", autoFollow);
-      if (!autoFollow) viewCenterMidi = targetMidi;
-      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
+      if (!autoFollow) viewCenterMidi = practiceMode === "scale" ? scaleKeyMidi + 4 : targetMidi;
+      if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
     });
 
     targetToggleBtn.addEventListener("click", () => {
       showTargetBand = !showTargetBand;
       targetToggleBtn.classList.toggle("active", showTargetBand);
-      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
+      if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
     });
 
     // Init
     loadSavedState();
     renderAllTimeLabels();
     updateTargetUI();
+    updateScaleUI();
     resizeCanvas();
     drawPianoRoll(0, null, true);
     window.addEventListener("resize", () => {
       resizeCanvas();
-      if (!isRunning) drawPianoRoll(viewEndTimeMs, null, true);
+      if (!isRunning) drawPianoRoll(viewTimeMs, null, true);
     });
   </script>
 </body>

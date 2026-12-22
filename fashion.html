@@ -3,1282 +3,1368 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Men's Fashion Visualizer</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Style Studio</title>
   <style>
     :root {
+      --bg-page: #0b1120;
       --bg-shell: #0f172a;
       --bg-card: #1e293b;
-      --bg-card-elevated: #263449;
-      --border-subtle: rgba(148, 163, 184, 0.18);
-      --border-accent: rgba(56, 189, 248, 0.35);
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
+      --bg-card-elevated: #243247;
+      --bg-card-hover: #29384f;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-strong: rgba(148, 163, 184, 0.36);
       --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --success: #34d399;
-      --success-soft: rgba(52, 211, 153, 0.14);
-      --warning: #fbbf24;
-      --warning-soft: rgba(251, 191, 36, 0.14);
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-text: #082f49;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
       --danger: #f87171;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-shell);
-      color: var(--text-primary);
-      min-height: 100vh;
-      line-height: 1.45;
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-page);
+      color: var(--text);
+      font-family: var(--font);
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Header matching Strength Journal shell */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 12px 16px;
+    /* Zero-scroll centered mobile-first shell */
+    .app-shell {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-shell);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
     }
 
-    .header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
+    @media (min-width: 481px) {
+      .app-shell {
+        max-width: 460px;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+      }
+    }
+
+    /* ============================================================
+       1. TOP APP HEADER (Compact, single row)
+       ============================================================ */
+    .app-header {
+      flex-shrink: 0;
+      padding: calc(7px + env(safe-area-inset-top)) 10px 7px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-shell);
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       min-width: 0;
     }
 
-    .back-link {
+    .menu-link {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 7px 12px;
-      border-radius: 10px;
+      gap: 3px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
       background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      color: var(--text);
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.74rem;
       font-weight: 600;
       white-space: nowrap;
-      transition: background 0.2s, border-color 0.2s, color 0.2s;
+      flex-shrink: 0;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
     }
 
-    .back-link:hover {
-      background: var(--bg-card-elevated);
-      border-color: var(--accent);
-      color: var(--text-primary);
+    .menu-link:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
     }
 
-    .header-titles {
+    .menu-link:active {
+      transform: scale(0.95);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
       min-width: 0;
+      line-height: 1.1;
     }
 
-    .header-titles h1 {
-      font-size: 1.1rem;
+    .brand-title {
+      font-size: 0.94rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
+      color: var(--text);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .header-titles p {
-      font-size: 0.72rem;
-      color: var(--text-muted);
+    .brand-sub {
+      font-size: 0.62rem;
+      font-weight: 500;
+      color: var(--muted);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-top: 1px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      font-family: inherit;
-      font-size: 0.82rem;
+    .btn-header {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
       white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
     }
 
-    .btn:active {
-      transform: scale(0.97);
+    .btn-header:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
     }
 
-    .btn-primary {
+    .btn-header:active {
+      transform: scale(0.95);
+    }
+
+    .btn-header-accent {
       background: var(--accent);
-      color: #082f49;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      border-color: var(--border-subtle);
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-card-elevated);
-      border-color: rgba(148, 163, 184, 0.35);
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      border-radius: 8px;
-    }
-
-    /* Main Grid Layout */
-    .main-container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-
-    @media (min-width: 900px) {
-      .main-container {
-        padding: 24px 20px;
-        grid-template-columns: 1.05fr 0.95fr;
-        gap: 24px;
-      }
-      .studio-column {
-        position: sticky;
-        top: 84px;
-      }
-    }
-
-    /* Cards */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.35);
-    }
-
-    .card-highlight {
-      border-color: var(--border-accent);
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.98) 0%, rgba(23, 33, 49, 0.98) 100%);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .card-title {
-      font-size: 0.95rem;
+      border-color: var(--accent);
+      color: var(--accent-text);
       font-weight: 700;
-      color: var(--text-primary);
+    }
+
+    .btn-header-accent:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+
+    /* ============================================================
+       2. MAIN PREVIEW CARD (flex: 1, min-height: 0)
+       ============================================================ */
+    .preview-area {
+      flex: 1;
+      min-height: 0;
+      padding: 8px 10px;
       display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
-    .badge {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .badge-muted {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-secondary);
-    }
-
-    /* Studio Column (SVG Preview) */
-    .studio-backdrop {
+    .preview-card {
+      flex: 1;
+      min-height: 0;
       width: 100%;
-      border-radius: var(--radius-md);
-      background: radial-gradient(circle at 50% 38%, #f1f5f9 0%, #e2e8f0 68%, #cbd5e1 100%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 10px 8px;
-      position: relative;
+      flex-direction: column;
+      gap: 6px;
       overflow: hidden;
     }
 
-    #outfit-svg {
-      width: 100%;
-      max-width: 340px;
-      height: auto;
-      display: block;
-      user-select: none;
-    }
-
-    /* Smooth transitions on SVG elements */
-    .garment-fill,
-    .garment-stroke,
-    .garment-group {
-      transition: fill 0.3s ease, stroke 0.3s ease, opacity 0.28s ease;
-    }
-
-    /* Recipe Line */
-    .recipe-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .recipe-top {
+    /* Preview Card Header Strip */
+    .preview-header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      padding: 0 2px;
+      min-height: 28px;
     }
 
-    .recipe-label {
+    .preview-label {
       font-size: 0.68rem;
       font-weight: 700;
-      text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-muted);
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
-    .recipe-text {
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--text-primary);
+    /* ★ Save Pill Button (Replaces old JACKET ON badge) */
+    .save-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
     }
 
-    /* Quick Toggles Row */
-    .toggles-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
+    .save-pill-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent);
     }
 
-    .toggle-chip {
+    .save-pill-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Light Studio Stage */
+    .studio-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      position: relative;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 9px 8px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    #outfit-svg {
+      max-height: 100%;
+      max-width: 100%;
+      width: auto;
+      height: 100%;
+      display: block;
       user-select: none;
-      transition: all 0.2s ease;
     }
 
-    .toggle-chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--text-primary);
+    .svg-trans {
+      transition: fill 0.2s ease, stroke 0.2s ease, opacity 0.18s ease;
     }
 
-    .toggle-chip .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #475569;
-      transition: background 0.2s ease;
+    /* Toast Pill overlaid inside top-center of preview stage */
+    .stage-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 20;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
-    .toggle-chip.active .dot {
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
+    .stage-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
-    /* Controls Column */
-    .controls-column {
-      display: flex;
+    /* Single-line Outfit Recipe Bar */
+    .recipe-bar {
+      flex-shrink: 0;
+      font-size: 0.69rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 1px 4px 0;
+    }
+
+    /* ============================================================
+       3. BOTTOM CONTROL DOCK (Swatch Tray + Dropdown + 3x2 Grid)
+       ============================================================ */
+    .bottom-dock {
+      flex-shrink: 0;
+      padding: 6px 10px calc(10px + env(safe-area-inset-bottom));
+      background: var(--bg-shell);
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 30;
+    }
+
+    /* Inline Swatch Picker Tray (expands right above 3x2 grid) */
+    .swatch-tray {
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px 9px 9px;
+      display: none;
       flex-direction: column;
-      gap: 16px;
+      gap: 7px;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
     }
 
-    .control-grid {
+    .swatch-tray.open {
+      display: flex;
+      animation: trayIn 0.16s ease-out;
+    }
+
+    @keyframes trayIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tray-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 22px;
+    }
+
+    .tray-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .tray-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .tray-hint {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tray-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tray-close:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .swatch-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 520px) {
-      .control-grid-2 {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
       gap: 5px;
     }
 
-    .field label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
+    .swatch-grid.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
     }
 
-    .select-with-swatch {
+    .swatch-grid.cols-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .swatch-grid.cols-7 {
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .swatch-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: var(--muted);
+      min-width: 0;
+      transition: transform 0.1s ease;
+    }
+
+    .swatch-chip:active {
+      transform: scale(0.92);
+    }
+
+    .swatch-box {
+      width: 100%;
+      height: 28px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 9px;
+      justify-content: center;
+      overflow: hidden;
     }
 
-    .swatch {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12);
-      flex-shrink: 0;
-      transition: background-color 0.28s ease;
+    .swatch-grid.cols-7 .swatch-box {
+      height: 25px;
+      border-radius: 6px;
     }
 
-    select {
-      width: 100%;
-      appearance: none;
-      -webkit-appearance: none;
-      background-color: #0f172a;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 8.5px 32px 8.5px 11px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color 0.2s, box-shadow 0.2s;
+    /* "None" (transparent / dashed / diagonal slash) swatch */
+    .swatch-box.is-none {
+      background:
+        repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%) 50% / 8px 8px;
+      border: 1.5px dashed #94a3b8;
     }
 
-    select:focus {
-      outline: none;
+    .swatch-box.is-none::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top right,
+        transparent calc(50% - 1.2px),
+        #f87171 calc(50% - 1.2px),
+        #f87171 calc(50% + 1.2px),
+        transparent calc(50% + 1.2px)
+      );
+    }
+
+    .swatch-chip.selected .swatch-box {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+      border-style: solid;
+      box-shadow: 0 0 0 2px var(--accent);
     }
 
-    select:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .swatch-name {
+      font-size: 0.58rem;
+      font-weight: 600;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
-    .inline-note {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--warning-soft);
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      color: var(--warning);
-      font-size: 0.78rem;
-      font-weight: 500;
+    .swatch-grid.cols-7 .swatch-name {
+      font-size: 0.52rem;
+    }
+
+    .swatch-chip.selected .swatch-name {
+      color: var(--text);
+    }
+
+    /* Upward-expanding Presets Dropdown Overlay */
+    .presets-dropdown {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: calc(100% + 6px);
+      max-height: min(56vh, 360px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.5);
       display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 35;
     }
 
-    .inline-note.visible {
-      display: block;
+    .presets-dropdown.open {
+      display: flex;
+      animation: trayIn 0.16s ease-out;
     }
 
-    /* Presets */
-    .presets-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
-    @media (min-width: 480px) {
-      .presets-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .preset-btn {
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: all 0.2s ease;
+    .dropdown-scroll {
+      overflow-y: auto;
+      padding: 8px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .preset-btn:hover {
-      background: var(--bg-card-elevated);
-      border-color: var(--accent);
+    .dropdown-section-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 4px 6px 2px;
     }
 
-    .preset-top {
+    .dropdown-empty {
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .preset-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
     }
 
-    .preset-name {
-      font-size: 0.84rem;
-      font-weight: 700;
+    .preset-row:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .preset-row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .preset-row-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .preset-dots {
       display: flex;
-      gap: 3px;
+      align-items: center;
+      gap: 4px;
     }
 
     .preset-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      position: relative;
+      flex-shrink: 0;
     }
 
-    .preset-desc {
-      font-size: 0.72rem;
-      color: var(--text-muted);
+    .preset-dot.is-none {
+      background: transparent !important;
+      border: 1px dashed #94a3b8;
     }
 
-    /* Feedback Panel */
-    .feedback-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .preset-dot.is-none::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top right,
+        transparent calc(50% - 0.8px),
+        #f87171 calc(50% - 0.8px),
+        #f87171 calc(50% + 0.8px),
+        transparent calc(50% + 0.8px)
+      );
     }
 
-    .feedback-item {
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 0.81rem;
-      line-height: 1.4;
+    .preset-delete-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
       border: 1px solid transparent;
-    }
-
-    .feedback-good {
-      background: var(--success-soft);
-      border-color: rgba(52, 211, 153, 0.28);
-      color: #d1fae5;
-    }
-
-    .feedback-warn {
-      background: var(--warning-soft);
-      border-color: rgba(251, 191, 36, 0.3);
-      color: #fef3c7;
-    }
-
-    .feedback-info {
-      background: var(--accent-soft);
-      border-color: rgba(56, 189, 248, 0.26);
-      color: #e0f2fe;
-    }
-
-    /* Saved Looks */
-    .saved-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .saved-chip {
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-size: 0.76rem;
-      font-weight: 600;
+      justify-content: center;
       cursor: pointer;
-      transition: all 0.2s ease;
+      flex-shrink: 0;
     }
 
-    .saved-chip:hover {
-      border-color: var(--accent);
-      color: var(--text-primary);
-    }
-
-    .saved-chip-del {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0 2px;
-    }
-
-    .saved-chip-del:hover {
+    .preset-delete-btn:hover {
       color: var(--danger);
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.3);
     }
 
-    .empty-saved {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 4px;
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
     }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid var(--accent);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
+    /* Exact 3 Columns × 2 Rows Dock Grid */
+    .dock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .dock-btn {
+      height: 50px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 6px;
+      cursor: pointer;
+      transition: background 0.13s, border-color 0.13s, box-shadow 0.13s, transform 0.1s;
+    }
+
+    .dock-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dock-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+      background: var(--bg-card-elevated);
+    }
+
+    .dock-emoji {
+      font-size: 1.28rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dock-swatch {
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dock-swatch.is-none {
+      background: rgba(15, 23, 42, 0.65) !important;
+      border: 1.5px dashed #94a3b8;
+    }
+
+    .dock-swatch.is-none::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top right,
+        transparent calc(50% - 1px),
+        #f87171 calc(50% - 1px),
+        #f87171 calc(50% + 1px),
+        transparent calc(50% + 1px)
+      );
+    }
+
+    .dock-swatch.is-dimmed {
+      opacity: 0.45;
+    }
+
+    .dock-btn-presets {
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dock-chevron {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       4. SAVE OUTFIT MODAL
+       ============================================================ */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-swatches {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+    }
+
+    .modal-swatch-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .modal-swatch-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      position: relative;
+    }
+
+    .modal-swatch-box.is-none {
+      background: transparent !important;
+      border: 1.5px dashed #94a3b8;
+    }
+
+    .modal-swatch-box.is-none::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top right,
+        transparent calc(50% - 1.1px),
+        #f87171 calc(50% - 1.1px),
+        #f87171 calc(50% + 1.1px),
+        transparent calc(50% + 1.1px)
+      );
+    }
+
+    .modal-swatch-label {
+      font-size: 0.58rem;
       font-weight: 600;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 60;
+      color: var(--muted);
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .modal-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: var(--font);
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      height: 38px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-shell);
+      color: var(--text);
+    }
+
+    .modal-btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
     }
   </style>
 </head>
 <body>
+  <div class="app-shell" id="app-shell">
 
-  <!-- Header -->
-  <header class="app-header">
-    <div class="header-inner">
+    <!-- 1. COMPACT TOP HEADER -->
+    <header class="app-header">
       <div class="header-left">
-        <a href="index.html" class="back-link" aria-label="Back to Menu">← Menu</a>
-        <div class="header-titles">
-          <h1>Men's Fashion Visualizer</h1>
-          <p>175cm &bull; 82kg &bull; 107cm Chest &bull; Cool Undertone</p>
+        <a href="index.html" class="menu-link" aria-label="Back to Menu">← Menu</a>
+        <div class="brand">
+          <h1 class="brand-title">Style Studio</h1>
+          <span class="brand-sub">175cm • 82kg • Cool</span>
         </div>
       </div>
       <div class="header-actions">
-        <button id="reset-btn" class="btn btn-secondary btn-sm" type="button">Reset</button>
-        <button id="randomize-btn" class="btn btn-primary btn-sm" type="button">Randomize</button>
+        <button id="reset-btn" type="button" class="btn-header" aria-label="Reset outfit">Reset</button>
+        <button id="random-btn" type="button" class="btn-header btn-header-accent" aria-label="Randomize outfit">Randomize</button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Main Content -->
-  <main class="main-container">
-
-    <!-- Studio Preview Column -->
-    <section class="studio-column">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Outfit Studio Preview</span>
-          <span id="jacket-status-badge" class="badge">Jacket On</span>
+    <!-- 2. MAIN PREVIEW CARD -->
+    <main class="preview-area">
+      <section class="preview-card" id="preview-card">
+        <!-- Preview Header Strip: Label + ★ Save Button -->
+        <div class="preview-header">
+          <span class="preview-label">Outfit Studio Preview</span>
+          <button id="open-save-btn" type="button" class="save-pill-btn" aria-label="Save current outfit">★ Save</button>
         </div>
 
-        <div class="studio-backdrop">
-          <svg
-            id="outfit-svg"
-            viewBox="0 0 360 665"
-            role="img"
-            aria-label="Interactive Men's Fashion Outfit Visualizer"
-          >
+        <!-- Light Studio Canvas Stage -->
+        <div class="studio-stage" id="studio-stage">
+          <div id="stage-toast" class="stage-toast" role="status"></div>
+
+          <!-- Tailored Male Athletic Avatar SVG -->
+          <svg id="outfit-svg" viewBox="0 0 280 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Men's Outfit Preview">
             <defs>
-              <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#0f172a" stop-opacity="0.22" />
+              <radialGradient id="floor-shadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0f172a" stop-opacity="0.24" />
                 <stop offset="70%" stop-color="#0f172a" stop-opacity="0.08" />
                 <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
               </radialGradient>
-              <linearGradient id="bodyDepth" x1="0%" y1="0%" x2="100%" y2="0%">
+              <linearGradient id="fabric-depth" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#000000" stop-opacity="0.11" />
-                <stop offset="22%" stop-color="#ffffff" stop-opacity="0.03" />
+                <stop offset="24%" stop-color="#ffffff" stop-opacity="0.04" />
                 <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06" />
-                <stop offset="78%" stop-color="#ffffff" stop-opacity="0.02" />
-                <stop offset="100%" stop-color="#000000" stop-opacity="0.11" />
+                <stop offset="76%" stop-color="#ffffff" stop-opacity="0.02" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0.12" />
               </linearGradient>
-              <linearGradient id="shoeSheen" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.26" />
-                <stop offset="42%" stop-color="#ffffff" stop-opacity="0.04" />
-                <stop offset="100%" stop-color="#000000" stop-opacity="0.26" />
+              <linearGradient id="shoe-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+                <stop offset="40%" stop-color="#ffffff" stop-opacity="0.05" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0.3" />
               </linearGradient>
             </defs>
 
-            <!-- Subtle Ground Shadow -->
-            <ellipse cx="180" cy="634" rx="96" ry="12" fill="url(#floorShadow)" />
+            <!-- Studio Floor Shadow -->
+            <ellipse cx="140" cy="517" rx="78" ry="9" fill="url(#floor-shadow)" />
 
-            <!-- ================= HEAD, FACE & HAIR ================= -->
+            <!-- HEAD, FACE, HAIR & PERMANENT DARK RECTANGULAR GLASSES -->
             <g id="head-group">
               <!-- Neck -->
-              <path d="M160 111 L200 111 L204 143 C192 151 168 151 156 143 Z" fill="#e0bfb1" />
-              <path d="M161 115 C172 127 188 127 199 115 L199 124 C188 133 172 133 161 124 Z" fill="#cba595" opacity="0.58" />
+              <path d="M124 91 L156 91 L160 118 C149 124 131 124 120 118 Z" fill="#e5c1b2" />
+              <path d="M125 94 C134 103 146 103 155 94 L155 101 C146 108 134 108 125 101 Z" fill="#d3ab9b" opacity="0.6" />
 
               <!-- Ears -->
-              <ellipse cx="143" cy="76" rx="5.5" ry="10.5" fill="#e8c8ba" stroke="#cea999" stroke-width="0.8" />
-              <ellipse cx="217" cy="76" rx="5.5" ry="10.5" fill="#e8c8ba" stroke="#cea999" stroke-width="0.8" />
+              <ellipse cx="109.5" cy="61" rx="4.5" ry="8.5" fill="#eccac0" stroke="#d3ab9b" stroke-width="0.8" />
+              <ellipse cx="170.5" cy="61" rx="4.5" ry="8.5" fill="#eccac0" stroke="#d3ab9b" stroke-width="0.8" />
 
-              <!-- Oval-to-Oblong Face (#f0d3c6 fair-to-light cool pinkish undertone) -->
-              <path
-                d="M145 64 C145 36 160 24 180 24 C200 24 215 36 215 64 C215 91 207 110 195 119 C188 124 172 124 165 119 C153 110 145 91 145 64 Z"
-                fill="#f0d3c6"
-                stroke="#d6b2a3"
-                stroke-width="1"
-              />
-              <!-- Gentle cool contour shading & faint stubble texture -->
-              <path
-                d="M149 84 C152 103 161 115 170 120 C176 123 184 123 190 120 C199 115 208 103 211 84 C206 101 196 111 180 113 C164 111 154 101 149 84 Z"
-                fill="#cfaea1"
-                opacity="0.34"
-              />
+              <!-- Oval-to-Oblong Face (#f3d5c8) -->
+              <path d="M111 51 C111 28 123 18 140 18 C157 18 169 28 169 51 C169 73 162 88 152 95 C146 99 134 99 128 95 C118 88 111 73 111 51 Z"
+                    fill="#f3d5c8" stroke="#dab7a7" stroke-width="0.9" />
+              <path d="M114.5 68 C117 83 124 92 132 96 C137 98 143 98 148 96 C156 92 163 83 165.5 68 C161 81 153 89 140 91 C127 89 119 81 114.5 68 Z"
+                    fill="#e5c1b2" opacity="0.38" />
 
-              <!-- Short Tapered Cool Dark Brown Hair (#2f241f) -->
-              <path
-                d="M144 65 C142 49 144 35 153 26 C161 18 172 15 182 15 C194 15 204 19 210 27 C217 36 218 49 216 65 C214 56 211 47 207 42 C202 36 192 34 180 34 C168 34 158 36 153 42 C149 47 146 56 144 65 Z"
-                fill="#2f241f"
-              />
-              <!-- Slight textured highlight on top -->
-              <path
-                d="M155 27 C165 21 178 19 192 21 C201 23 206 27 208 32 C199 28 189 26 178 27 C168 28 160 30 155 27 Z"
-                fill="#44352e"
-              />
-              <path d="M144 62 L147 62 L147 75 L144 72 Z" fill="#2f241f" opacity="0.85" />
-              <path d="M216 62 L213 62 L213 75 L216 72 Z" fill="#2f241f" opacity="0.85" />
+              <!-- Short Cool Dark Brown Tapered Hair (#322620 + fade #4a3a31) -->
+              <path d="M110.5 52 C108.5 39 110 27 118 19 C125 12.5 134 10 142 10 C152 10 160 13.5 165 20 C171 27 171.5 39 169.5 52 C168 45 165.5 37 162 33 C158 28 150 26.5 140 26.5 C130 26.5 122 28 118 33 C114.5 37 112 45 110.5 52 Z"
+                    fill="#322620" />
+              <path d="M120 21 C128 15 139 14 150 16 C157 17.5 161 20.5 163 24.5 C156 21.5 147 20 138 20.5 C130 21 124 23 120 21 Z"
+                    fill="#4a3a31" />
+              <path d="M110.5 48 L113.5 48 L113.5 60 L110.5 57 Z" fill="#4a3a31" />
+              <path d="M169.5 48 L166.5 48 L166.5 60 L169.5 57 Z" fill="#4a3a31" />
 
               <!-- Eyebrows -->
-              <path d="M155 61 Q164 58 173 61" fill="none" stroke="#2f241f" stroke-width="2.1" stroke-linecap="round" />
-              <path d="M187 61 Q196 58 205 61" fill="none" stroke="#2f241f" stroke-width="2.1" stroke-linecap="round" />
+              <path d="M119.5 48.5 Q127 46 134 48.5" fill="none" stroke="#322620" stroke-width="1.9" stroke-linecap="round" />
+              <path d="M146 48.5 Q153 46 160.5 48.5" fill="none" stroke="#322620" stroke-width="1.9" stroke-linecap="round" />
 
-              <!-- Muted Grey-Green Eyes (#6f7f73) -->
-              <ellipse cx="164" cy="70" rx="4.2" ry="2.4" fill="#ffffff" opacity="0.88" />
-              <circle cx="164" cy="70" r="2.1" fill="#6f7f73" />
-              <circle cx="164" cy="70" r="1" fill="#1e293b" />
+              <!-- Muted Grey-Green Eyes (#6f8074) -->
+              <ellipse cx="127" cy="56" rx="3.4" ry="2" fill="#ffffff" opacity="0.92" />
+              <circle cx="127" cy="56" r="1.8" fill="#6f8074" />
+              <circle cx="127" cy="56" r="0.85" fill="#1e293b" />
 
-              <ellipse cx="196" cy="70" rx="4.2" ry="2.4" fill="#ffffff" opacity="0.88" />
-              <circle cx="196" cy="70" r="2.1" fill="#6f7f73" />
-              <circle cx="196" cy="70" r="1" fill="#1e293b" />
+              <ellipse cx="153" cy="56" rx="3.4" ry="2" fill="#ffffff" opacity="0.92" />
+              <circle cx="153" cy="56" r="1.8" fill="#6f8074" />
+              <circle cx="153" cy="56" r="0.85" fill="#1e293b" />
 
-              <!-- Subtle Nose Bridge & Lips -->
-              <path d="M180 68 L178 86 Q180 89 183 86" fill="none" stroke="#c9a394" stroke-width="1.4" stroke-linecap="round" />
-              <path d="M170 100 Q180 103.5 190 100" fill="none" stroke="#bd8c82" stroke-width="1.7" stroke-linecap="round" />
+              <!-- Nose & Gentle Confident Smile -->
+              <path d="M140 54.5 L138.5 69.5 Q140 72 142.5 69.5" fill="none" stroke="#d0a798" stroke-width="1.3" stroke-linecap="round" />
+              <path d="M132 80 Q140 83.2 148 80" fill="none" stroke="#bb8a7f" stroke-width="1.6" stroke-linecap="round" />
 
-              <!-- Toggleable Dark Rectangular Glasses -->
-              <g id="glasses-group" class="garment-group">
-                <rect x="149.5" y="63" width="26.5" height="14" rx="2.5" fill="#ffffff" fill-opacity="0.16" stroke="#1f2024" stroke-width="2.1" />
-                <rect x="184" y="63" width="26.5" height="14" rx="2.5" fill="#ffffff" fill-opacity="0.16" stroke="#1f2024" stroke-width="2.1" />
-                <!-- Faint lens reflection -->
-                <line x1="153" y1="65.5" x2="159" y2="74" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.3" stroke-linecap="round" />
-                <line x1="187.5" y1="65.5" x2="193.5" y2="74" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.3" stroke-linecap="round" />
-                <!-- Bridge & temples -->
-                <path d="M176 68 Q180 66 184 68" fill="none" stroke="#1f2024" stroke-width="2" />
-                <line x1="145" y1="67" x2="149.5" y2="67" stroke="#1f2024" stroke-width="2" />
-                <line x1="210.5" y1="67" x2="215" y2="67" stroke="#1f2024" stroke-width="2" />
+              <!-- PERMANENT Dark Rectangular Glasses (#1e1b18) -->
+              <g id="glasses-permanent">
+                <rect x="115" y="50" width="21.5" height="11.5" rx="2.2" fill="#ffffff" fill-opacity="0.14" stroke="#1e1b18" stroke-width="1.9" />
+                <rect x="143.5" y="50" width="21.5" height="11.5" rx="2.2" fill="#ffffff" fill-opacity="0.14" stroke="#1e1b18" stroke-width="1.9" />
+                <line x1="118" y1="52" x2="123" y2="59.5" stroke="#ffffff" stroke-opacity="0.34" stroke-width="1.1" stroke-linecap="round" />
+                <line x1="146.5" y1="52" x2="151.5" y2="59.5" stroke="#ffffff" stroke-opacity="0.34" stroke-width="1.1" stroke-linecap="round" />
+                <path d="M136.5 54 Q140 52.5 143.5 54" fill="none" stroke="#1e1b18" stroke-width="1.9" />
+                <line x1="111" y1="53.5" x2="115" y2="53.5" stroke="#1e1b18" stroke-width="1.9" />
+                <line x1="165" y1="53.5" x2="169" y2="53.5" stroke="#1e1b18" stroke-width="1.9" />
               </g>
             </g>
 
-            <!-- ================= HANDS & WRISTS ================= -->
+            <!-- HANDS -->
             <g id="hands-group">
-              <path d="M77 353 C74 365 76 379 83 384 C89 387 95 381 96 371 L97 353 Z" fill="#f0d3c6" stroke="#d1afa0" stroke-width="1" />
-              <path d="M283 353 C286 365 284 379 277 384 C271 387 265 381 264 371 L263 353 Z" fill="#f0d3c6" stroke="#d1afa0" stroke-width="1" />
+              <path d="M55 290 C52 300 54 312 60 316 C65 318 70 313 71 304 L72 290 Z" fill="#f3d5c8" stroke="#d4b1a4" stroke-width="0.9" />
+              <path d="M225 290 C228 300 226 312 220 316 C215 318 210 313 209 304 L208 290 Z" fill="#f3d5c8" stroke="#d4b1a4" stroke-width="0.9" />
             </g>
 
-            <!-- ================= SHOES (Sleek Leather Derbies / Loafers) ================= -->
+            <!-- SHOES (Sleek Derby / Loafer, slightly angled outward) -->
             <g id="shoes-group">
               <!-- Left Shoe -->
-              <path
-                class="shoe-fill garment-fill"
-                d="M126 588 L164 588 L166 610 C166 619 159 626 144 628 C127 630 112 626 112 617 C112 609 121 600 126 588 Z"
-                stroke-width="1.3"
-              />
-              <path
-                d="M126 588 L164 588 L166 610 C166 619 159 626 144 628 C127 630 112 626 112 617 C112 609 121 600 126 588 Z"
-                fill="url(#shoeSheen)"
-                pointer-events="none"
-              />
-              <path class="shoe-stroke garment-stroke" d="M116 612 Q138 607 163 611" fill="none" stroke-width="1.1" />
-              <path d="M112 618 C112 626 127 630 144 628 C159 626 166 620 166 613 L166 618 C166 625 158 631 144 632 C127 634 112 629 112 622 Z" fill="#18181b" />
+              <path class="shoe-fill svg-trans" d="M96 481 L127 481 L129 499 C129 506.5 123 512 111 513.5 C97 515 84.5 512 84.5 504.5 C84.5 498 92 491 96 481 Z" stroke-width="1.2" />
+              <path d="M96 481 L127 481 L129 499 C129 506.5 123 512 111 513.5 C97 515 84.5 512 84.5 504.5 C84.5 498 92 491 96 481 Z" fill="url(#shoe-sheen)" pointer-events="none" />
+              <path class="shoe-stroke svg-trans" d="M88.5 500.5 Q106 496.5 126.5 499.5" fill="none" stroke-width="1" />
+              <path d="M84.5 505 C84.5 512 97 515 111 513.5 C123 512 129 507 129 501.5 L129 505.5 C129 511.5 122 516 111 517 C97 518.5 84.5 514.5 84.5 509 Z" fill="#18181b" />
 
               <!-- Right Shoe -->
-              <path
-                class="shoe-fill garment-fill"
-                d="M234 588 L196 588 L194 610 C194 619 201 626 216 628 C233 630 248 626 248 617 C248 609 239 600 234 588 Z"
-                stroke-width="1.3"
-              />
-              <path
-                d="M234 588 L196 588 L194 610 C194 619 201 626 216 628 C233 630 248 626 248 617 C248 609 239 600 234 588 Z"
-                fill="url(#shoeSheen)"
-                pointer-events="none"
-              />
-              <path class="shoe-stroke garment-stroke" d="M244 612 Q222 607 197 611" fill="none" stroke-width="1.1" />
-              <path d="M248 618 C248 626 233 630 216 628 C201 626 194 620 194 613 L194 618 C194 625 202 631 216 632 C233 634 248 629 248 622 Z" fill="#18181b" />
+              <path class="shoe-fill svg-trans" d="M184 481 L153 481 L151 499 C151 506.5 157 512 169 513.5 C183 515 195.5 512 195.5 504.5 C195.5 498 188 491 184 481 Z" stroke-width="1.2" />
+              <path d="M184 481 L153 481 L151 499 C151 506.5 157 512 169 513.5 C183 515 195.5 512 195.5 504.5 C195.5 498 188 491 184 481 Z" fill="url(#shoe-sheen)" pointer-events="none" />
+              <path class="shoe-stroke svg-trans" d="M191.5 500.5 Q174 496.5 153.5 499.5" fill="none" stroke-width="1" />
+              <path d="M195.5 505 C195.5 512 183 515 169 513.5 C157 512 151 507 151 501.5 L151 505.5 C151 511.5 158 516 169 517 C183 518.5 195.5 514.5 195.5 509 Z" fill="#18181b" />
             </g>
 
-            <!-- ================= TROUSERS (Athletic Single-Pleat, Clean Taper) ================= -->
+            <!-- TROUSERS (Athletic Fuller Thighs, Clean Taper, No-Break Hem) -->
             <g id="trousers-group">
-              <path
-                class="trousers-fill garment-fill"
-                d="M122 332 L238 332 C247 366 252 406 247 447 C243 486 237 535 235 591 L195 591 C193 535 189 472 183 416 L177 416 C171 472 167 535 165 591 L125 591 C123 535 117 486 113 447 C108 406 113 366 122 332 Z"
-                stroke-width="1.3"
-              />
-              <path
-                d="M122 332 L238 332 C247 366 252 406 247 447 C243 486 237 535 235 591 L195 591 C193 535 189 472 183 416 L177 416 C171 472 167 535 165 591 L125 591 C123 535 117 486 113 447 C108 406 113 366 122 332 Z"
-                fill="url(#bodyDepth)"
-                pointer-events="none"
-              />
-              <!-- Belt matching shoes (or dark tone) -->
-              <rect id="belt-strap" class="garment-fill" x="122" y="330" width="116" height="12" rx="2" fill="#4f1d20" />
-              <rect x="174" y="331" width="12" height="10" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="0.8" />
-              <!-- Belt loops -->
-              <rect x="138" y="330" width="3.5" height="12" fill="#1e293b" opacity="0.5" />
-              <rect x="218.5" y="330" width="3.5" height="12" fill="#1e293b" opacity="0.5" />
-              <!-- Single-pleat shadow lines & creases -->
-              <line class="trousers-stroke garment-stroke" x1="180" y1="344" x2="180" y2="416" stroke-width="1.2" />
-              <line class="trousers-stroke garment-stroke" x1="146" y1="346" x2="144" y2="586" stroke-width="1" opacity="0.7" />
-              <line class="trousers-stroke garment-stroke" x1="214" y1="346" x2="216" y2="586" stroke-width="1" opacity="0.7" />
-              <!-- No-break / quarter-break ankle hems -->
-              <line class="trousers-stroke garment-stroke" x1="125" y1="585" x2="165" y2="585" stroke-width="1" />
-              <line class="trousers-stroke garment-stroke" x1="195" y1="585" x2="235" y2="585" stroke-width="1" />
+              <path class="pants-fill svg-trans"
+                    d="M92 272 L188 272 C195.5 299 200 332 195.5 366 C191.5 398 186.5 438 185 483.5 L152.5 483.5 C150.5 438 147.5 387 142.5 341 L137.5 341 C132.5 387 129.5 438 127.5 483.5 L95 483.5 C93.5 438 88.5 398 84.5 366 C80 332 84.5 299 92 272 Z"
+                    stroke-width="1.2" />
+              <path d="M92 272 L188 272 C195.5 299 200 332 195.5 366 C191.5 398 186.5 438 185 483.5 L152.5 483.5 C150.5 438 147.5 387 142.5 341 L137.5 341 C132.5 387 129.5 438 127.5 483.5 L95 483.5 C93.5 438 88.5 398 84.5 366 C80 332 84.5 299 92 272 Z"
+                    fill="url(#fabric-depth)" pointer-events="none" />
+
+              <!-- Subtle Side Pocket Outlines -->
+              <path class="pants-stroke svg-trans" d="M95 283 C97 297 95 307 90 315" fill="none" stroke-width="0.9" opacity="0.65" />
+              <path class="pants-stroke svg-trans" d="M185 283 C183 297 185 307 190 315" fill="none" stroke-width="0.9" opacity="0.65" />
+
+              <!-- Clean Waistband & Belt with Metallic Buckle (visible when Jacket is 'none') -->
+              <rect id="belt-strap" class="svg-trans" x="92" y="270.5" width="96" height="9.5" rx="1.8" fill="#5c2628" />
+              <rect x="134.5" y="271.2" width="11" height="8" rx="1.4" fill="#cbd5e1" stroke="#475569" stroke-width="0.8" />
+              <rect x="106" y="270.5" width="2.8" height="9.5" fill="#0f172a" opacity="0.45" />
+              <rect x="171.2" y="270.5" width="2.8" height="9.5" fill="#0f172a" opacity="0.45" />
+
+              <!-- Center Fly, Leg Creases & No-Break Hems -->
+              <line class="pants-stroke svg-trans" x1="140" y1="282" x2="140" y2="341" stroke-width="1" />
+              <line class="pants-stroke svg-trans" x1="112" y1="284" x2="111" y2="479" stroke-width="0.85" opacity="0.6" />
+              <line class="pants-stroke svg-trans" x1="168" y1="284" x2="169" y2="479" stroke-width="0.85" opacity="0.6" />
+              <line class="pants-stroke svg-trans" x1="95" y1="479" x2="127.5" y2="479" stroke-width="0.9" />
+              <line class="pants-stroke svg-trans" x1="152.5" y1="479" x2="185" y2="479" stroke-width="0.9" />
             </g>
 
-            <!-- ================= SHIRT (Full Athletic Long-Sleeve + Semi-Spread Collar) ================= -->
+            <!-- SHIRT (Full dress shirt when jacket === 'none'; V-zone + cuffs when jacket is worn) -->
             <g id="shirt-group">
-              <path
-                class="shirt-fill garment-fill"
-                d="M153 136 L104 152 C92 157 86 168 83 185 L73 350 L99 353 L117 222 L122 334 L238 334 L243 222 L261 353 L287 350 L277 185 C274 168 268 157 256 152 L207 136 C194 148 166 148 153 136 Z"
-                stroke-width="1.3"
-              />
-              <path
-                d="M153 136 L104 152 C92 157 86 168 83 185 L73 350 L99 353 L117 222 L122 334 L238 334 L243 222 L261 353 L287 350 L277 185 C274 168 268 157 256 152 L207 136 C194 148 166 148 153 136 Z"
-                fill="url(#bodyDepth)"
-                pointer-events="none"
-              />
-              <!-- Open-neck chest V -->
-              <path d="M162 138 L180 175 L198 138 C188 145 172 145 162 138 Z" fill="#e0bfb1" />
-              <!-- Semi-spread collar -->
-              <path class="shirt-fill garment-fill" d="M156 131 L142 155 L173 166 L163 137 Z" stroke-width="1.2" />
-              <path class="shirt-fill garment-fill" d="M204 131 L218 155 L187 166 L197 137 Z" stroke-width="1.2" />
-              <!-- Center placket & buttons -->
-              <line class="shirt-stroke garment-stroke" x1="176" y1="172" x2="176" y2="332" stroke-width="1" />
-              <line class="shirt-stroke garment-stroke" x1="184" y1="172" x2="184" y2="332" stroke-width="1" />
-              <circle class="shirt-stroke garment-stroke" cx="180" cy="192" r="2.1" fill="none" stroke-width="1.2" />
-              <circle class="shirt-stroke garment-stroke" cx="180" cy="226" r="2.1" fill="none" stroke-width="1.2" />
-              <circle class="shirt-stroke garment-stroke" cx="180" cy="260" r="2.1" fill="none" stroke-width="1.2" />
-              <circle class="shirt-stroke garment-stroke" cx="180" cy="294" r="2.1" fill="none" stroke-width="1.2" />
-              <!-- Crisp shirt cuffs -->
-              <path class="shirt-fill garment-fill" d="M74 344 L99 347 L98 356 L73 353 Z" stroke-width="1.1" />
-              <path class="shirt-fill garment-fill" d="M286 344 L261 347 L262 356 L287 353 Z" stroke-width="1.1" />
+              <path class="shirt-fill svg-trans"
+                    d="M118 112 L77 125.5 C67.5 129.5 62.5 139 60 153 L52 287.5 L73 290 L88 184 L92.5 272 L187.5 272 L192 184 L207 290 L228 287.5 L220 153 C217.5 139 212.5 129.5 203 125.5 L162 112 C151 122 129 122 118 112 Z"
+                    stroke-width="1.1" />
+              <path d="M118 112 L77 125.5 C67.5 129.5 62.5 139 60 153 L52 287.5 L73 290 L88 184 L92.5 272 L187.5 272 L192 184 L207 290 L228 287.5 L220 153 C217.5 139 212.5 129.5 203 125.5 L162 112 C151 122 129 122 118 112 Z"
+                    fill="url(#fabric-depth)" pointer-events="none" />
+
+              <!-- Open Collar Skin V-Neck -->
+              <path d="M125 113.5 L140 144 L155 113.5 C146.5 119 133.5 119 125 113.5 Z" fill="#e5c1b2" />
+
+              <!-- Semi-Spread Collar -->
+              <path class="shirt-fill svg-trans" d="M120 108 L108.5 128 L134 137 L126 113 Z" stroke-width="1" />
+              <path class="shirt-fill svg-trans" d="M160 108 L171.5 128 L146 137 L154 113 Z" stroke-width="1" />
+
+              <!-- Center Placket & Buttons -->
+              <line class="shirt-stroke svg-trans" x1="136.5" y1="142" x2="136.5" y2="270" stroke-width="0.9" />
+              <line class="shirt-stroke svg-trans" x1="143.5" y1="142" x2="143.5" y2="270" stroke-width="0.9" />
+              <circle class="shirt-stroke svg-trans" cx="140" cy="158" r="1.8" fill="none" stroke-width="1" />
+              <circle class="shirt-stroke svg-trans" cx="140" cy="186" r="1.8" fill="none" stroke-width="1" />
+              <circle class="shirt-stroke svg-trans" cx="140" cy="214" r="1.8" fill="none" stroke-width="1" />
+              <circle class="shirt-stroke svg-trans" cx="140" cy="242" r="1.8" fill="none" stroke-width="1" />
+
+              <!-- Natural Shoulder/Sleeve Drape Lines -->
+              <line class="shirt-stroke svg-trans" x1="88" y1="184" x2="82" y2="148" stroke-width="0.8" opacity="0.5" />
+              <line class="shirt-stroke svg-trans" x1="192" y1="184" x2="198" y2="148" stroke-width="0.8" opacity="0.5" />
+
+              <!-- Wrist Cuffs -->
+              <path class="shirt-fill svg-trans" d="M52.5 282.5 L73 285 L72.5 292 L52 289.5 Z" stroke-width="0.95" />
+              <path class="shirt-fill svg-trans" d="M227.5 282.5 L207 285 L207.5 292 L228 289.5 Z" stroke-width="0.95" />
             </g>
 
-            <!-- ================= JACKET (Natural Broad-Shoulder Blazer) ================= -->
-            <g id="jacket-group" class="garment-group">
+            <!-- JACKET (Completely hidden when jacket === 'none') -->
+            <g id="jacket-group" class="svg-trans">
               <!-- Left & Right Halves + Sleeves -->
-              <path
-                class="jacket-fill garment-fill"
-                d="M150 135 L98 150 C85 155 78 168 75 186 L69 343 L100 347 L115 224 L117 288 L111 364 C132 371 158 372 179 365 L179 258 L150 135 Z"
-                stroke-width="1.3"
-              />
-              <path
-                class="jacket-fill garment-fill"
-                d="M210 135 L262 150 C275 155 282 168 285 186 L291 343 L260 347 L245 224 L243 288 L249 364 C228 371 202 372 181 365 L181 258 L210 135 Z"
-                stroke-width="1.3"
-              />
-              <!-- Center Overlap Closure -->
-              <path
-                class="jacket-fill garment-fill"
-                d="M174 256 L186 256 L186 348 C184 358 182 363 180 366 C178 363 176 358 174 348 Z"
-                stroke-width="0"
-              />
-              <!-- Depth overlay -->
-              <path
-                d="M150 135 L98 150 C85 155 78 168 75 186 L69 343 L100 347 L115 224 L117 288 L111 364 C136 372 162 372 180 362 C198 372 224 372 249 364 L243 288 L245 224 L260 347 L291 343 L285 186 C282 168 275 155 262 150 L210 135 L180 258 Z"
-                fill="url(#bodyDepth)"
-                pointer-events="none"
-              />
+              <path class="jacket-fill svg-trans"
+                    d="M115 111 L72 123.5 C61.5 127.5 55.5 138 53 153 L48.5 282 L74 285.5 L86.5 184 L88 236 L83 299 C100 304.5 122 305.5 139 299.5 L139 212 L115 111 Z"
+                    stroke-width="1.2" />
+              <path class="jacket-fill svg-trans"
+                    d="M165 111 L208 123.5 C218.5 127.5 224.5 138 227 153 L231.5 282 L206 285.5 L193.5 184 L192 236 L197 299 C180 304.5 158 305.5 141 299.5 L141 212 L165 111 Z"
+                    stroke-width="1.2" />
+              <path class="jacket-fill svg-trans"
+                    d="M135 210 L145 210 L145 286 C143.5 294 141.5 298 140 300.5 C138.5 298 136.5 294 135 286 Z"
+                    stroke-width="0" />
 
-              <!-- Medium Notched Lapels -->
-              <path class="jacket-fill garment-fill" d="M150 135 L136 168 L145 174 L132 184 L179 258 L158 162 Z" stroke-width="1.2" />
-              <path class="jacket-fill garment-fill" d="M210 135 L224 168 L215 174 L228 184 L181 258 L202 162 Z" stroke-width="1.2" />
+              <!-- Depth Shading -->
+              <path d="M115 111 L72 123.5 C61.5 127.5 55.5 138 53 153 L48.5 282 L74 285.5 L86.5 184 L88 236 L83 299 C104 305 125 305 140 297 C155 305 176 305 197 299 L192 236 L193.5 184 L206 285.5 L231.5 282 L227 153 C224.5 138 218.5 127.5 208 123.5 L165 111 L140 212 Z"
+                    fill="url(#fabric-depth)" pointer-events="none" />
 
-              <!-- ================= POCKET SQUARE (Interchangeable, Tucked Inside Left Breast Welt Pocket) ================= -->
-              <g id="pocket-square-group" class="garment-group">
-                <!-- Dynamic fold shapes injected cleanly via JS so bottom sits right behind welt pocket lip -->
+              <!-- Notch Lapels -->
+              <path class="jacket-fill svg-trans" d="M115 111 L104 138.5 L111 143.5 L100.5 151.5 L139 212 L122 133.5 Z" stroke-width="1.1" />
+              <path class="jacket-fill svg-trans" d="M165 111 L176 138.5 L169 143.5 L179.5 151.5 L141 212 L158 133.5 Z" stroke-width="1.1" />
+
+              <!-- POCKET SQUARE: TV FOLD ONLY (Hidden when pocketSquare === 'none' OR jacket === 'none') -->
+              <g id="pocket-square-group" class="svg-trans">
+                <path class="ps-fill svg-trans"
+                      d="M162.5 169 L161.8 160.8 L183.2 158 L183.9 166.2 Z"
+                      stroke-width="0.9" />
+                <line x1="162.8" y1="163" x2="182.8" y2="160.4" stroke="#000000" stroke-opacity="0.12" stroke-width="0.7" />
               </g>
 
-              <!-- Breast Welt Pocket Lip (Wearer's Left / Viewer's Right) — sits cleanly IN FRONT of pocket square bottom -->
-              <path
-                class="jacket-fill garment-fill"
-                d="M204 205 L234 201 L234.6 207 L204.6 211 Z"
-                stroke-width="1.2"
-              />
-              <line class="jacket-stroke garment-stroke" x1="204.6" y1="211" x2="234.6" y2="207" stroke-width="1.1" />
+              <!-- Breast Welt Pocket Lip -->
+              <path class="jacket-fill svg-trans" d="M160.5 168 L185.5 164.8 L186 169.8 L161 173 Z" stroke-width="1.05" />
+              <line class="jacket-stroke svg-trans" x1="161" y1="173" x2="186" y2="169.8" stroke-width="0.95" />
 
-              <!-- Lower Hip Flap Pockets -->
-              <path class="jacket-stroke garment-stroke" d="M120 308 L154 311 L154 317 L120 314 Z" fill="none" stroke-width="1.2" />
-              <path class="jacket-stroke garment-stroke" d="M240 308 L206 311 L206 317 L240 314 Z" fill="none" stroke-width="1.2" />
+              <!-- Hip Welt Flap Pockets -->
+              <path class="jacket-stroke svg-trans" d="M90.5 253 L119 255.5 L119 260.5 L90.5 258 Z" fill="none" stroke-width="1.05" />
+              <path class="jacket-stroke svg-trans" d="M189.5 253 L161 255.5 L161 260.5 L189.5 258 Z" fill="none" stroke-width="1.05" />
 
-              <!-- Two-Button Closure -->
-              <line class="jacket-stroke garment-stroke" x1="180" y1="258" x2="180" y2="352" stroke-width="1.2" />
-              <circle cx="180" cy="272" r="4.2" fill="#18181b" class="jacket-stroke garment-stroke" stroke-width="1.1" />
-              <circle cx="180" cy="306" r="4.2" fill="#18181b" class="jacket-stroke garment-stroke" stroke-width="1.1" />
+              <!-- Center Seam & Two Buttons -->
+              <line class="jacket-stroke svg-trans" x1="140" y1="212" x2="140" y2="288" stroke-width="1" />
+              <circle cx="140" cy="224" r="3.4" class="jacket-btn svg-trans" stroke-width="0.95" />
+              <circle cx="140" cy="252" r="3.4" class="jacket-btn svg-trans" stroke-width="0.95" />
             </g>
           </svg>
         </div>
 
-        <!-- Quick Toggles Bar -->
-        <div class="toggles-row">
-          <button id="toggle-jacket" type="button" class="toggle-chip active" aria-pressed="true">
-            <span class="dot"></span> Jacket
-          </button>
-          <button id="toggle-glasses" type="button" class="toggle-chip active" aria-pressed="true">
-            <span class="dot"></span> Glasses
-          </button>
-          <button id="toggle-ps" type="button" class="toggle-chip active" aria-pressed="true">
-            <span class="dot"></span> Pocket Sq.
-          </button>
+        <!-- Compact Single-Line Outfit Recipe Bar -->
+        <p id="recipe-bar" class="recipe-bar"></p>
+      </section>
+    </main>
+
+    <!-- 3. BOTTOM CONTROL DOCK -->
+    <footer class="bottom-dock" id="bottom-dock">
+
+      <!-- Inline Swatch Picker Tray (opens above 3x2 grid) -->
+      <div id="swatch-tray" class="swatch-tray" role="region" aria-label="Colour selector">
+        <div class="tray-header">
+          <div class="tray-title-wrap">
+            <span id="tray-title" class="tray-title">Jacket Colour</span>
+            <span id="tray-hint" class="tray-hint" style="display:none;">Jacket is None — pick a jacket to show it</span>
+          </div>
+          <button id="tray-close-btn" type="button" class="tray-close" aria-label="Close colour picker">×</button>
         </div>
-
-        <!-- Compact Outfit Recipe Line + Save Combo -->
-        <div class="recipe-box">
-          <div class="recipe-top">
-            <span class="recipe-label">Outfit Recipe</span>
-            <button id="save-combo-btn" type="button" class="btn btn-secondary btn-sm">★ Save Combo</button>
-          </div>
-          <div id="recipe-text" class="recipe-text"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Controls Column -->
-    <section class="controls-column">
-
-      <!-- Core Garments Card -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Core Garments</span>
-          <span class="badge badge-muted">8 Core Colours</span>
-        </div>
-
-        <div class="control-grid control-grid-2">
-          <!-- Jacket Colour -->
-          <div class="field">
-            <label for="jacket-select">Jacket Colour</label>
-            <div class="select-with-swatch">
-              <span id="jacket-swatch" class="swatch"></span>
-              <select id="jacket-select"></select>
-            </div>
-          </div>
-
-          <!-- Shirt Colour -->
-          <div class="field">
-            <label for="shirt-select">Shirt Colour</label>
-            <div class="select-with-swatch">
-              <span id="shirt-swatch" class="swatch"></span>
-              <select id="shirt-select"></select>
-            </div>
-          </div>
-
-          <!-- Trousers Colour -->
-          <div class="field">
-            <label for="trousers-select">Trousers Colour</label>
-            <div class="select-with-swatch">
-              <span id="trousers-swatch" class="swatch"></span>
-              <select id="trousers-select"></select>
-            </div>
-          </div>
-
-          <!-- Shoes Colour -->
-          <div class="field">
-            <label for="shoes-select">Shoes Colour</label>
-            <div class="select-with-swatch">
-              <span id="shoes-swatch" class="swatch"></span>
-              <select id="shoes-select"></select>
-            </div>
-          </div>
-        </div>
+        <div id="swatch-grid" class="swatch-grid"></div>
       </div>
 
-      <!-- Dedicated Highlighted Pocket Square Card -->
-      <div class="card card-highlight">
-        <div class="card-header">
-          <span class="card-title">Pocket Square <span class="badge">Interchangeable</span></span>
-          <button id="ps-card-toggle" type="button" class="toggle-chip active" style="padding: 5px 10px; font-size: 0.74rem;">
-            <span class="dot"></span> On
-          </button>
-        </div>
-
-        <div class="control-grid">
-          <div class="field">
-            <label for="ps-color-select">Pocket Square Colour</label>
-            <div class="select-with-swatch">
-              <span id="ps-swatch" class="swatch"></span>
-              <select id="ps-color-select"></select>
-            </div>
-          </div>
-
-          <div class="control-grid control-grid-2">
-            <div class="field">
-              <label for="ps-fold-select">Fold Style</label>
-              <select id="ps-fold-select">
-                <option value="tv">TV Fold (Presidential)</option>
-                <option value="one-point">One-Point (Peak)</option>
-                <option value="two-point">Two-Point</option>
-                <option value="puff">Puff Fold</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="ps-edge-select">Edge Trim</label>
-              <select id="ps-edge-select">
-                <option value="solid">Solid</option>
-                <option value="white">Contrast White Edge</option>
-                <option value="navy">Contrast Navy Edge</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div id="ps-jacket-off-note" class="inline-note">
-          Put jacket on to show pocket square (your colour, fold, and trim are saved).
-        </div>
+      <!-- Upward-Expanding Presets Dropdown List (6th button) -->
+      <div id="presets-dropdown" class="presets-dropdown" role="listbox" aria-label="Presets list">
+        <div id="dropdown-scroll" class="dropdown-scroll"></div>
       </div>
 
-      <!-- Public Speaking Coach One-Click Presets -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Public Speaking Coach Presets</span>
-          <span class="badge badge-muted">One-Click</span>
-        </div>
-        <div id="presets-grid" class="presets-grid"></div>
+      <!-- Exact 3 Columns × 2 Rows Dock Grid -->
+      <div class="dock-grid">
+        <!-- 1. Jacket -->
+        <button id="btn-jacket" type="button" class="dock-btn" aria-label="Jacket">
+          <span class="dock-emoji" aria-hidden="true">🧥</span>
+          <span id="swatch-jacket" class="dock-swatch"></span>
+        </button>
+
+        <!-- 2. Pocket Square -->
+        <button id="btn-pocket" type="button" class="dock-btn" aria-label="Pocket Square">
+          <span class="dock-emoji" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="6" width="16" height="13" rx="2.5" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
+              <rect x="6.5" y="7.5" width="11" height="4.5" rx="0.8" fill="#f8fafc" />
+              <rect x="4" y="11" width="16" height="8" rx="2" fill="#334155" stroke="#64748b" stroke-width="1.5" />
+              <line x1="6.5" y1="13.5" x2="17.5" y2="13.5" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span id="swatch-pocket" class="dock-swatch"></span>
+        </button>
+
+        <!-- 3. Shirt -->
+        <button id="btn-shirt" type="button" class="dock-btn" aria-label="Shirt">
+          <span class="dock-emoji" aria-hidden="true">👔</span>
+          <span id="swatch-shirt" class="dock-swatch"></span>
+        </button>
+
+        <!-- 4. Pants -->
+        <button id="btn-pants" type="button" class="dock-btn" aria-label="Pants">
+          <span class="dock-emoji" aria-hidden="true">👖</span>
+          <span id="swatch-pants" class="dock-swatch"></span>
+        </button>
+
+        <!-- 5. Shoes -->
+        <button id="btn-shoes" type="button" class="dock-btn" aria-label="Shoes">
+          <span class="dock-emoji" aria-hidden="true">👞</span>
+          <span id="swatch-shoes" class="dock-swatch"></span>
+        </button>
+
+        <!-- 6. Presets Dropdown -->
+        <button id="btn-presets" type="button" class="dock-btn dock-btn-presets" aria-haspopup="listbox" aria-expanded="false" aria-label="Presets">
+          <span aria-hidden="true">📋</span>
+          <span>Presets</span>
+          <span id="presets-chevron" class="dock-chevron" aria-hidden="true">▴</span>
+        </button>
       </div>
+    </footer>
 
-      <!-- Smart Styling Feedback Panel -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Smart Styling Feedback</span>
-          <span class="badge badge-muted">Cool Undertone</span>
+    <!-- 4. SAVE OUTFIT MODAL -->
+    <div id="save-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="save-modal-title">
+      <div class="modal-card">
+        <h2 id="save-modal-title" class="modal-title">Save Outfit</h2>
+        <div id="modal-swatches" class="modal-swatches"></div>
+        <input id="save-name-input" type="text" class="modal-input" maxlength="40" placeholder="e.g., Keynote Navy" />
+        <div class="modal-actions">
+          <button id="save-cancel-btn" type="button" class="modal-btn">Cancel</button>
+          <button id="save-confirm-btn" type="button" class="modal-btn modal-btn-primary">Save Outfit</button>
         </div>
-        <div id="feedback-list" class="feedback-list"></div>
       </div>
+    </div>
 
-      <!-- Saved Looks (localStorage) -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Saved Combos</span>
-          <span id="saved-count" class="badge badge-muted">0 saved</span>
-        </div>
-        <div id="saved-list" class="saved-list"></div>
-        <p id="empty-saved" class="empty-saved">No saved looks yet. Tap "★ Save Combo" to bookmark your favourites on this device.</p>
-      </div>
-
-    </section>
-  </main>
-
-  <div id="toast" class="toast"></div>
+  </div>
 
   <script>
-    // Exact 8 Core Palette Colours
+    // ============================================================
+    // COLOUR PALETTES
+    // ============================================================
+    const NONE_OPTION = { id: 'none', name: 'None', short: 'None', hex: 'transparent', isNone: true, isDark: true };
+
     const CORE_COLORS = [
-      { id: 'white', label: 'White', hex: '#f8fafc', isDark: false },
-      { id: 'black', label: 'Black', hex: '#18181b', isDark: true },
-      { id: 'charcoal', label: 'Charcoal', hex: '#374151', isDark: true },
-      { id: 'navy', label: 'Navy', hex: '#1e3252', isDark: true },
-      { id: 'camel', label: 'Camel', hex: '#c29b6c', isDark: false },
-      { id: 'grey', label: 'Grey', hex: '#8a94a0', isDark: false },
-      { id: 'dark_green', label: 'Dark Green', hex: '#1d4a3a', isDark: true },
-      { id: 'brown_oxblood', label: 'Brown (Oxblood)', hex: '#4f1d20', isDark: true },
+      { id: 'white', name: 'White', short: 'White', hex: '#f8fafc', isDark: false },
+      { id: 'black', name: 'Black', short: 'Black', hex: '#14161a', isDark: true },
+      { id: 'charcoal', name: 'Charcoal', short: 'Charcoal', hex: '#333a44', isDark: true },
+      { id: 'navy', name: 'Navy', short: 'Navy', hex: '#1e3454', isDark: true },
+      { id: 'camel', name: 'Camel', short: 'Camel', hex: '#c19a6b', isDark: false },
+      { id: 'grey', name: 'Grey', short: 'Grey', hex: '#8d95a0', isDark: false },
+      { id: 'dark_green', name: 'Dark Green', short: 'Dk Green', hex: '#214b3c', isDark: true },
+      { id: 'oxblood', name: 'Brown (Oxblood)', short: 'Oxblood', hex: '#5c2628', isDark: true },
     ];
 
-    // Stage Accent Colours (Pocket Square Only)
     const STAGE_ACCENTS = [
-      { id: 'ice_blue', label: 'Ice Blue', hex: '#cde0f0', isDark: false },
-      { id: 'burgundy', label: 'Burgundy', hex: '#6d1f33', isDark: true },
-      { id: 'pale_lavender', label: 'Pale Lavender', hex: '#d8d0e5', isDark: false },
+      { id: 'ice_blue', name: 'Ice Blue', short: 'Ice Blue', hex: '#cfe6f7', isDark: false },
+      { id: 'burgundy', name: 'Burgundy', short: 'Burgundy', hex: '#6e1f2c', isDark: true },
+      { id: 'lavender', name: 'Pale Lavender', short: 'Lavender', hex: '#d6cde6', isDark: false },
+      { id: 'gold', name: 'Gold', short: 'Gold', hex: '#d4af37', isDark: false },
     ];
 
-    const ALL_COLORS = [...CORE_COLORS, ...STAGE_ACCENTS];
+    const ALL_COLORS = [NONE_OPTION, ...CORE_COLORS, ...STAGE_ACCENTS];
 
-    const FOLD_LABELS = {
-      'tv': 'TV Fold',
-      'one-point': 'One-Point',
-      'two-point': 'Two-Point',
-      'puff': 'Puff Fold',
+    // Exact swatch lists per garment
+    const TRAY_CONFIG = {
+      jacket: { title: 'Jacket Colour', colors: [NONE_OPTION, ...CORE_COLORS], cols: 5 },
+      pocketSquare: { title: 'Pocket Square Colour', colors: [NONE_OPTION, ...CORE_COLORS, ...STAGE_ACCENTS], cols: 7 },
+      shirt: { title: 'Shirt Colour', colors: CORE_COLORS, cols: 4 },
+      pants: { title: 'Pants Colour', colors: CORE_COLORS, cols: 4 },
+      shoes: { title: 'Shoes Colour', colors: CORE_COLORS, cols: 4 },
     };
 
-    const EDGE_LABELS = {
-      'solid': 'Solid',
-      'white': 'White Edge',
-      'navy': 'Navy Edge',
-    };
-
-    // 5 Public Speaking Coach Presets
-    const PRESETS = [
-      {
-        name: 'Boardroom Classic',
-        desc: 'Navy, White, Grey, Oxblood • White TV Fold',
-        outfit: {
-          jacket: 'navy', shirt: 'white', trousers: 'grey', shoes: 'brown_oxblood',
-          wearJacket: true, psOn: true, psColor: 'white', psFold: 'tv', psEdge: 'solid',
-        },
-      },
-      {
-        name: 'Modern Authority',
-        desc: 'Charcoal Suit, Black • Ice Blue TV Fold',
-        outfit: {
-          jacket: 'charcoal', shirt: 'white', trousers: 'charcoal', shoes: 'black',
-          wearJacket: true, psOn: true, psColor: 'ice_blue', psFold: 'tv', psEdge: 'navy',
-        },
-      },
-      {
-        name: 'Forest Accent',
-        desc: 'Grey, White, Charcoal • Dark Green Puff',
-        outfit: {
-          jacket: 'grey', shirt: 'white', trousers: 'charcoal', shoes: 'brown_oxblood',
-          wearJacket: true, psOn: true, psColor: 'dark_green', psFold: 'puff', psEdge: 'solid',
-        },
-      },
-      {
-        name: 'Keynote Sharp',
-        desc: 'Navy, White, Charcoal • Burgundy 1-Point',
-        outfit: {
-          jacket: 'navy', shirt: 'white', trousers: 'charcoal', shoes: 'brown_oxblood',
-          wearJacket: true, psOn: true, psColor: 'burgundy', psFold: 'one-point', psEdge: 'solid',
-        },
-      },
-      {
-        name: 'Workshop Casual',
-        desc: 'Black Suit • Colour Shirt',
-        outfit: {
-          jacket: 'black', shirt: 'dark_green', trousers: 'black', shoes: 'brown_oxblood',
-          wearJacket: true, psOn: true, psColor: 'brown_oxblood', psFold: 'tv', psEdge: 'solid',
-        },
-      },
+    // 8 Built-in Presets
+    const BUILTIN_PRESETS = [
+      { name: 'Boardroom Classic', jacket: 'navy', pocketSquare: 'white', shirt: 'white', pants: 'grey', shoes: 'oxblood' },
+      { name: 'Charcoal Stage Authority', jacket: 'charcoal', pocketSquare: 'ice_blue', shirt: 'white', pants: 'charcoal', shoes: 'black' },
+      { name: 'Forest Eye-Pop', jacket: 'dark_green', pocketSquare: 'white', shirt: 'white', pants: 'grey', shoes: 'oxblood' },
+      { name: 'Hero Noir + Gold', jacket: 'black', pocketSquare: 'gold', shirt: 'black', pants: 'black', shoes: 'black' },
+      { name: 'Slate Smart-Casual', jacket: 'navy', pocketSquare: 'lavender', shirt: 'white', pants: 'navy', shoes: 'oxblood' },
+      { name: 'Minimalist Charcoal', jacket: 'charcoal', pocketSquare: 'burgundy', shirt: 'grey', pants: 'charcoal', shoes: 'black' },
+      { name: 'Jacketless Crisp', jacket: 'none', pocketSquare: 'none', shirt: 'white', pants: 'charcoal', shoes: 'black' },
+      { name: 'Open Collar Dark Green', jacket: 'none', pocketSquare: 'none', shirt: 'dark_green', pants: 'grey', shoes: 'oxblood' },
     ];
 
     const DEFAULT_STATE = {
       jacket: 'navy',
+      pocketSquare: 'white',
       shirt: 'white',
-      trousers: 'grey',
-      shoes: 'brown_oxblood',
-      wearJacket: true,
-      showGlasses: true,
-      psOn: true,
-      psColor: 'white',
-      psFold: 'tv',
-      psEdge: 'solid',
+      pants: 'grey',
+      shoes: 'oxblood',
     };
 
-    const STORAGE_KEY = 'fashion_visualizer_saved_looks_v1';
+    const STORAGE_KEY = 'fashion_saved_combos_v2';
 
     let state = { ...DEFAULT_STATE };
-    let lastPsColor = 'white';
+    let activeTray = null;      // null | 'jacket' | 'pocketSquare' | 'shirt' | 'pants' | 'shoes'
+    let presetsOpen = false;
+    let toastTimer = null;
 
-    // DOM refs
+    // DOM References
     const els = {
-      jacketSelect: document.getElementById('jacket-select'),
-      shirtSelect: document.getElementById('shirt-select'),
-      trousersSelect: document.getElementById('trousers-select'),
-      shoesSelect: document.getElementById('shoes-select'),
-      psColorSelect: document.getElementById('ps-color-select'),
-      psFoldSelect: document.getElementById('ps-fold-select'),
-      psEdgeSelect: document.getElementById('ps-edge-select'),
-      jacketSwatch: document.getElementById('jacket-swatch'),
-      shirtSwatch: document.getElementById('shirt-swatch'),
-      trousersSwatch: document.getElementById('trousers-swatch'),
-      shoesSwatch: document.getElementById('shoes-swatch'),
-      psSwatch: document.getElementById('ps-swatch'),
-      toggleJacket: document.getElementById('toggle-jacket'),
-      toggleGlasses: document.getElementById('toggle-glasses'),
-      togglePs: document.getElementById('toggle-ps'),
-      psCardToggle: document.getElementById('ps-card-toggle'),
-      psJacketOffNote: document.getElementById('ps-jacket-off-note'),
-      jacketStatusBadge: document.getElementById('jacket-status-badge'),
+      resetBtn: document.getElementById('reset-btn'),
+      randomBtn: document.getElementById('random-btn'),
+      openSaveBtn: document.getElementById('open-save-btn'),
+      stageToast: document.getElementById('stage-toast'),
+      recipeBar: document.getElementById('recipe-bar'),
       jacketGroup: document.getElementById('jacket-group'),
-      glassesGroup: document.getElementById('glasses-group'),
       psGroup: document.getElementById('pocket-square-group'),
       beltStrap: document.getElementById('belt-strap'),
-      recipeText: document.getElementById('recipe-text'),
-      feedbackList: document.getElementById('feedback-list'),
-      presetsGrid: document.getElementById('presets-grid'),
-      saveComboBtn: document.getElementById('save-combo-btn'),
-      savedList: document.getElementById('saved-list'),
-      savedCount: document.getElementById('saved-count'),
-      emptySaved: document.getElementById('empty-saved'),
-      randomizeBtn: document.getElementById('randomize-btn'),
-      resetBtn: document.getElementById('reset-btn'),
-      toast: document.getElementById('toast'),
+      bottomDock: document.getElementById('bottom-dock'),
+      swatchTray: document.getElementById('swatch-tray'),
+      trayTitle: document.getElementById('tray-title'),
+      trayHint: document.getElementById('tray-hint'),
+      trayCloseBtn: document.getElementById('tray-close-btn'),
+      swatchGrid: document.getElementById('swatch-grid'),
+      presetsDropdown: document.getElementById('presets-dropdown'),
+      dropdownScroll: document.getElementById('dropdown-scroll'),
+      btnJacket: document.getElementById('btn-jacket'),
+      btnPocket: document.getElementById('btn-pocket'),
+      btnShirt: document.getElementById('btn-shirt'),
+      btnPants: document.getElementById('btn-pants'),
+      btnShoes: document.getElementById('btn-shoes'),
+      btnPresets: document.getElementById('btn-presets'),
+      presetsChevron: document.getElementById('presets-chevron'),
+      swatchJacket: document.getElementById('swatch-jacket'),
+      swatchPocket: document.getElementById('swatch-pocket'),
+      swatchShirt: document.getElementById('swatch-shirt'),
+      swatchPants: document.getElementById('swatch-pants'),
+      swatchShoes: document.getElementById('swatch-shoes'),
+      saveModal: document.getElementById('save-modal'),
+      modalSwatches: document.getElementById('modal-swatches'),
+      saveNameInput: document.getElementById('save-name-input'),
+      saveCancelBtn: document.getElementById('save-cancel-btn'),
+      saveConfirmBtn: document.getElementById('save-confirm-btn'),
     };
 
-    function getColor(id) {
-      return ALL_COLORS.find((c) => c.id === id) || CORE_COLORS[0];
+    const getColor = (id) => ALL_COLORS.find((c) => c.id === id) || CORE_COLORS[0];
+    const getStroke = (c) => (c.isDark ? 'rgba(255,255,255,0.28)' : 'rgba(15,23,42,0.28)');
+
+    // ============================================================
+    // STORAGE HELPERS (Gracefully migrates legacy boolean fields)
+    // ============================================================
+    function normalizeCombo(item) {
+      const src = item.outfit ? item.outfit : item;
+      const jacket = src.showJacket === false || src.jacketOn === false ? 'none' : (src.jacket || 'navy');
+      const pocketSquare = src.showPocketSquare === false || src.pocketOn === false ? 'none' : (src.pocketSquare || 'none');
+      return {
+        id: item.id || String(Date.now() + Math.random()),
+        name: item.name || item.label || 'Saved Outfit',
+        jacket,
+        pocketSquare,
+        shirt: src.shirt || 'white',
+        pants: src.pants || 'grey',
+        shoes: src.shoes || 'oxblood',
+      };
     }
 
-    function getStroke(colorObj) {
-      return colorObj.isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(15, 23, 42, 0.28)';
-    }
-
-    let toastTimer;
-    function showToast(msg) {
-      els.toast.textContent = msg;
-      els.toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2200);
-    }
-
-    // Populate Dropdowns
-    function initDropdowns() {
-      const coreSelects = [els.jacketSelect, els.shirtSelect, els.trousersSelect, els.shoesSelect];
-      coreSelects.forEach((sel) => {
-        sel.innerHTML = CORE_COLORS.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
-      });
-
-      // Pocket Square Colour Dropdown: None + Core Palette + Stage Accents
-      els.psColorSelect.innerHTML = `
-        <option value="none">None (Off)</option>
-        <optgroup label="Core Palette">
-          ${CORE_COLORS.map((c) => `<option value="${c.id}">${c.label}</option>`).join('')}
-        </optgroup>
-        <optgroup label="Stage Accents">
-          ${STAGE_ACCENTS.map((c) => `<option value="${c.id}">${c.label}</option>`).join('')}
-        </optgroup>
-      `;
-
-      // Listeners
-      els.jacketSelect.addEventListener('change', (e) => { state.jacket = e.target.value; render(); });
-      els.shirtSelect.addEventListener('change', (e) => { state.shirt = e.target.value; render(); });
-      els.trousersSelect.addEventListener('change', (e) => { state.trousers = e.target.value; render(); });
-      els.shoesSelect.addEventListener('change', (e) => { state.shoes = e.target.value; render(); });
-
-      els.psColorSelect.addEventListener('change', (e) => {
-        if (e.target.value === 'none') {
-          state.psOn = false;
-        } else {
-          state.psOn = true;
-          state.psColor = e.target.value;
-          lastPsColor = e.target.value;
-        }
-        render();
-      });
-
-      els.psFoldSelect.addEventListener('change', (e) => { state.psFold = e.target.value; render(); });
-      els.psEdgeSelect.addEventListener('change', (e) => { state.psEdge = e.target.value; render(); });
-    }
-
-    // Pocket Square SVG Generator (4 interchangeable folds tucked behind welt pocket lip)
-    function renderPocketSquareSVG() {
-      const visible = state.wearJacket && state.psOn;
-      els.psGroup.style.opacity = visible ? '1' : '0';
-      if (!visible) return;
-
-      const c = getColor(state.psColor);
-      const fill = c.hex;
-      const baseStroke = c.isDark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.22)';
-      const hasTrim = state.psEdge !== 'solid';
-      const trimColor = state.psEdge === 'white' ? '#f8fafc' : '#1e3252';
-      const trimWidth = hasTrim ? '1.8' : '0';
-
-      // Slight tilted welt pocket coordinates: left (204, 205) to right (234, 201)
-      let markup = '';
-
-      if (state.psFold === 'tv') {
-        // Clean rectangular band (Presidential / TV Fold)
-        markup = `
-          <path d="M206.5 206 L205.5 196.5 L231.5 193 L232.5 202.5 Z" fill="${fill}" stroke="${baseStroke}" stroke-width="0.9" class="garment-fill" />
-          ${hasTrim ? `<path d="M205.7 196.5 L231.5 193 L231.8 195.8" fill="none" stroke="${trimColor}" stroke-width="${trimWidth}" stroke-linecap="round" />` : ''}
-          <line x1="206.5" y1="199" x2="231" y2="195.7" stroke="#000000" stroke-opacity="0.08" stroke-width="0.8" />
-        `;
-      } else if (state.psFold === 'one-point') {
-        // Sharp centered triangle peak
-        markup = `
-          <path d="M207 206 L218.5 186.5 L231.5 203 Z" fill="${fill}" stroke="${baseStroke}" stroke-width="0.9" class="garment-fill" />
-          <path d="M218.5 186.5 L220.5 204.5 L231.5 203 Z" fill="#000000" fill-opacity="0.1" pointer-events="none" />
-          ${hasTrim ? `<path d="M207.8 204.2 L218.5 186.5 L230.6 201.5" fill="none" stroke="${trimColor}" stroke-width="${trimWidth}" stroke-linejoin="round" />` : ''}
-        `;
-      } else if (state.psFold === 'two-point') {
-        // Twin staggered angled peaks
-        markup = `
-          <path d="M216 204.5 L224.5 186 L232 203 Z" fill="${fill}" stroke="${baseStroke}" stroke-width="0.9" class="garment-fill" />
-          <path d="M216 204.5 L224.5 186 L232 203 Z" fill="#000000" fill-opacity="0.12" pointer-events="none" />
-          <path d="M206.5 206 L214.5 189.5 L223.5 204 Z" fill="${fill}" stroke="${baseStroke}" stroke-width="0.9" class="garment-fill" />
-          ${hasTrim ? `
-            <path d="M217.5 201 L224.5 186 L231.2 201.2" fill="none" stroke="${trimColor}" stroke-width="${trimWidth}" stroke-linejoin="round" />
-            <path d="M207.3 204 L214.5 189.5 L222.5 202.2" fill="none" stroke="${trimColor}" stroke-width="${trimWidth}" stroke-linejoin="round" />
-          ` : ''}
-        `;
-      } else if (state.psFold === 'puff') {
-        // Soft rounded billowing fabric cloud
-        markup = `
-          <path d="M206.5 206 C205 196 209 190 214 191.5 C216 186 222.5 186 224.5 190.5 C229 189 233 194.5 231.5 203 Z" fill="${fill}" stroke="${baseStroke}" stroke-width="0.9" class="garment-fill" />
-          <path d="M214 192 C215.5 197 216 201 215.5 204.5" fill="none" stroke="#000000" stroke-opacity="0.14" stroke-width="1" stroke-linecap="round" />
-          <path d="M224 191 C222.5 196 222 200 223 203.5" fill="none" stroke="#000000" stroke-opacity="0.14" stroke-width="1" stroke-linecap="round" />
-          ${hasTrim ? `<path d="M206.8 202 C206.5 195.5 210 190.5 214 191.5 C216 186 222.5 186 224.5 190.5 C228.5 189.2 232 194.5 231.2 201" fill="none" stroke="${trimColor}" stroke-width="${trimWidth}" stroke-linecap="round" />` : ''}
-        `;
+    function loadSavedCombos() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.map(normalizeCombo);
+      } catch {
+        return [];
       }
-
-      els.psGroup.innerHTML = markup;
     }
 
-    // Apply garment colours
-    function applyGarment(prefix, colorId, swatchEl) {
+    function saveCombos(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    // ============================================================
+    // UI HELPERS
+    // ============================================================
+    function showToast(msg) {
+      els.stageToast.textContent = msg;
+      els.stageToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.stageToast.classList.remove('show'), 1600);
+    }
+
+    function buildRecipeText(o) {
+      const parts = [];
+      if (o.jacket === 'none') {
+        parts.push('No Jacket');
+      } else {
+        parts.push(`${getColor(o.jacket).short} Jacket`);
+        if (o.pocketSquare !== 'none') {
+          parts.push(`${getColor(o.pocketSquare).short} TV Fold`);
+        }
+      }
+      parts.push(`${getColor(o.shirt).short} Shirt`);
+      parts.push(`${getColor(o.pants).short} Pants`);
+      parts.push(`${getColor(o.shoes).short} Shoes`);
+      return parts.join(' • ');
+    }
+
+    function applySvgColor(prefix, colorId) {
+      if (colorId === 'none') return;
       const c = getColor(colorId);
       const s = getStroke(c);
       document.querySelectorAll(`.${prefix}-fill`).forEach((el) => {
@@ -1288,284 +1374,358 @@
       document.querySelectorAll(`.${prefix}-stroke`).forEach((el) => {
         el.setAttribute('stroke', s);
       });
-      if (swatchEl) swatchEl.style.backgroundColor = c.hex;
     }
 
-    // Smart Styling Feedback Engine
-    function renderFeedback() {
-      const tips = [];
-      const j = getColor(state.jacket);
-      const sh = getColor(state.shirt);
-      const tr = getColor(state.trousers);
-      const shoe = getColor(state.shoes);
-      const ps = getColor(state.psColor);
-
-      // 1. Warm Camel near cool pinkish face undertone
-      if ((state.wearJacket && state.jacket === 'camel') || state.shirt === 'camel') {
-        tips.push({
-          type: 'warn',
-          text: '<strong>Undertone Tip:</strong> Warm Camel right against your face can accentuate fair, cool pinkish undertones. It works better in trousers or subtle accessories away from your jawline.',
-        });
-      }
-
-      // 2. Jacket & Trousers Suit vs Separates
-      if (state.wearJacket && state.jacket === state.trousers) {
-        tips.push({
-          type: 'info',
-          text: `<strong>Full Suit Look:</strong> Matching ${j.label} jacket and trousers projects crisp boardroom authority—ideal for executive coaching or keynotes.`,
-        });
-      } else if (state.wearJacket) {
-        tips.push({
-          type: 'good',
-          text: `<strong>Elevated Separates:</strong> Pairing a ${j.label} jacket with ${tr.label} trousers keeps a dynamic, approachable silhouette for public speaking.`,
-        });
-      }
-
-      // 3. Pocket Square Evaluation
-      if (state.wearJacket && state.psOn) {
-        if (state.psColor === state.jacket && state.psEdge === 'solid') {
-          tips.push({
-            type: 'warn',
-            text: `<strong>Pocket Square Contrast:</strong> A solid ${ps.label} square blends into your ${j.label} jacket. Add a <em>Contrast White</em> or <em>Navy Edge</em> trim, or switch to a contrasting colour.`,
-          });
-        } else if (state.psColor === 'white' && state.psFold === 'tv') {
-          tips.push({
-            type: 'good',
-            text: '<strong>Stage-Ready Detail:</strong> A crisp White linen TV Fold is the gold standard for high-authority corporate coaching and reads clearly from the back of a room.',
-          });
-        } else if (state.psFold === 'one-point' || state.psFold === 'two-point') {
-          tips.push({
-            type: 'info',
-            text: `<strong>Dynamic Fold:</strong> The ${FOLD_LABELS[state.psFold]} fold in ${ps.label} adds sharp vertical energy—great for keynote stages.`,
-          });
-        } else if (state.psFold === 'puff') {
-          tips.push({
-            type: 'good',
-            text: `<strong>Workshop Vibe:</strong> A ${ps.label} Puff Fold softens the jacket for approachable, interactive workshops.`,
-          });
-        }
-      }
-
-      // 4. Strong cool contrast praise
-      if (sh.id === 'white' && ['navy', 'charcoal', 'dark_green', 'black'].includes(state.wearJacket ? j.id : tr.id)) {
-        tips.push({
-          type: 'good',
-          text: '<strong>Cool Contrast Match:</strong> Crisp White with cool dark anchors harmonizes naturally with your dark brown hair and grey-green eyes.',
-        });
-      }
-
-      // 5. Fallback if empty
-      if (tips.length === 0) {
-        tips.push({
-          type: 'info',
-          text: `Clean ${shoe.label} shoes ground the look cleanly. Keep trouser hems at no-break/quarter-break to maximize height.`,
-        });
-      }
-
-      els.feedbackList.innerHTML = tips
-        .map((t) => `<div class="feedback-item feedback-${t.type}">${t.text}</div>`)
-        .join('');
+    function updateDockSwatch(el, colorId, dim) {
+      const isNone = colorId === 'none';
+      el.classList.toggle('is-none', isNone);
+      el.classList.toggle('is-dimmed', Boolean(dim && !isNone));
+      el.style.backgroundColor = isNone ? 'transparent' : getColor(colorId).hex;
     }
 
-    // Main Render
-    function render() {
-      // Sync dropdown values
-      els.jacketSelect.value = state.jacket;
-      els.shirtSelect.value = state.shirt;
-      els.trousersSelect.value = state.trousers;
-      els.shoesSelect.value = state.shoes;
-      els.psColorSelect.value = state.psOn ? state.psColor : 'none';
-      els.psFoldSelect.value = state.psFold;
-      els.psEdgeSelect.value = state.psEdge;
+    // ============================================================
+    // RENDER FUNCTIONS
+    // ============================================================
+    function renderAvatar() {
+      const hasJacket = state.jacket !== 'none';
+      const hasPocket = hasJacket && state.pocketSquare !== 'none';
 
-      // Apply SVG colours
-      applyGarment('jacket', state.jacket, els.jacketSwatch);
-      applyGarment('shirt', state.shirt, els.shirtSwatch);
-      applyGarment('trousers', state.trousers, els.trousersSwatch);
-      applyGarment('shoe', state.shoes, els.shoesSwatch);
+      // Colours
+      applySvgColor('jacket', state.jacket);
+      applySvgColor('ps', state.pocketSquare);
+      applySvgColor('shirt', state.shirt);
+      applySvgColor('pants', state.pants);
+      applySvgColor('shoe', state.shoes);
 
-      // Belt matches shoes (or dark tone)
-      const shoeColorObj = getColor(state.shoes);
-      els.beltStrap.setAttribute('fill', shoeColorObj.id === 'white' ? '#1e293b' : shoeColorObj.hex);
-
-      // Pocket Square swatch
-      els.psSwatch.style.backgroundColor = state.psOn ? getColor(state.psColor).hex : 'transparent';
-
-      // Jacket toggle
-      els.jacketGroup.style.opacity = state.wearJacket ? '1' : '0';
-      els.jacketGroup.style.pointerEvents = state.wearJacket ? 'auto' : 'none';
-      els.jacketStatusBadge.textContent = state.wearJacket ? 'Jacket On' : 'Jacket Off';
-      els.jacketSelect.disabled = !state.wearJacket;
-
-      // Glasses toggle
-      els.glassesGroup.style.opacity = state.showGlasses ? '1' : '0';
-
-      // Sync toggle chips
-      const syncChip = (el, active, textOn, textOff) => {
-        el.classList.toggle('active', active);
-        el.setAttribute('aria-pressed', String(active));
-        if (textOn && textOff) {
-          el.innerHTML = `<span class="dot"></span> ${active ? textOn : textOff}`;
-        }
-      };
-      syncChip(els.toggleJacket, state.wearJacket);
-      syncChip(els.toggleGlasses, state.showGlasses);
-      syncChip(els.togglePs, state.psOn);
-      syncChip(els.psCardToggle, state.psOn, 'On', 'Off');
-
-      // Show note when jacket is off
-      els.psJacketOffNote.classList.toggle('visible', !state.wearJacket);
-
-      // Render Pocket Square SVG
-      renderPocketSquareSVG();
-
-      // Recipe text
-      const parts = [];
-      if (state.wearJacket) parts.push(`${getColor(state.jacket).label} Blazer`);
-      parts.push(`${getColor(state.shirt).label} Shirt`);
-      if (state.wearJacket && state.psOn) {
-        const edgeSuffix = state.psEdge !== 'solid' ? ` (${EDGE_LABELS[state.psEdge]})` : '';
-        parts.push(`${getColor(state.psColor).label} ${FOLD_LABELS[state.psFold]} Pocket Square${edgeSuffix}`);
-      }
-      parts.push(`${getColor(state.trousers).label} Trousers`);
-      parts.push(`${getColor(state.shoes).label} Shoes`);
-      els.recipeText.textContent = parts.join(' • ');
-
-      renderFeedback();
-    }
-
-    // Presets
-    function initPresets() {
-      els.presetsGrid.innerHTML = '';
-      PRESETS.forEach((p) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'preset-btn';
-        const dots = ['jacket', 'shirt', 'trousers', 'shoes']
-          .map((k) => `<span class="preset-dot" style="background:${getColor(p.outfit[k]).hex}"></span>`)
-          .join('');
-        btn.innerHTML = `
-          <div class="preset-top">
-            <span class="preset-name">${p.name}</span>
-            <span class="preset-dots">${dots}</span>
-          </div>
-          <span class="preset-desc">${p.desc}</span>
-        `;
-        btn.addEventListener('click', () => {
-          state = { ...state, ...p.outfit };
-          if (p.outfit.psColor) lastPsColor = p.outfit.psColor;
-          render();
-          showToast(`Loaded "${p.name}"`);
-        });
-        els.presetsGrid.appendChild(btn);
+      // Jacket button contrast
+      const jColor = getColor(state.jacket);
+      document.querySelectorAll('.jacket-btn').forEach((btn) => {
+        btn.setAttribute('fill', jColor.id === 'white' ? '#1e293b' : '#111827');
+        btn.setAttribute('stroke', jColor.isDark ? 'rgba(255,255,255,0.4)' : 'rgba(15,23,42,0.35)');
       });
+
+      // Belt colour matches shoes (dark charcoal fallback for white shoes)
+      els.beltStrap.setAttribute('fill', state.shoes === 'white' ? '#1e293b' : getColor(state.shoes).hex);
+
+      // Visibility
+      els.jacketGroup.style.display = hasJacket ? 'inline' : 'none';
+      els.psGroup.style.display = hasPocket ? 'inline' : 'none';
+
+      // Dock swatches
+      updateDockSwatch(els.swatchJacket, state.jacket, false);
+      updateDockSwatch(els.swatchPocket, state.pocketSquare, !hasJacket);
+      updateDockSwatch(els.swatchShirt, state.shirt, false);
+      updateDockSwatch(els.swatchPants, state.pants, false);
+      updateDockSwatch(els.swatchShoes, state.shoes, false);
+
+      // Active button highlight rings
+      els.btnJacket.classList.toggle('active', activeTray === 'jacket');
+      els.btnPocket.classList.toggle('active', activeTray === 'pocketSquare');
+      els.btnShirt.classList.toggle('active', activeTray === 'shirt');
+      els.btnPants.classList.toggle('active', activeTray === 'pants');
+      els.btnShoes.classList.toggle('active', activeTray === 'shoes');
+      els.btnPresets.classList.toggle('active', presetsOpen);
+      els.btnPresets.setAttribute('aria-expanded', String(presetsOpen));
+      els.presetsChevron.textContent = presetsOpen ? '▾' : '▴';
+
+      // Recipe bar
+      els.recipeBar.textContent = buildRecipeText(state);
     }
 
-    // Toggles
-    els.toggleJacket.addEventListener('click', () => {
-      state.wearJacket = !state.wearJacket;
-      render();
-    });
-
-    els.toggleGlasses.addEventListener('click', () => {
-      state.showGlasses = !state.showGlasses;
-      render();
-    });
-
-    function togglePocketSquare() {
-      state.psOn = !state.psOn;
-      if (state.psOn && (!state.psColor || state.psColor === 'none')) {
-        state.psColor = lastPsColor || 'white';
+    function renderTray() {
+      if (!activeTray) {
+        els.swatchTray.classList.remove('open');
+        return;
       }
-      render();
-    }
-    els.togglePs.addEventListener('click', togglePocketSquare);
-    els.psCardToggle.addEventListener('click', togglePocketSquare);
 
-    // Randomize & Reset
-    els.randomizeBtn.addEventListener('click', () => {
-      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-      state.jacket = pick(CORE_COLORS).id;
-      state.shirt = pick(CORE_COLORS).id;
-      state.trousers = pick(CORE_COLORS).id;
-      state.shoes = pick(CORE_COLORS).id;
-      state.wearJacket = true;
-      state.psOn = true;
-      state.psColor = pick(ALL_COLORS).id;
-      lastPsColor = state.psColor;
-      state.psFold = pick(['tv', 'one-point', 'two-point', 'puff']);
-      state.psEdge = pick(['solid', 'white', 'navy']);
-      render();
-      showToast('Randomized outfit');
+      const cfg = TRAY_CONFIG[activeTray];
+      els.trayTitle.textContent = cfg.title;
+      els.trayHint.style.display = (activeTray === 'pocketSquare' && state.jacket === 'none') ? 'inline-block' : 'none';
+
+      els.swatchGrid.className = `swatch-grid cols-${cfg.cols}`;
+      els.swatchGrid.innerHTML = cfg.colors
+        .map((c) => {
+          const isSelected = state[activeTray] === c.id;
+          const boxClass = c.isNone ? 'swatch-box is-none' : 'swatch-box';
+          const boxStyle = c.isNone ? '' : `background:${c.hex};`;
+          return `
+            <button type="button" class="swatch-chip ${isSelected ? 'selected' : ''}" data-color="${c.id}" aria-label="${c.name}">
+              <span class="${boxClass}" style="${boxStyle}"></span>
+              <span class="swatch-name">${c.short}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      els.swatchGrid.querySelectorAll('.swatch-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state[activeTray] = chip.dataset.color;
+          renderAvatar();
+          renderTray();
+        });
+      });
+
+      els.swatchTray.classList.add('open');
+    }
+
+    function dotHtml(colorId) {
+      if (colorId === 'none') return `<span class="preset-dot is-none"></span>`;
+      return `<span class="preset-dot" style="background:${getColor(colorId).hex};"></span>`;
+    }
+
+    function renderPresetsDropdown() {
+      if (!presetsOpen) {
+        els.presetsDropdown.classList.remove('open');
+        return;
+      }
+
+      const saved = loadSavedCombos();
+      let html = `<div class="dropdown-section-label">Saved Presets</div>`;
+
+      if (!saved.length) {
+        html += `<div class="dropdown-empty">No saved outfits yet — tap ★ Save above</div>`;
+      } else {
+        html += saved
+          .map(
+            (item) => `
+            <div class="preset-row" role="option" data-saved-id="${item.id}">
+              <div class="preset-row-main">
+                <span class="preset-row-name">${item.name}</span>
+                <div class="preset-dots">
+                  ${dotHtml(item.jacket)}
+                  ${dotHtml(item.jacket === 'none' ? 'none' : item.pocketSquare)}
+                  ${dotHtml(item.shirt)}
+                  ${dotHtml(item.pants)}
+                  ${dotHtml(item.shoes)}
+                </div>
+              </div>
+              <button type="button" class="preset-delete-btn" data-delete-id="${item.id}" aria-label="Delete ${item.name}">×</button>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      html += `<div class="dropdown-divider"></div>`;
+      html += `<div class="dropdown-section-label">Built-in Presets</div>`;
+      html += BUILTIN_PRESETS.map(
+        (p, idx) => `
+          <div class="preset-row" role="option" data-builtin-idx="${idx}">
+            <div class="preset-row-main">
+              <span class="preset-row-name">${p.name}</span>
+              <div class="preset-dots">
+                ${dotHtml(p.jacket)}
+                ${dotHtml(p.jacket === 'none' ? 'none' : p.pocketSquare)}
+                ${dotHtml(p.shirt)}
+                ${dotHtml(p.pants)}
+                ${dotHtml(p.shoes)}
+              </div>
+            </div>
+          </div>
+        `
+      ).join('');
+
+      els.dropdownScroll.innerHTML = html;
+
+      // Saved preset click
+      els.dropdownScroll.querySelectorAll('[data-saved-id]').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.preset-delete-btn')) return;
+          const chosen = loadSavedCombos().find((x) => x.id === row.dataset.savedId);
+          if (!chosen) return;
+          state = {
+            jacket: chosen.jacket,
+            pocketSquare: chosen.pocketSquare,
+            shirt: chosen.shirt,
+            pants: chosen.pants,
+            shoes: chosen.shoes,
+          };
+          presetsOpen = false;
+          renderAll();
+          showToast(`Applied "${chosen.name}"`);
+        });
+      });
+
+      // Saved preset delete
+      els.dropdownScroll.querySelectorAll('[data-delete-id]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const next = loadSavedCombos().filter((x) => x.id !== btn.dataset.deleteId);
+          saveCombos(next);
+          renderPresetsDropdown();
+          showToast('Deleted preset');
+        });
+      });
+
+      // Built-in preset click
+      els.dropdownScroll.querySelectorAll('[data-builtin-idx]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const p = BUILTIN_PRESETS[Number(row.dataset.builtinIdx)];
+          state = {
+            jacket: p.jacket,
+            pocketSquare: p.pocketSquare,
+            shirt: p.shirt,
+            pants: p.pants,
+            shoes: p.shoes,
+          };
+          presetsOpen = false;
+          renderAll();
+          showToast(`Applied "${p.name}"`);
+        });
+      });
+
+      els.presetsDropdown.classList.add('open');
+    }
+
+    function renderAll() {
+      renderAvatar();
+      renderTray();
+      renderPresetsDropdown();
+    }
+
+    // ============================================================
+    // SAVE MODAL
+    // ============================================================
+    function openSaveModal() {
+      activeTray = null;
+      presetsOpen = false;
+      renderAll();
+
+      const items = [
+        { label: 'Jacket', id: state.jacket },
+        { label: 'Pocket Sq', id: state.jacket === 'none' ? 'none' : state.pocketSquare },
+        { label: 'Shirt', id: state.shirt },
+        { label: 'Pants', id: state.pants },
+        { label: 'Shoes', id: state.shoes },
+      ];
+
+      els.modalSwatches.innerHTML = items
+        .map((it) => {
+          const isNone = it.id === 'none';
+          return `
+            <div class="modal-swatch-item">
+              <span class="modal-swatch-box ${isNone ? 'is-none' : ''}" style="${isNone ? '' : `background:${getColor(it.id).hex};`}"></span>
+              <span class="modal-swatch-label">${it.label}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      els.saveNameInput.value = '';
+      els.saveNameInput.placeholder = 'Keynote Navy';
+      els.saveModal.classList.add('open');
+      setTimeout(() => els.saveNameInput.focus(), 60);
+    }
+
+    function closeSaveModal() {
+      els.saveModal.classList.remove('open');
+    }
+
+    function confirmSave() {
+      const customName = els.saveNameInput.value.trim();
+      const autoName = state.jacket === 'none'
+        ? `${getColor(state.shirt).short} Shirt / ${getColor(state.pants).short}`
+        : `${getColor(state.jacket).short} / ${getColor(state.pants).short}`;
+
+      const entry = {
+        id: String(Date.now()),
+        name: customName || autoName,
+        jacket: state.jacket,
+        pocketSquare: state.pocketSquare,
+        shirt: state.shirt,
+        pants: state.pants,
+        shoes: state.shoes,
+      };
+
+      const list = loadSavedCombos();
+      list.unshift(entry);
+      saveCombos(list.slice(0, 30));
+      closeSaveModal();
+      showToast('✓ Saved!');
+    }
+
+    // ============================================================
+    // EVENT BINDINGS
+    // ============================================================
+    function toggleTray(key) {
+      presetsOpen = false;
+      activeTray = activeTray === key ? null : key;
+      renderAll();
+    }
+
+    els.btnJacket.addEventListener('click', () => toggleTray('jacket'));
+    els.btnPocket.addEventListener('click', () => toggleTray('pocketSquare'));
+    els.btnShirt.addEventListener('click', () => toggleTray('shirt'));
+    els.btnPants.addEventListener('click', () => toggleTray('pants'));
+    els.btnShoes.addEventListener('click', () => toggleTray('shoes'));
+
+    els.btnPresets.addEventListener('click', () => {
+      activeTray = null;
+      presetsOpen = !presetsOpen;
+      renderAll();
     });
 
+    els.trayCloseBtn.addEventListener('click', () => {
+      activeTray = null;
+      renderAll();
+    });
+
+    els.openSaveBtn.addEventListener('click', openSaveModal);
+    els.saveCancelBtn.addEventListener('click', closeSaveModal);
+    els.saveConfirmBtn.addEventListener('click', confirmSave);
+    els.saveNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmSave();
+    });
+    els.saveModal.addEventListener('click', (e) => {
+      if (e.target === els.saveModal) closeSaveModal();
+    });
+
+    // Reset & Randomize
     els.resetBtn.addEventListener('click', () => {
       state = { ...DEFAULT_STATE };
-      lastPsColor = 'white';
-      render();
-      showToast('Reset to Boardroom Classic');
+      activeTray = null;
+      presetsOpen = false;
+      renderAll();
+      showToast('Reset to classic');
     });
 
-    // Local Saved Combos (localStorage)
-    function loadSaved() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch {
-        return [];
+    els.randomBtn.addEventListener('click', () => {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
+      const jacketNone = Math.random() < 0.18;
+      const pocketNone = Math.random() < 0.25;
+      state.jacket = jacketNone ? 'none' : pick(CORE_COLORS);
+      state.pocketSquare = (jacketNone || pocketNone) ? 'none' : pick([...CORE_COLORS, ...STAGE_ACCENTS]);
+      state.shirt = pick(CORE_COLORS);
+      state.pants = pick(CORE_COLORS);
+      state.shoes = pick(CORE_COLORS);
+      renderAll();
+      showToast('Randomized');
+    });
+
+    // Tap outside dock closes tray / dropdown
+    document.addEventListener('click', (e) => {
+      if (!els.bottomDock.contains(e.target) && (activeTray || presetsOpen)) {
+        activeTray = null;
+        presetsOpen = false;
+        renderAll();
       }
-    }
-
-    function saveSaved(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
-
-    function renderSaved() {
-      const list = loadSaved();
-      els.savedCount.textContent = `${list.length} saved`;
-      els.emptySaved.style.display = list.length ? 'none' : 'block';
-      els.savedList.innerHTML = '';
-
-      list.forEach((item, idx) => {
-        const chip = document.createElement('div');
-        chip.className = 'saved-chip';
-        chip.innerHTML = `
-          <span style="width:10px;height:10px;border-radius:50%;background:${getColor(item.wearJacket ? item.jacket : item.shirt).hex};border:1px solid rgba(255,255,255,0.3);"></span>
-          <span>${item.label}</span>
-          <button type="button" class="saved-chip-del" aria-label="Delete saved combo">×</button>
-        `;
-        chip.addEventListener('click', (e) => {
-          if (e.target.classList.contains('saved-chip-del')) return;
-          state = { ...state, ...item.state };
-          render();
-          showToast(`Applied "${item.label}"`);
-        });
-        chip.querySelector('.saved-chip-del').addEventListener('click', (e) => {
-          e.stopPropagation();
-          const updated = loadSaved().filter((_, i) => i !== idx);
-          saveSaved(updated);
-          renderSaved();
-          showToast('Removed saved combo');
-        });
-        els.savedList.appendChild(chip);
-      });
-    }
-
-    els.saveComboBtn.addEventListener('click', () => {
-      const list = loadSaved();
-      const shortLabel = state.wearJacket
-        ? `${getColor(state.jacket).label} / ${getColor(state.trousers).label}`
-        : `${getColor(state.shirt).label} Shirt / ${getColor(state.trousers).label}`;
-      list.unshift({ label: shortLabel, state: { ...state } });
-      saveSaved(list.slice(0, 12));
-      renderSaved();
-      showToast('Combo saved locally!');
     });
 
-    // Boot
-    initDropdowns();
-    initPresets();
-    renderSaved();
-    render();
+    // Escape closes any open tray, dropdown, or modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (els.saveModal.classList.contains('open')) {
+          closeSaveModal();
+        } else if (activeTray || presetsOpen) {
+          activeTray = null;
+          presetsOpen = false;
+          renderAll();
+        }
+      }
+    });
+
+    // Initial render
+    renderAll();
   </script>
 </body>
 </html>

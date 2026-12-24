@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -65,6 +64,16 @@
             animation: polaroidFloatAway 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
         }
 
+        /* Celebration Banner Pop */
+        @keyframes bannerPop {
+            0% { transform: translate(-50%, -20px) scale(0.7); opacity: 0; }
+            60% { transform: translate(-50%, 4px) scale(1.06); opacity: 1; }
+            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+        }
+        .banner-pop {
+            animation: bannerPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
         /* Star counter bump animation */
         @keyframes starBump {
             0% { transform: scale(1); }
@@ -106,20 +115,20 @@
     <div id="viewfinder-container" class="absolute inset-0 w-full h-full overflow-hidden bg-sky-200">
         <!-- Real Camera Video Element -->
         <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
-        
+
         <!-- Fallback Animated "Magic Meadow" Canvas (shown if camera is unavailable/denied) -->
         <canvas id="meadow-canvas" class="w-full h-full block"></canvas>
 
-        <!-- Animated Live Overlays & Confetti Particles Canvas -->
+        <!-- Animated Live Overlays, Colour Hunt Target Ring & Confetti Particles Canvas -->
         <canvas id="overlay-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
     </div>
 
     <!-- Soft Camera Flash Overlay -->
     <div id="flash-overlay" class="absolute inset-0 bg-pink-50 pointer-events-none opacity-0 z-30"></div>
 
-    <!-- 2. TOP HUD BAR (Parent Badge, Star Counter, Mute, Flip Camera) -->
+    <!-- 2. TOP HUD BAR (Parent Badge, Star Counter, Colour Hunt, Mute, Flip Camera) -->
     <div class="absolute top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-start justify-between pointer-events-none">
-        
+
         <!-- Left: Star Photo Counter & Subtle Parent Peace-of-Mind Badge -->
         <div class="flex flex-col gap-1.5 pointer-events-auto">
             <!-- Big Smiling Star Counter -->
@@ -134,16 +143,42 @@
             </div>
         </div>
 
-        <!-- Right: Mute Toggle & Camera Flip -->
-        <div class="flex items-center gap-2.5 pointer-events-auto">
+        <!-- Right: Colour Hunt Toggle, Mute Toggle & Camera Flip -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <!-- Colour Hunt Mode Toggle -->
+            <button id="hunt-toggle-btn" aria-label="Toggle Colour Hunt Game" class="squish-btn h-12 px-3.5 rounded-full bg-white/90 backdrop-blur-md shadow-lg border-4 border-amber-300 flex items-center justify-center gap-1.5 text-purple-700 font-bold text-sm sm:text-base">
+                <span class="text-xl leading-none">🎯</span>
+                <span>Hunt</span>
+            </button>
             <!-- Discreet Parent Mute Button -->
             <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn w-11 h-11 rounded-full bg-white/85 backdrop-blur-md shadow-md border-2 border-purple-200 flex items-center justify-center text-xl text-purple-700">
                 🔊
             </button>
             <!-- Big Friendly Camera Flip Button -->
-            <button id="flip-btn" aria-label="Flip Camera" class="squish-btn w-14 h-14 rounded-full bg-gradient-to-br from-sky-300 to-blue-400 shadow-lg border-4 border-white flex items-center justify-center text-2xl sm:text-3xl">
+            <button id="flip-btn" aria-label="Flip Camera" class="squish-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-sky-300 to-blue-400 shadow-lg border-4 border-white flex items-center justify-center text-2xl sm:text-3xl">
                 🔄
             </button>
+        </div>
+    </div>
+
+    <!-- 2B. COLOUR HUNT PROMPT BANNER (Visible only in Colour Hunt Mode) -->
+    <div id="hunt-banner" class="hidden absolute top-[82px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+        <div class="flex items-center gap-2.5 bg-white/95 backdrop-blur-md pl-3 pr-2 py-2 rounded-full shadow-2xl border-4 border-white">
+            <span id="hunt-swatch" class="w-9 h-9 rounded-full border-4 border-slate-200 shadow-inner flex-shrink-0"></span>
+            <div class="flex flex-col leading-tight pr-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-400">Find something</span>
+                <span id="hunt-color-name" class="text-xl sm:text-2xl font-bold text-purple-800">YELLOW! 💛</span>
+            </div>
+            <button id="hunt-skip-btn" aria-label="Next Colour" title="Try another colour" class="squish-btn w-9 h-9 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-lg font-bold border-2 border-purple-200">
+                🔀
+            </button>
+        </div>
+    </div>
+
+    <!-- 2C. COLOUR HUNT FEEDBACK BANNER (Celebratory or Gentle Encouragement) -->
+    <div id="hunt-feedback" class="hidden fixed top-[154px] left-1/2 z-40 pointer-events-none w-[86vw] max-w-sm text-center">
+        <div id="hunt-feedback-inner" class="inline-block px-5 py-3 rounded-3xl shadow-2xl border-4 border-white font-bold text-lg sm:text-xl text-white">
+            YAY! YOU FOUND YELLOW! 🎉
         </div>
     </div>
 
@@ -190,7 +225,7 @@
 
         <!-- Main Action Row: Color Magic Filter | GIANT SHUTTER BUTTON | Magic Meadow Toggle -->
         <div class="flex items-center justify-center gap-6 sm:gap-10 w-full max-w-md pt-1 pb-1">
-            
+
             <!-- Color Magic Filter Toggle -->
             <button id="filter-btn" class="squish-btn flex flex-col items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-br from-pink-400 to-purple-500 border-4 border-white shadow-xl text-white">
                 <span id="filter-icon" class="text-2xl leading-none">🎨</span>
@@ -237,11 +272,11 @@
 
     <script>
         /**
-         * MAGIC SNAP! - Toddler-Friendly Zero-Storage Pretend Camera
+         * MAGIC SNAP! - Toddler-Friendly Zero-Storage Pretend Camera + Colour Hunt
          * - Zero files written to device, zero localStorage/IndexedDB.
          * - Keeps at most 5 compressed JPEG thumbnails in RAM.
-         * - Full Web Audio API synthesized sound effects.
-         * - Animated "Magic Meadow" fallback if camera is unavailable.
+         * - Full Web Audio API synthesized sound effects + optional cheerful voice cues.
+         * - Generous pixel-sampling Colour Hunt mode for Red, Yellow, Blue, Green, Purple, Brown, White.
          */
 
         // ==========================================
@@ -254,8 +289,24 @@
         let currentFacingMode = 'environment'; // Default rear camera
         let usingCamera = false;
         let cameraStream = null;
-        let activeFrame = 'none'; // 'none', 'crown', 'rainbow', 'cat', 'underwater', 'hearts'
+        let activeFrame = 'none';
         let activeModalPhotoId = null;
+
+        // Colour Hunt State
+        let colourHuntActive = false;
+        let currentTargetColour = null;
+        let huntFeedbackTimer = null;
+        let huntNextColourTimer = null;
+
+        const HUNT_COLOURS = [
+            { id: 'red',    name: 'RED',    emoji: '❤️', hex: '#ef4444', ring: 'rgba(239, 68, 68, 0.92)' },
+            { id: 'yellow', name: 'YELLOW', emoji: '💛', hex: '#facc15', ring: 'rgba(250, 204, 21, 0.95)' },
+            { id: 'blue',   name: 'BLUE',   emoji: '💙', hex: '#3b82f6', ring: 'rgba(59, 130, 246, 0.92)' },
+            { id: 'green',  name: 'GREEN',  emoji: '💚', hex: '#22c55e', ring: 'rgba(34, 197, 94, 0.92)' },
+            { id: 'purple', name: 'PURPLE', emoji: '💜', hex: '#a855f7', ring: 'rgba(168, 85, 247, 0.92)' },
+            { id: 'brown',  name: 'BROWN',  emoji: '🤎', hex: '#92400e', ring: 'rgba(180, 83, 9, 0.92)' },
+            { id: 'white',  name: 'WHITE',  emoji: '🤍', hex: '#ffffff', ring: 'rgba(255, 255, 255, 0.95)' }
+        ];
 
         const FILTERS = [
             { id: 'normal', label: 'Normal', icon: '🎨', cssClass: 'filter-normal', canvasFilter: 'none', mirror: false },
@@ -293,12 +344,21 @@
         const flipBtn = document.getElementById('flip-btn');
         const shutterBtn = document.getElementById('shutter-btn');
 
+        // Colour Hunt DOM Elements
+        const huntToggleBtn = document.getElementById('hunt-toggle-btn');
+        const huntBanner = document.getElementById('hunt-banner');
+        const huntSwatch = document.getElementById('hunt-swatch');
+        const huntColorName = document.getElementById('hunt-color-name');
+        const huntSkipBtn = document.getElementById('hunt-skip-btn');
+        const huntFeedback = document.getElementById('hunt-feedback');
+        const huntFeedbackInner = document.getElementById('hunt-feedback-inner');
+
         // Particles for confetti & bubble popping
         let particles = [];
         let animTime = 0;
 
         // ==========================================
-        // 2. WEB AUDIO API SYNTHESIZER (No external files)
+        // 2. WEB AUDIO API SYNTHESIZER + VOICE CUES
         // ==========================================
         let audioCtx = null;
 
@@ -314,15 +374,24 @@
             }
         }
 
-        // Bubbly Camera Shutter + Magical Harp Chime
+        function speakFriendly(text) {
+            if (isMuted || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-AU';
+                utter.pitch = 1.25;
+                utter.rate = 1.05;
+                window.speechSynthesis.speak(utter);
+            } catch {}
+        }
+
         function playSnapSound() {
             if (isMuted) return;
             ensureAudio();
             if (!audioCtx) return;
 
             const now = audioCtx.currentTime;
-
-            // 1. Bubbly click
             const oscClick = audioCtx.createOscillator();
             const gainClick = audioCtx.createGain();
             oscClick.type = 'sine';
@@ -335,7 +404,6 @@
             oscClick.start(now);
             oscClick.stop(now + 0.09);
 
-            // 2. Magical harp arpeggio (C5, E5, G5, B5, C6)
             const notes = [523.25, 659.25, 783.99, 987.77, 1046.50];
             notes.forEach((freq, idx) => {
                 const osc = audioCtx.createOscillator();
@@ -352,7 +420,57 @@
             });
         }
 
-        // Cute Pop Sound for buttons & bubble popping
+        // Big Celebratory Fanfare for finding the right colour!
+        function playCelebrationFanfare() {
+            if (isMuted) return;
+            ensureAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const fanfare = [
+                [523.25, 0.00, 0.14], // C5
+                [659.25, 0.10, 0.14], // E5
+                [783.99, 0.20, 0.14], // G5
+                [1046.50, 0.32, 0.38], // C6
+                [1318.51, 0.44, 0.45]  // E6 sparkle!
+            ];
+            fanfare.forEach(([freq, delay, dur]) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const t = now + delay;
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(0.26, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + dur + 0.02);
+            });
+        }
+
+        // Gentle, warm, non-judgemental "keep looking" chime
+        function playGentleTryAgainSound() {
+            if (isMuted) return;
+            ensureAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            [440, 523.25].forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const t = now + idx * 0.12;
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(0.16, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + 0.24);
+            });
+        }
+
         function playPopSound(pitch = 450) {
             if (isMuted) return;
             ensureAudio();
@@ -372,7 +490,6 @@
             osc.stop(now + 0.11);
         }
 
-        // Silly Boing Sound for filter/flip
         function playBoingSound() {
             if (isMuted) return;
             ensureAudio();
@@ -395,7 +512,141 @@
         }
 
         // ==========================================
-        // 3. CAMERA INITIALIZATION & FALLBACK
+        // 3. GENEROUS COLOUR HUNT ENGINE (HSL PIXEL MATCHER)
+        // ==========================================
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h = 0, s = 0;
+            const l = (max + min) / 2;
+
+            if (max !== min) {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) * 60; break;
+                    case g: h = ((b - r) / d + 2) * 60; break;
+                    case b: h = ((r - g) / d + 4) * 60; break;
+                }
+            }
+            return { h, s: s * 100, l: l * 100 };
+        }
+
+        // Generous toddler-friendly colour ranges
+        function pixelMatchesColour(r, g, b, targetId) {
+            const { h, s, l } = rgbToHsl(r, g, b);
+
+            switch (targetId) {
+                case 'red':
+                    // Red, coral, crimson, maroon, reddish-pink
+                    return (h <= 22 || h >= 325) && s >= 22 && l >= 14 && l <= 82;
+                case 'yellow':
+                    // Very generous: lemon, gold, butter, light orangey garlic bread!
+                    return h >= 24 && h <= 78 && s >= 20 && l >= 32 && l <= 92;
+                case 'blue':
+                    // Sky blue, ocean teal-blue, denim, navy, baby blue
+                    return h >= 175 && h <= 260 && s >= 16 && l >= 12 && l <= 86;
+                case 'green':
+                    // Lime, grass, olive, mint, emerald, forest, teal-green
+                    return h >= 68 && h <= 178 && s >= 15 && l >= 12 && l <= 84;
+                case 'purple':
+                    // Violet, indigo, lavender, magenta, plum, lilac
+                    return h >= 250 && h <= 332 && s >= 14 && l >= 14 && l <= 86;
+                case 'brown':
+                    // Wood, carpet, tan, beige, chocolate, warm dark orange-brown
+                    return h >= 8 && h <= 52 && s >= 12 && s <= 82 && l >= 10 && l <= 58;
+                case 'white':
+                    // Bright white, off-white, indoor warm/cool white walls or paper
+                    return (l >= 72 && s <= 35) || (l >= 82 && s <= 50);
+                default:
+                    return false;
+            }
+        }
+
+        function checkColourInsideTarget(rawCanvas, targetId) {
+            const w = rawCanvas.width;
+            const h = rawCanvas.height;
+            const ctx = rawCanvas.getContext('2d', { willReadFrequently: true });
+            const imgData = ctx.getImageData(0, 0, w, h).data;
+
+            const cx = w / 2;
+            const cy = h * 0.48;
+            const radius = Math.min(w, h) * 0.28;
+            const rSq = radius * radius;
+
+            let totalInside = 0;
+            let matchedInside = 0;
+
+            for (let y = Math.max(0, Math.floor(cy - radius)); y < Math.min(h, Math.ceil(cy + radius)); y += 2) {
+                for (let x = Math.max(0, Math.floor(cx - radius)); x < Math.min(w, Math.ceil(cx + radius)); x += 2) {
+                    const dx = x - cx;
+                    const dy = y - cy;
+                    if (dx * dx + dy * dy <= rSq) {
+                        totalInside++;
+                        const idx = (y * w + x) * 4;
+                        if (pixelMatchesColour(imgData[idx], imgData[idx + 1], imgData[idx + 2], targetId)) {
+                            matchedInside++;
+                        }
+                    }
+                }
+            }
+
+            const ratio = totalInside > 0 ? matchedInside / totalInside : 0;
+            // Generous 22% threshold so textured items (carpets, shirts, garlic bread) count easily!
+            return ratio >= 0.22;
+        }
+
+        function pickNextHuntColour(announce = true) {
+            const others = currentTargetColour
+                ? HUNT_COLOURS.filter(c => c.id !== currentTargetColour.id)
+                : HUNT_COLOURS;
+            currentTargetColour = others[Math.floor(Math.random() * others.length)];
+
+            huntSwatch.style.backgroundColor = currentTargetColour.hex;
+            huntColorName.textContent = `${currentTargetColour.name}! ${currentTargetColour.emoji}`;
+
+            if (announce) {
+                speakFriendly(`Can you find something ${currentTargetColour.name.toLowerCase()}?`);
+            }
+        }
+
+        function toggleColourHunt() {
+            colourHuntActive = !colourHuntActive;
+            playPopSound(colourHuntActive ? 560 : 380);
+
+            if (colourHuntActive) {
+                huntToggleBtn.classList.remove('bg-white/90', 'text-purple-700', 'border-amber-300');
+                huntToggleBtn.classList.add('bg-gradient-to-r', 'from-amber-400', 'to-pink-500', 'text-white', 'border-white');
+                huntBanner.classList.remove('hidden');
+                pickNextHuntColour(true);
+            } else {
+                huntToggleBtn.classList.add('bg-white/90', 'text-purple-700', 'border-amber-300');
+                huntToggleBtn.classList.remove('bg-gradient-to-r', 'from-amber-400', 'to-pink-500', 'text-white', 'border-white');
+                huntBanner.classList.add('hidden');
+                huntFeedback.classList.add('hidden');
+                if (huntNextColourTimer) clearTimeout(huntNextColourTimer);
+            }
+        }
+
+        function showHuntFeedback(message, isSuccess) {
+            if (huntFeedbackTimer) clearTimeout(huntFeedbackTimer);
+            huntFeedbackInner.textContent = message;
+            huntFeedbackInner.className = isSuccess
+                ? 'inline-block px-5 py-3 rounded-3xl shadow-2xl border-4 border-white font-bold text-lg sm:text-xl text-white bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400'
+                : 'inline-block px-5 py-3 rounded-3xl shadow-2xl border-4 border-white font-bold text-base sm:text-lg text-purple-900 bg-gradient-to-r from-amber-200 to-pink-200';
+
+            huntFeedback.classList.remove('hidden', 'banner-pop');
+            void huntFeedback.offsetWidth;
+            huntFeedback.classList.add('banner-pop');
+
+            huntFeedbackTimer = setTimeout(() => {
+                huntFeedback.classList.add('hidden');
+            }, isSuccess ? 2400 : 2100);
+        }
+
+        // ==========================================
+        // 4. CAMERA INITIALIZATION & FALLBACK
         // ==========================================
         async function startCamera(facingMode = 'environment') {
             stopCamera();
@@ -458,7 +709,7 @@
         }
 
         // ==========================================
-        // 4. CANVAS RESIZING & ANIMATION LOOP
+        // 5. CANVAS RESIZING & ANIMATION LOOP
         // ==========================================
         function resizeCanvases() {
             const w = window.innerWidth;
@@ -471,9 +722,7 @@
         window.addEventListener('resize', resizeCanvases);
         resizeCanvases();
 
-        // Draw Animated "Magic Meadow" Scene (Fallback or Fun Mode)
         function drawMagicMeadow(ctx, w, h, t) {
-            // Sky gradient
             const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
             skyGrad.addColorStop(0, '#7dd3fc');
             skyGrad.addColorStop(0.6, '#bae6fd');
@@ -481,7 +730,6 @@
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, w, h);
 
-            // Big Rainbow Arc
             const rbColors = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#da77f2'];
             const cx = w * 0.5;
             const cy = h * 0.65;
@@ -496,7 +744,6 @@
             });
             ctx.globalAlpha = 1;
 
-            // Smiling Sun
             const sunX = w * 0.82;
             const sunY = h * 0.16 + Math.sin(t * 2) * 6;
             ctx.save();
@@ -516,7 +763,6 @@
             ctx.arc(sunX, sunY, 32, 0, Math.PI * 2);
             ctx.fillStyle = '#facc15';
             ctx.fill();
-            // Sun face
             ctx.fillStyle = '#854d0e';
             ctx.beginPath();
             ctx.arc(sunX - 10, sunY - 4, 3.5, 0, Math.PI * 2);
@@ -529,11 +775,9 @@
             ctx.lineCap = 'round';
             ctx.stroke();
 
-            // Fluffy drifting clouds
             drawCloud(ctx, ((t * 18) % (w + 160)) - 80, h * 0.22, 1);
             drawCloud(ctx, ((t * 12 + w * 0.5) % (w + 160)) - 80, h * 0.13, 0.8);
 
-            // Rolling Green Hills
             ctx.fillStyle = '#86efac';
             ctx.beginPath();
             ctx.ellipse(w * 0.25, h * 0.82, w * 0.65, h * 0.26, 0, 0, Math.PI * 2);
@@ -544,7 +788,6 @@
             ctx.ellipse(w * 0.78, h * 0.86, w * 0.65, h * 0.25, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Cute Flowers on Hills
             const flowerPositions = [
                 [0.12, 0.72, '🌸'], [0.28, 0.76, '🌼'], [0.72, 0.74, '🌷'],
                 [0.88, 0.78, '🌸'], [0.52, 0.78, '🌻']
@@ -556,20 +799,16 @@
                 ctx.fillText(emoji, w * fx + sway, h * fy);
             });
 
-            // Bouncing Friendly Animals!
-            // Unicorn
             const uniX = w * 0.3;
             const uniY = h * 0.62 - Math.abs(Math.sin(t * 2.6)) * 28;
             ctx.font = `${Math.min(w * 0.2, 84)}px sans-serif`;
             ctx.fillText('🦄', uniX, uniY);
 
-            // Bunny
             const bunX = w * 0.72;
             const bunY = h * 0.65 - Math.abs(Math.sin(t * 3.4 + 1)) * 34;
             ctx.font = `${Math.min(w * 0.16, 68)}px sans-serif`;
             ctx.fillText('🐰', bunX, bunY);
 
-            // Fluttering Butterfly
             const bfX = w * 0.5 + Math.sin(t * 1.4) * (w * 0.28);
             const bfY = h * 0.36 + Math.cos(t * 2.8) * 32;
             ctx.font = '46px sans-serif';
@@ -589,7 +828,33 @@
             ctx.restore();
         }
 
-        // Draw Live Frame Overlays (used both on live preview & captured photo)
+        function drawColourHuntTarget(ctx, w, h, t) {
+            if (!colourHuntActive || !currentTargetColour) return;
+            const cx = w / 2;
+            const cy = h * 0.48;
+            const baseR = Math.min(w, h) * 0.26;
+            const pulseR = baseR + Math.sin(t * 3.5) * 5;
+
+            ctx.save();
+            // Soft outer white halo so the ring is visible on dark or light surfaces
+            ctx.beginPath();
+            ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 10;
+            ctx.stroke();
+
+            // Coloured dashed target ring
+            ctx.beginPath();
+            ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+            ctx.strokeStyle = currentTargetColour.ring;
+            ctx.lineWidth = 5;
+            ctx.setLineDash([14, 10]);
+            ctx.lineDashOffset = -t * 28;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+
         function drawFrameOverlay(ctx, w, h, frameType, t) {
             if (frameType === 'none') return;
             ctx.save();
@@ -598,7 +863,6 @@
             const minDim = Math.min(w, h);
 
             if (frameType === 'crown') {
-                // Sparkle Crown at top center + twinkling stars
                 const crownY = h * 0.19 + Math.sin(t * 3) * 6;
                 ctx.font = `${minDim * 0.22}px sans-serif`;
                 ctx.fillText('👑', w * 0.5, crownY);
@@ -612,7 +876,6 @@
                     ctx.fillText(i % 2 === 0 ? '✨' : '⭐', w * sx, h * sy);
                 });
             } else if (frameType === 'rainbow') {
-                // Rainbow arch at top + fluffy clouds on sides
                 const colors = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#da77f2'];
                 colors.forEach((c, i) => {
                     ctx.beginPath();
@@ -627,10 +890,8 @@
                 ctx.fillText('☁️', w * 0.16, h * 0.27 + Math.sin(t * 2) * 5);
                 ctx.fillText('☁️', w * 0.84, h * 0.27 + Math.cos(t * 2) * 5);
             } else if (frameType === 'cat') {
-                // Cute Cat Ears at top & Whiskers on sides
                 const earY = h * 0.24;
                 const earSize = minDim * 0.15;
-                // Left Ear
                 ctx.fillStyle = '#f9a8d4';
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 5;
@@ -641,7 +902,6 @@
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
-                // Right Ear
                 ctx.beginPath();
                 ctx.moveTo(w * 0.78, earY + earSize * 0.6);
                 ctx.lineTo(w * 0.70, earY - earSize * 0.6);
@@ -650,22 +910,18 @@
                 ctx.fill();
                 ctx.stroke();
 
-                // Cute Pink Nose & Whiskers in center
                 ctx.font = `${minDim * 0.09}px sans-serif`;
                 ctx.fillText('🩷', w * 0.5, h * 0.52);
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 4;
                 ctx.lineCap = 'round';
-                // Left whiskers
                 ctx.beginPath();
                 ctx.moveTo(w * 0.34, h * 0.51); ctx.lineTo(w * 0.16, h * 0.48);
                 ctx.moveTo(w * 0.34, h * 0.54); ctx.lineTo(w * 0.16, h * 0.56);
-                // Right whiskers
                 ctx.moveTo(w * 0.66, h * 0.51); ctx.lineTo(w * 0.84, h * 0.48);
                 ctx.moveTo(w * 0.66, h * 0.54); ctx.lineTo(w * 0.84, h * 0.56);
                 ctx.stroke();
             } else if (frameType === 'underwater') {
-                // Soft aqua tint border + floating bubbles & swimming fish
                 ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
                 ctx.lineWidth = 18;
                 ctx.strokeRect(9, 9, w - 18, h - 18);
@@ -676,7 +932,6 @@
                 const fish2X = w - (((t * 35) % (w + 100)) - 50);
                 ctx.fillText('🐟', fish2X, h * 0.62 + Math.cos(t * 2.5) * 10);
 
-                // Rising bubbles
                 ctx.font = `${minDim * 0.08}px sans-serif`;
                 for (let i = 0; i < 6; i++) {
                     const bx = w * (0.12 + i * 0.15) + Math.sin(t * 2 + i) * 10;
@@ -684,7 +939,6 @@
                     ctx.fillText('🫧', bx, by);
                 }
             } else if (frameType === 'hearts') {
-                // Floating hearts & fluttering butterflies around edges
                 const items = [
                     [0.14, 0.22, '💖'], [0.86, 0.24, '🦋'],
                     [0.12, 0.46, '🦋'], [0.88, 0.48, '💕'],
@@ -699,22 +953,21 @@
             ctx.restore();
         }
 
-        // Spawn Confetti / Bubble Burst Particles
         function spawnBurst(x, y, type = 'confetti', count = 28) {
-            const confettiEmojis = ['⭐', '💖', '✨', '🌸', '🌈', '🎉'];
+            const confettiEmojis = ['⭐', '💖', '✨', '🌸', '🌈', '🎉', '🦄'];
             for (let i = 0; i < count; i++) {
                 const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-                const speed = type === 'bubbles' ? (3 + Math.random() * 6) : (5 + Math.random() * 10);
+                const speed = type === 'bubbles' ? (3 + Math.random() * 6) : (5 + Math.random() * 11);
                 particles.push({
                     x,
                     y,
                     vx: Math.cos(angle) * speed,
                     vy: Math.sin(angle) * speed - (type === 'confetti' ? 6 : 2),
-                    gravity: type === 'bubbles' ? -0.08 : 0.28,
-                    size: 20 + Math.random() * 18,
+                    gravity: type === 'bubbles' ? -0.08 : 0.26,
+                    size: 20 + Math.random() * 20,
                     emoji: type === 'bubbles' ? '🫧' : confettiEmojis[i % confettiEmojis.length],
                     life: 1.0,
-                    decay: 0.015 + Math.random() * 0.012
+                    decay: 0.013 + Math.random() * 0.012
                 });
             }
         }
@@ -742,7 +995,6 @@
             }
         }
 
-        // Main Animation Loop
         function animateLoop() {
             animTime += 0.016;
             if (!usingCamera) {
@@ -750,37 +1002,91 @@
             }
             overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
             drawFrameOverlay(overlayCtx, overlayCanvas.width, overlayCanvas.height, activeFrame, animTime);
+            drawColourHuntTarget(overlayCtx, overlayCanvas.width, overlayCanvas.height, animTime);
             updateAndDrawParticles(overlayCtx);
             requestAnimationFrame(animateLoop);
         }
 
         // ==========================================
-        // 5. SNAP PHOTO (ZERO STORAGE, IN-MEMORY ONLY)
+        // 6. SNAP PHOTO + COLOUR HUNT CHECK
         // ==========================================
         let polaroidTimer = null;
 
         function takeMagicSnap() {
-            // 1. Sound & Flash
-            playSnapSound();
+            // 1. Flash
             flashOverlay.classList.remove('flash-active');
-            void flashOverlay.offsetWidth; // trigger reflow
+            void flashOverlay.offsetWidth;
             flashOverlay.classList.add('flash-active');
 
-            // 2. Confetti burst from shutter button
-            const rect = shutterBtn.getBoundingClientRect();
-            spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'confetti', 30);
+            // 2. Capture raw (unfiltered) frame first for accurate Colour Hunt sampling
+            const snapW = 360;
+            const snapH = 450;
+            const rawCanvas = document.createElement('canvas');
+            rawCanvas.width = snapW;
+            rawCanvas.height = snapH;
+            const rCtx = rawCanvas.getContext('2d', { willReadFrequently: true });
 
-            // 3. Increment Star Counter
+            if (usingCamera && videoEl.videoWidth > 0) {
+                const vw = videoEl.videoWidth;
+                const vh = videoEl.videoHeight;
+                const targetRatio = snapW / snapH;
+                const videoRatio = vw / vh;
+                let sx = 0, sy = 0, sw = vw, sh = vh;
+                if (videoRatio > targetRatio) {
+                    sw = vh * targetRatio;
+                    sx = (vw - sw) / 2;
+                } else {
+                    sh = vw / targetRatio;
+                    sy = (vh - sh) / 2;
+                }
+                rCtx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, snapW, snapH);
+            } else {
+                drawMagicMeadow(rCtx, snapW, snapH, animTime);
+            }
+
+            // 3. Evaluate Colour Hunt if active
+            let customStamp = null;
+            if (colourHuntActive && currentTargetColour) {
+                const found = checkColourInsideTarget(rawCanvas, currentTargetColour.id);
+                if (found) {
+                    playCelebrationFanfare();
+                    // Huge multi-spot confetti celebration!
+                    spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 'confetti', 42);
+                    spawnBurst(window.innerWidth * 0.22, window.innerHeight * 0.32, 'confetti', 24);
+                    spawnBurst(window.innerWidth * 0.78, window.innerHeight * 0.32, 'confetti', 24);
+
+                    customStamp = `FOUND ${currentTargetColour.name}! ${currentTargetColour.emoji}`;
+                    showHuntFeedback(`YAY! YOU FOUND ${currentTargetColour.name}! 🎉`, true);
+                    speakFriendly(`Yay! Amazing job! You found ${currentTargetColour.name.toLowerCase()}!`);
+
+                    if (huntNextColourTimer) clearTimeout(huntNextColourTimer);
+                    huntNextColourTimer = setTimeout(() => {
+                        if (colourHuntActive) pickNextHuntColour(true);
+                    }, 2400);
+                } else {
+                    playGentleTryAgainSound();
+                    const rect = shutterBtn.getBoundingClientRect();
+                    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'bubbles', 16);
+
+                    customStamp = 'COOL SNAP! ✨';
+                    showHuntFeedback(`Ooh, pretty! Keep looking for ${currentTargetColour.name}! ${currentTargetColour.emoji}`, false);
+                    speakFriendly(`Ooh, nice photo! Let's keep looking for ${currentTargetColour.name.toLowerCase()}.`);
+                }
+            } else {
+                playSnapSound();
+                const rect = shutterBtn.getBoundingClientRect();
+                spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'confetti', 30);
+            }
+
+            // 4. Increment Star Counter
             totalSnapCount++;
             photoCountEl.textContent = totalSnapCount;
             starIconEl.classList.remove('star-bump');
             void starIconEl.offsetWidth;
             starIconEl.classList.add('star-bump');
 
-            // 4. Capture small compressed snapshot to offscreen canvas (max 480px wide to keep RAM tiny)
+            // 5. Render final styled snapshot (with active filter & frame overlay)
             const snapCanvas = document.createElement('canvas');
-            const snapW = 360;
-            const snapH = 450;
             snapCanvas.width = snapW;
             snapCanvas.height = snapH;
             const sCtx = snapCanvas.getContext('2d');
@@ -796,38 +1102,17 @@
                 sCtx.translate(snapW, 0);
                 sCtx.scale(-1, 1);
             }
-
-            if (usingCamera && videoEl.videoWidth > 0) {
-                // Center-crop video to 4:5 aspect ratio
-                const vw = videoEl.videoWidth;
-                const vh = videoEl.videoHeight;
-                const targetRatio = snapW / snapH;
-                const videoRatio = vw / vh;
-                let sx = 0, sy = 0, sw = vw, sh = vh;
-                if (videoRatio > targetRatio) {
-                    sw = vh * targetRatio;
-                    sx = (vw - sw) / 2;
-                } else {
-                    sh = vw / targetRatio;
-                    sy = (vh - sh) / 2;
-                }
-                sCtx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, snapW, snapH);
-            } else {
-                // Draw Magic Meadow directly
-                drawMagicMeadow(sCtx, snapW, snapH, animTime);
-            }
+            sCtx.drawImage(rawCanvas, 0, 0);
             sCtx.restore();
 
-            // Composite active frame overlay onto snapshot
             drawFrameOverlay(sCtx, snapW, snapH, activeFrame, animTime);
 
-            // Convert to tiny compressed JPEG in RAM (never saved to disk!)
             const dataUrl = snapCanvas.toDataURL('image/jpeg', 0.65);
 
-            // 5. Show Polaroid Celebration Card
-            showPolaroidCelebration(dataUrl);
+            // 6. Show Polaroid Celebration Card
+            showPolaroidCelebration(dataUrl, customStamp);
 
-            // 6. Store in temporary RAM array (max 5 items, automatically drops oldest)
+            // 7. Store in temporary RAM array (max 5 items)
             tempPhotos.unshift({ id: Date.now() + Math.random(), dataUrl });
             if (tempPhotos.length > MAX_TEMP_PHOTOS) {
                 tempPhotos.pop();
@@ -835,11 +1120,11 @@
             renderBubbleTray();
         }
 
-        function showPolaroidCelebration(dataUrl) {
+        function showPolaroidCelebration(dataUrl, customStamp = null) {
             if (polaroidTimer) clearTimeout(polaroidTimer);
 
             polaroidImg.src = dataUrl;
-            polaroidStamp.textContent = STAMPS[Math.floor(Math.random() * STAMPS.length)];
+            polaroidStamp.textContent = customStamp || STAMPS[Math.floor(Math.random() * STAMPS.length)];
 
             polaroidPopup.classList.remove('hidden', 'polaroid-exit', 'polaroid-enter');
             void polaroidPopup.offsetWidth;
@@ -851,11 +1136,11 @@
                 setTimeout(() => {
                     polaroidPopup.classList.add('hidden');
                 }, 550);
-            }, 1450);
+            }, 1550);
         }
 
         // ==========================================
-        // 6. BUBBLE TRAY & "POP IT!" GAME
+        // 7. BUBBLE TRAY & "POP IT!" GAME
         // ==========================================
         function renderBubbleTray() {
             bubbleTrayEl.innerHTML = '';
@@ -886,7 +1171,6 @@
         function popActivePhoto() {
             if (activeModalPhotoId === null) return;
             playPopSound(680);
-            // Burst bubbles from center of screen
             spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 'bubbles', 32);
             tempPhotos = tempPhotos.filter(p => p.id !== activeModalPhotoId);
             activeModalPhotoId = null;
@@ -895,25 +1179,29 @@
         }
 
         // ==========================================
-        // 7. UI EVENT LISTENERS
+        // 8. UI EVENT LISTENERS
         // ==========================================
         shutterBtn.addEventListener('click', takeMagicSnap);
+        huntToggleBtn.addEventListener('click', toggleColourHunt);
+        huntSkipBtn.addEventListener('click', () => {
+            playBoingSound();
+            pickNextHuntColour(true);
+        });
 
         muteBtn.addEventListener('click', () => {
             isMuted = !isMuted;
             muteBtn.textContent = isMuted ? '🔇' : '🔊';
-            if (!isMuted) playPopSound(500);
+            if (isMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            } else if (!isMuted) {
+                playPopSound(500);
+            }
         });
 
         flipBtn.addEventListener('click', () => {
             playBoingSound();
             currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
-            if (usingCamera) {
-                startCamera(currentFacingMode);
-            } else {
-                // If in Meadow mode, flipping tries to start camera
-                startCamera(currentFacingMode);
-            }
+            startCamera(currentFacingMode);
         });
 
         filterBtn.addEventListener('click', () => {
@@ -934,7 +1222,6 @@
             }
         });
 
-        // Frame selector buttons
         document.querySelectorAll('.frame-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 playPopSound(560);

@@ -84,6 +84,26 @@
             animation: starBump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
+        /* Gentle puzzle slot wiggle on wrong spot */
+        @keyframes gentleWiggle {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px) rotate(-2deg); }
+            75% { transform: translateX(5px) rotate(2deg); }
+        }
+        .slot-wiggle {
+            animation: gentleWiggle 0.28s ease-in-out;
+        }
+
+        /* Piece snap-in pop */
+        @keyframes pieceSnap {
+            0% { transform: scale(0.7); }
+            60% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .piece-snapped {
+            animation: pieceSnap 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
         /* Flash overlay */
         @keyframes cameraFlash {
             0% { opacity: 0.9; }
@@ -100,6 +120,12 @@
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
+        }
+
+        /* Allow smooth horizontal scrolling in puzzle piece tray */
+        .puzzle-tray-scroll {
+            touch-action: pan-x;
+            -webkit-overflow-scrolling: touch;
         }
 
         /* Live video filter classes */
@@ -126,42 +152,45 @@
     <!-- Soft Camera Flash Overlay -->
     <div id="flash-overlay" class="absolute inset-0 bg-pink-50 pointer-events-none opacity-0 z-30"></div>
 
-    <!-- 2. TOP HUD BAR (Parent Badge, Star Counter, Colour Hunt, Mute, Flip Camera) -->
+    <!-- 2. TOP HUD BAR (Parent Badge, Star Counter, Hunt, Puzzle, Mute, Flip Camera) -->
     <div class="absolute top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-start justify-between pointer-events-none">
 
         <!-- Left: Star Photo Counter & Subtle Parent Peace-of-Mind Badge -->
         <div class="flex flex-col gap-1.5 pointer-events-auto">
-            <!-- Big Smiling Star Counter -->
             <div id="star-counter-badge" class="flex items-center gap-2 bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-lg border-4 border-yellow-300">
                 <span id="star-icon" class="text-2xl sm:text-3xl leading-none">⭐</span>
                 <span id="photo-count" class="text-2xl sm:text-3xl font-bold text-purple-600 leading-none">0</span>
             </div>
-            <!-- Subtle Parent Badge -->
             <div class="inline-flex items-center gap-1.5 bg-slate-900/60 backdrop-blur-sm text-white/90 text-[11px] font-medium px-2.5 py-1 rounded-full w-fit">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>0 MB Saved • Pretend Mode</span>
             </div>
         </div>
 
-        <!-- Right: Colour Hunt Toggle, Mute Toggle & Camera Flip -->
-        <div class="flex items-center gap-2 pointer-events-auto">
+        <!-- Right: Colour Hunt, Puzzle Mode, Mute & Camera Flip -->
+        <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
             <!-- Colour Hunt Mode Toggle -->
-            <button id="hunt-toggle-btn" aria-label="Toggle Colour Hunt Game" class="squish-btn h-12 px-3.5 rounded-full bg-white/90 backdrop-blur-md shadow-lg border-4 border-amber-300 flex items-center justify-center gap-1.5 text-purple-700 font-bold text-sm sm:text-base">
-                <span class="text-xl leading-none">🎯</span>
+            <button id="hunt-toggle-btn" aria-label="Toggle Colour Hunt Game" class="squish-btn h-11 px-2.5 sm:px-3 rounded-full bg-white/90 backdrop-blur-md shadow-lg border-4 border-amber-300 flex items-center justify-center gap-1 text-purple-700 font-bold text-xs sm:text-sm">
+                <span class="text-lg leading-none">🎯</span>
                 <span>Hunt</span>
             </button>
+            <!-- Puzzle Mode Toggle -->
+            <button id="puzzle-toggle-btn" aria-label="Toggle Puzzle Mode" class="squish-btn h-11 px-2.5 sm:px-3 rounded-full bg-white/90 backdrop-blur-md shadow-lg border-4 border-sky-300 flex items-center justify-center gap-1 text-purple-700 font-bold text-xs sm:text-sm">
+                <span class="text-lg leading-none">🧩</span>
+                <span>Puzzle</span>
+            </button>
             <!-- Discreet Parent Mute Button -->
-            <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn w-11 h-11 rounded-full bg-white/85 backdrop-blur-md shadow-md border-2 border-purple-200 flex items-center justify-center text-xl text-purple-700">
+            <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/85 backdrop-blur-md shadow-md border-2 border-purple-200 flex items-center justify-center text-lg sm:text-xl text-purple-700">
                 🔊
             </button>
             <!-- Big Friendly Camera Flip Button -->
-            <button id="flip-btn" aria-label="Flip Camera" class="squish-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-sky-300 to-blue-400 shadow-lg border-4 border-white flex items-center justify-center text-2xl sm:text-3xl">
+            <button id="flip-btn" aria-label="Flip Camera" class="squish-btn w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-gradient-to-br from-sky-300 to-blue-400 shadow-lg border-4 border-white flex items-center justify-center text-xl sm:text-2xl">
                 🔄
             </button>
         </div>
     </div>
 
-    <!-- 2B. COLOUR HUNT PROMPT BANNER (Visible only in Colour Hunt Mode) -->
+    <!-- 2B. COLOUR HUNT PROMPT BANNER -->
     <div id="hunt-banner" class="hidden absolute top-[82px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
         <div class="flex items-center gap-2.5 bg-white/95 backdrop-blur-md pl-3 pr-2 py-2 rounded-full shadow-2xl border-4 border-white">
             <span id="hunt-swatch" class="w-9 h-9 rounded-full border-4 border-slate-200 shadow-inner flex-shrink-0"></span>
@@ -175,18 +204,25 @@
         </div>
     </div>
 
-    <!-- 2C. COLOUR HUNT FEEDBACK BANNER (Celebratory or Gentle Encouragement) -->
+    <!-- 2B-ALT. PUZZLE MODE PROMPT BANNER -->
+    <div id="puzzle-mode-banner" class="hidden absolute top-[82px] left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <div class="flex items-center gap-2 bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-2xl border-4 border-sky-300">
+            <span class="text-2xl leading-none">🧩</span>
+            <span class="text-base sm:text-lg font-bold text-purple-800">Snap a photo to make a puzzle!</span>
+        </div>
+    </div>
+
+    <!-- 2C. COLOUR HUNT FEEDBACK BANNER -->
     <div id="hunt-feedback" class="hidden fixed top-[154px] left-1/2 z-40 pointer-events-none w-[86vw] max-w-sm text-center">
         <div id="hunt-feedback-inner" class="inline-block px-5 py-3 rounded-3xl shadow-2xl border-4 border-white font-bold text-lg sm:text-xl text-white">
             YAY! YOU FOUND YELLOW! 🎉
         </div>
     </div>
 
-    <!-- 3. FLOATING POLAROID CELEBRATION CARD (Temporary Popup) -->
+    <!-- 3. FLOATING POLAROID CELEBRATION CARD -->
     <div id="polaroid-popup" class="hidden fixed top-1/2 left-1/2 z-40 pointer-events-none w-[72vw] max-w-[300px] bg-white p-3 pb-6 rounded-3xl shadow-2xl border-4 border-pink-200">
         <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-purple-100">
             <img id="polaroid-img" src="" alt="Magic Snap" class="w-full h-full object-cover">
-            <!-- Cheerful Stamp Sticker -->
             <div id="polaroid-stamp" class="absolute -bottom-1 right-2 bg-gradient-to-r from-pink-500 to-amber-400 text-white font-bold text-xl px-3.5 py-1 rounded-full shadow-lg border-2 border-white transform -rotate-6">
                 MAGIC! ✨
             </div>
@@ -197,9 +233,7 @@
     <div class="absolute bottom-0 left-0 right-0 z-20 pb-4 pt-2 px-3 flex flex-col items-center gap-2.5 bg-gradient-to-t from-purple-950/70 via-purple-900/30 to-transparent">
 
         <!-- Recent Magic Snaps Bubble Tray (Max 5 in-memory photos) -->
-        <div id="bubble-tray" class="flex items-center justify-center gap-2.5 min-h-[52px] w-full max-w-md px-2">
-            <!-- Bubbles injected dynamically by JS -->
-        </div>
+        <div id="bubble-tray" class="flex items-center justify-center gap-2.5 min-h-[52px] w-full max-w-md px-2"></div>
 
         <!-- Live Frames & Overlays Selector -->
         <div id="frame-selector" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar w-full max-w-lg px-2 py-1">
@@ -225,58 +259,107 @@
 
         <!-- Main Action Row: Color Magic Filter | GIANT SHUTTER BUTTON | Magic Meadow Toggle -->
         <div class="flex items-center justify-center gap-6 sm:gap-10 w-full max-w-md pt-1 pb-1">
-
-            <!-- Color Magic Filter Toggle -->
             <button id="filter-btn" class="squish-btn flex flex-col items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-br from-pink-400 to-purple-500 border-4 border-white shadow-xl text-white">
                 <span id="filter-icon" class="text-2xl leading-none">🎨</span>
                 <span id="filter-label" class="text-[10px] font-bold tracking-wide mt-0.5">Normal</span>
             </button>
 
-            <!-- GIANT SQUISHY RAINBOW SHUTTER BUTTON -->
             <button id="shutter-btn" aria-label="Take Magic Photo" class="squish-btn relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-2 shadow-2xl flex items-center justify-center">
-                <!-- Spinning Rainbow Border -->
                 <div class="rainbow-ring absolute inset-0 rounded-full"></div>
-                <!-- Inner Squishy White/Pink Button -->
                 <div class="relative w-full h-full rounded-full bg-gradient-to-b from-white to-pink-100 border-4 border-white shadow-inner flex items-center justify-center">
                     <span class="text-4xl sm:text-5xl drop-shadow-sm">📸</span>
                 </div>
             </button>
 
-            <!-- Fun Scene / Camera Mode Toggle (Lets her switch to Magic Meadow anytime too!) -->
             <button id="scene-btn" class="squish-btn flex flex-col items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-500 border-4 border-white shadow-xl text-white">
                 <span id="scene-icon" class="text-2xl leading-none">🦄</span>
                 <span id="scene-label" class="text-[10px] font-bold tracking-wide mt-0.5">Meadow</span>
             </button>
-
         </div>
     </div>
 
     <!-- 5. BUBBLE PHOTO PREVIEW & "POP IT!" MODAL -->
     <div id="photo-modal" class="hidden fixed inset-0 z-50 bg-purple-950/75 backdrop-blur-md flex flex-col items-center justify-center p-5">
-        <div id="modal-card" class="relative w-full max-w-xs bg-white p-3.5 rounded-[2rem] shadow-2xl border-4 border-yellow-300 flex flex-col items-center gap-3 transform transition-transform duration-200">
-            <!-- Photo -->
+        <div id="modal-card" class="relative w-full max-w-xs bg-white p-3.5 rounded-[2rem] shadow-2xl border-4 border-yellow-300 flex flex-col items-center gap-3">
             <div class="w-full aspect-[4/5] rounded-3xl overflow-hidden bg-purple-100 shadow-inner">
                 <img id="modal-img" src="" alt="Saved Magic Snap" class="w-full h-full object-cover">
             </div>
-            <!-- Buttons -->
-            <div class="flex items-center justify-center gap-3 w-full">
-                <button id="modal-close-btn" class="squish-btn flex-1 py-3 rounded-2xl bg-sky-200 text-sky-900 font-bold text-lg border-2 border-sky-300 shadow">
+            <div class="flex items-center justify-center gap-2 w-full">
+                <button id="modal-close-btn" class="squish-btn flex-1 py-2.5 rounded-2xl bg-sky-200 text-sky-900 font-bold text-base border-2 border-sky-300 shadow">
                     Keep ✨
                 </button>
-                <button id="modal-pop-btn" class="squish-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-400 text-white font-bold text-lg border-2 border-pink-200 shadow-lg">
-                    Pop it! 🫧
+                <button id="modal-puzzle-btn" class="squish-btn flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-500 text-white font-bold text-base border-2 border-purple-200 shadow-lg">
+                    Puzzle! 🧩
                 </button>
+                <button id="modal-pop-btn" class="squish-btn flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-400 text-white font-bold text-base border-2 border-pink-200 shadow-lg">
+                    Pop! 🫧
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. MAGIC PUZZLE OVERLAY (9 / 16 / 25 Pieces + Sideways-Scrolling Piece Tray) -->
+    <div id="puzzle-overlay" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-indigo-950 via-purple-950 to-fuchsia-950 flex flex-col items-center justify-between p-3 sm:p-4">
+
+        <!-- Top Puzzle Bar: Size Picker, Hint Toggle & Close -->
+        <div class="w-full max-w-md flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md p-1 rounded-full border-2 border-white/20">
+                <button data-puzzle-size="3" class="puzzle-size-btn squish-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white/80">9</button>
+                <button data-puzzle-size="4" class="puzzle-size-btn squish-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-400 text-purple-950 shadow">16</button>
+                <button data-puzzle-size="5" class="puzzle-size-btn squish-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white/80">25</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="puzzle-hint-btn" class="squish-btn h-10 px-3 rounded-full bg-white/90 text-purple-800 font-bold text-xs sm:text-sm border-2 border-yellow-300 shadow">
+                    👻 Hint: ON
+                </button>
+                <button id="puzzle-close-btn" aria-label="Close Puzzle" class="squish-btn w-10 h-10 rounded-full bg-pink-500 text-white font-bold text-lg border-2 border-white shadow-lg flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+        </div>
+
+        <!-- Status / Encouragement Line -->
+        <div id="puzzle-status" class="text-center text-white font-bold text-base sm:text-lg tracking-wide drop-shadow">
+            Tap a piece below, then tap its spot! 🧩
+        </div>
+
+        <!-- Puzzle Board (4:5 aspect matching captured photo) -->
+        <div class="relative w-full max-w-[330px] sm:max-w-[360px] aspect-[4/5] max-h-[54dvh] bg-white/15 rounded-3xl p-2 border-4 border-white/40 shadow-2xl flex items-center justify-center">
+            <div class="relative w-full h-full rounded-2xl overflow-hidden bg-indigo-950/80">
+                <!-- Faint Ghost Image for Toddler Hint -->
+                <img id="puzzle-ghost-img" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none transition-opacity duration-200">
+                <!-- Grid of Target Slots -->
+                <div id="puzzle-board" class="relative z-10 w-full h-full grid gap-[2px]"></div>
+            </div>
+        </div>
+
+        <!-- Celebration Footer (Shown when Puzzle is Solved) -->
+        <div id="puzzle-win-bar" class="hidden w-full max-w-md flex items-center justify-center gap-3 py-2">
+            <button id="puzzle-again-btn" class="squish-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 text-purple-950 font-bold text-lg border-4 border-white shadow-xl">
+                Jumble Again 🔀
+            </button>
+            <button id="puzzle-new-snap-btn" class="squish-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 text-white font-bold text-lg border-4 border-white shadow-xl">
+                New Photo 📸
+            </button>
+        </div>
+
+        <!-- Bottom Sideways-Scrolling Unplaced Pieces Tray -->
+        <div id="puzzle-tray-wrap" class="w-full max-w-lg bg-white/15 backdrop-blur-md rounded-3xl border-4 border-white/30 p-2.5 shadow-inner">
+            <div id="puzzle-tray" class="puzzle-tray-scroll flex items-center gap-2.5 overflow-x-auto no-scrollbar min-h-[86px] px-1">
+                <!-- Jumbled pieces injected by JS -->
             </div>
         </div>
     </div>
 
     <script>
         /**
-         * MAGIC SNAP! - Toddler-Friendly Zero-Storage Pretend Camera + Colour Hunt
+         * MAGIC SNAP! - Toddler-Friendly Zero-Storage Pretend Camera + Colour Hunt + Magic Puzzle
          * - Zero files written to device, zero localStorage/IndexedDB.
          * - Keeps at most 5 compressed JPEG thumbnails in RAM.
          * - Full Web Audio API synthesized sound effects + optional cheerful voice cues.
-         * - Generous pixel-sampling Colour Hunt mode for Red, Yellow, Blue, Green, Purple, Brown, White.
+         * - Generous pixel-sampling Colour Hunt mode.
+         * - Interactive 9 / 16 / 25 piece Photo Puzzle with sideways-scrolling piece tray.
          */
 
         // ==========================================
@@ -286,7 +369,7 @@
         let tempPhotos = []; // In-memory only: [{ id, dataUrl }]
         let totalSnapCount = 0;
         let isMuted = false;
-        let currentFacingMode = 'environment'; // Default rear camera
+        let currentFacingMode = 'environment';
         let usingCamera = false;
         let cameraStream = null;
         let activeFrame = 'none';
@@ -297,6 +380,15 @@
         let currentTargetColour = null;
         let huntFeedbackTimer = null;
         let huntNextColourTimer = null;
+
+        // Puzzle Mode State
+        let puzzleModeActive = false;
+        let puzzleGridSize = 4; // Default 4x4 (16 pieces)
+        let puzzlePhotoUrl = null;
+        let puzzleHintVisible = true;
+        let puzzleSelectedPieceIdx = null;
+        let puzzlePlacedSet = new Set();
+        let puzzleTrayOrder = [];
 
         const HUNT_COLOURS = [
             { id: 'red',    name: 'RED',    emoji: '❤️', hex: '#ef4444', ring: 'rgba(239, 68, 68, 0.92)' },
@@ -353,7 +445,21 @@
         const huntFeedback = document.getElementById('hunt-feedback');
         const huntFeedbackInner = document.getElementById('hunt-feedback-inner');
 
-        // Particles for confetti & bubble popping
+        // Puzzle DOM Elements
+        const puzzleToggleBtn = document.getElementById('puzzle-toggle-btn');
+        const puzzleModeBanner = document.getElementById('puzzle-mode-banner');
+        const puzzleOverlay = document.getElementById('puzzle-overlay');
+        const puzzleGhostImg = document.getElementById('puzzle-ghost-img');
+        const puzzleBoard = document.getElementById('puzzle-board');
+        const puzzleTrayWrap = document.getElementById('puzzle-tray-wrap');
+        const puzzleTray = document.getElementById('puzzle-tray');
+        const puzzleStatus = document.getElementById('puzzle-status');
+        const puzzleHintBtn = document.getElementById('puzzle-hint-btn');
+        const puzzleCloseBtn = document.getElementById('puzzle-close-btn');
+        const puzzleWinBar = document.getElementById('puzzle-win-bar');
+        const puzzleAgainBtn = document.getElementById('puzzle-again-btn');
+        const puzzleNewSnapBtn = document.getElementById('puzzle-new-snap-btn');
+
         let particles = [];
         let animTime = 0;
 
@@ -420,7 +526,6 @@
             });
         }
 
-        // Big Celebratory Fanfare for finding the right colour!
         function playCelebrationFanfare() {
             if (isMuted) return;
             ensureAudio();
@@ -428,11 +533,11 @@
 
             const now = audioCtx.currentTime;
             const fanfare = [
-                [523.25, 0.00, 0.14], // C5
-                [659.25, 0.10, 0.14], // E5
-                [783.99, 0.20, 0.14], // G5
-                [1046.50, 0.32, 0.38], // C6
-                [1318.51, 0.44, 0.45]  // E6 sparkle!
+                [523.25, 0.00, 0.14],
+                [659.25, 0.10, 0.14],
+                [783.99, 0.20, 0.14],
+                [1046.50, 0.32, 0.38],
+                [1318.51, 0.44, 0.45]
             ];
             fanfare.forEach(([freq, delay, dur]) => {
                 const osc = audioCtx.createOscillator();
@@ -449,7 +554,6 @@
             });
         }
 
-        // Gentle, warm, non-judgemental "keep looking" chime
         function playGentleTryAgainSound() {
             if (isMuted) return;
             ensureAudio();
@@ -512,7 +616,7 @@
         }
 
         // ==========================================
-        // 3. GENEROUS COLOUR HUNT ENGINE (HSL PIXEL MATCHER)
+        // 3. GENEROUS COLOUR HUNT ENGINE
         // ==========================================
         function rgbToHsl(r, g, b) {
             r /= 255; g /= 255; b /= 255;
@@ -533,31 +637,22 @@
             return { h, s: s * 100, l: l * 100 };
         }
 
-        // Generous toddler-friendly colour ranges
         function pixelMatchesColour(r, g, b, targetId) {
             const { h, s, l } = rgbToHsl(r, g, b);
-
             switch (targetId) {
                 case 'red':
-                    // Red, coral, crimson, maroon, reddish-pink
                     return (h <= 22 || h >= 325) && s >= 22 && l >= 14 && l <= 82;
                 case 'yellow':
-                    // Very generous: lemon, gold, butter, light orangey garlic bread!
                     return h >= 24 && h <= 78 && s >= 20 && l >= 32 && l <= 92;
                 case 'blue':
-                    // Sky blue, ocean teal-blue, denim, navy, baby blue
                     return h >= 175 && h <= 260 && s >= 16 && l >= 12 && l <= 86;
                 case 'green':
-                    // Lime, grass, olive, mint, emerald, forest, teal-green
                     return h >= 68 && h <= 178 && s >= 15 && l >= 12 && l <= 84;
                 case 'purple':
-                    // Violet, indigo, lavender, magenta, plum, lilac
                     return h >= 250 && h <= 332 && s >= 14 && l >= 14 && l <= 86;
                 case 'brown':
-                    // Wood, carpet, tan, beige, chocolate, warm dark orange-brown
                     return h >= 8 && h <= 52 && s >= 12 && s <= 82 && l >= 10 && l <= 58;
                 case 'white':
-                    // Bright white, off-white, indoor warm/cool white walls or paper
                     return (l >= 72 && s <= 35) || (l >= 82 && s <= 50);
                 default:
                     return false;
@@ -591,9 +686,7 @@
                     }
                 }
             }
-
             const ratio = totalInside > 0 ? matchedInside / totalInside : 0;
-            // Generous 22% threshold so textured items (carpets, shirts, garlic bread) count easily!
             return ratio >= 0.22;
         }
 
@@ -611,11 +704,10 @@
             }
         }
 
-        function toggleColourHunt() {
-            colourHuntActive = !colourHuntActive;
-            playPopSound(colourHuntActive ? 560 : 380);
-
-            if (colourHuntActive) {
+        function setColourHuntActive(active) {
+            colourHuntActive = active;
+            if (active) {
+                setPuzzleModeActive(false);
                 huntToggleBtn.classList.remove('bg-white/90', 'text-purple-700', 'border-amber-300');
                 huntToggleBtn.classList.add('bg-gradient-to-r', 'from-amber-400', 'to-pink-500', 'text-white', 'border-white');
                 huntBanner.classList.remove('hidden');
@@ -646,7 +738,181 @@
         }
 
         // ==========================================
-        // 4. CAMERA INITIALIZATION & FALLBACK
+        // 4. MAGIC PUZZLE ENGINE (9 / 16 / 25 PIECES)
+        // ==========================================
+        function setPuzzleModeActive(active) {
+            puzzleModeActive = active;
+            if (active) {
+                setColourHuntActive(false);
+                puzzleToggleBtn.classList.remove('bg-white/90', 'text-purple-700', 'border-sky-300');
+                puzzleToggleBtn.classList.add('bg-gradient-to-r', 'from-sky-400', 'to-indigo-500', 'text-white', 'border-white');
+                puzzleModeBanner.classList.remove('hidden');
+                speakFriendly('Puzzle mode! Take a photo to make a puzzle!');
+            } else {
+                puzzleToggleBtn.classList.add('bg-white/90', 'text-purple-700', 'border-sky-300');
+                puzzleToggleBtn.classList.remove('bg-gradient-to-r', 'from-sky-400', 'to-indigo-500', 'text-white', 'border-white');
+                puzzleModeBanner.classList.add('hidden');
+            }
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getPieceBgStyle(pieceIdx, n, imgUrl) {
+            const col = pieceIdx % n;
+            const row = Math.floor(pieceIdx / n);
+            const posX = n > 1 ? (col / (n - 1)) * 100 : 0;
+            const posY = n > 1 ? (row / (n - 1)) * 100 : 0;
+            return {
+                backgroundImage: `url("${imgUrl}")`,
+                backgroundSize: `${n * 100}% ${n * 100}%`,
+                backgroundPosition: `${posX}% ${posY}%`
+            };
+        }
+
+        function openPuzzleWithPhoto(dataUrl, gridSize = puzzleGridSize) {
+            puzzlePhotoUrl = dataUrl;
+            puzzleGridSize = gridSize;
+            const total = gridSize * gridSize;
+
+            puzzlePlacedSet = new Set();
+            puzzleSelectedPieceIdx = null;
+            puzzleTrayOrder = shuffleArray(Array.from({ length: total }, (_, i) => i));
+
+            puzzleGhostImg.src = dataUrl;
+            puzzleGhostImg.style.opacity = puzzleHintVisible ? '0.32' : '0';
+            puzzleWinBar.classList.add('hidden');
+            puzzleTrayWrap.classList.remove('hidden');
+            puzzleStatus.textContent = `Tap a piece below, then tap its spot! (0 / ${total}) 🧩`;
+
+            updatePuzzleSizeButtons();
+            renderPuzzleBoard();
+            renderPuzzleTray();
+            puzzleOverlay.classList.remove('hidden');
+        }
+
+        function closePuzzleOverlay() {
+            playPopSound(380);
+            puzzleOverlay.classList.add('hidden');
+            puzzleSelectedPieceIdx = null;
+        }
+
+        function updatePuzzleSizeButtons() {
+            document.querySelectorAll('.puzzle-size-btn').forEach(btn => {
+                const size = parseInt(btn.dataset.puzzleSize, 10);
+                const isActive = size === puzzleGridSize;
+                btn.className = isActive
+                    ? 'puzzle-size-btn squish-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-400 text-purple-950 shadow'
+                    : 'puzzle-size-btn squish-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white/80';
+            });
+        }
+
+        function renderPuzzleBoard() {
+            const n = puzzleGridSize;
+            const total = n * n;
+            puzzleBoard.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+            puzzleBoard.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+            puzzleBoard.innerHTML = '';
+
+            for (let i = 0; i < total; i++) {
+                const slot = document.createElement('button');
+                slot.type = 'button';
+                slot.dataset.slotIdx = String(i);
+                const isPlaced = puzzlePlacedSet.has(i);
+
+                if (isPlaced) {
+                    slot.className = 'w-full h-full rounded-[4px] border border-white/25 overflow-hidden';
+                    const bg = getPieceBgStyle(i, n, puzzlePhotoUrl);
+                    slot.style.backgroundImage = bg.backgroundImage;
+                    slot.style.backgroundSize = bg.backgroundSize;
+                    slot.style.backgroundPosition = bg.backgroundPosition;
+                } else {
+                    slot.className = 'w-full h-full rounded-[4px] border border-dashed border-white/40 bg-white/10 hover:bg-white/20 transition-colors';
+                    slot.addEventListener('click', () => handlePuzzleSlotTap(i, slot));
+                }
+
+                puzzleBoard.appendChild(slot);
+            }
+        }
+
+        function renderPuzzleTray() {
+            const n = puzzleGridSize;
+            puzzleTray.innerHTML = '';
+
+            const remaining = puzzleTrayOrder.filter(idx => !puzzlePlacedSet.has(idx));
+            remaining.forEach(pieceIdx => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isSelected = puzzleSelectedPieceIdx === pieceIdx;
+
+                btn.className = isSelected
+                    ? 'squish-btn flex-shrink-0 w-[64px] h-[80px] rounded-xl border-4 border-yellow-300 shadow-2xl scale-105 ring-4 ring-pink-400/70'
+                    : 'squish-btn flex-shrink-0 w-[60px] h-[75px] rounded-xl border-2 border-white/80 shadow-md opacity-95';
+
+                const bg = getPieceBgStyle(pieceIdx, n, puzzlePhotoUrl);
+                btn.style.backgroundImage = bg.backgroundImage;
+                btn.style.backgroundSize = bg.backgroundSize;
+                btn.style.backgroundPosition = bg.backgroundPosition;
+
+                btn.addEventListener('click', () => {
+                    playPopSound(540);
+                    puzzleSelectedPieceIdx = (puzzleSelectedPieceIdx === pieceIdx) ? null : pieceIdx;
+                    renderPuzzleTray();
+                });
+
+                puzzleTray.appendChild(btn);
+            });
+        }
+
+        function handlePuzzleSlotTap(slotIdx, slotEl) {
+            if (puzzleSelectedPieceIdx === null) {
+                playGentleTryAgainSound();
+                puzzleStatus.textContent = 'First tap a piece in the tray below! 👇';
+                return;
+            }
+
+            const total = puzzleGridSize * puzzleGridSize;
+
+            if (puzzleSelectedPieceIdx === slotIdx) {
+                // Correct spot!
+                playPopSound(660);
+                puzzlePlacedSet.add(slotIdx);
+                puzzleSelectedPieceIdx = null;
+
+                renderPuzzleBoard();
+                const placedEl = puzzleBoard.querySelector(`[data-slot-idx="${slotIdx}"]`);
+                if (placedEl) placedEl.classList.add('piece-snapped');
+
+                renderPuzzleTray();
+
+                const doneCount = puzzlePlacedSet.size;
+                if (doneCount >= total) {
+                    puzzleStatus.textContent = '🎉 YAY! YOU FINISHED THE PUZZLE! 🌟';
+                    puzzleTrayWrap.classList.add('hidden');
+                    puzzleWinBar.classList.remove('hidden');
+                    playCelebrationFanfare();
+                    speakFriendly('Yay! Amazing job! You finished the whole puzzle!');
+                } else {
+                    puzzleStatus.textContent = `Awesome! ${doneCount} of ${total} pieces placed! ✨`;
+                }
+            } else {
+                // Gentle non-judgemental feedback
+                playBoingSound();
+                slotEl.classList.remove('slot-wiggle');
+                void slotEl.offsetWidth;
+                slotEl.classList.add('slot-wiggle');
+                puzzleStatus.textContent = 'Almost! Try another spot on the picture! 💛';
+            }
+        }
+
+        // ==========================================
+        // 5. CAMERA INITIALIZATION & FALLBACK
         // ==========================================
         async function startCamera(facingMode = 'environment') {
             stopCamera();
@@ -709,7 +975,7 @@
         }
 
         // ==========================================
-        // 5. CANVAS RESIZING & ANIMATION LOOP
+        // 6. CANVAS RESIZING & ANIMATION LOOP
         // ==========================================
         function resizeCanvases() {
             const w = window.innerWidth;
@@ -836,14 +1102,12 @@
             const pulseR = baseR + Math.sin(t * 3.5) * 5;
 
             ctx.save();
-            // Soft outer white halo so the ring is visible on dark or light surfaces
             ctx.beginPath();
             ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
             ctx.lineWidth = 10;
             ctx.stroke();
 
-            // Coloured dashed target ring
             ctx.beginPath();
             ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
             ctx.strokeStyle = currentTargetColour.ring;
@@ -1008,17 +1272,15 @@
         }
 
         // ==========================================
-        // 6. SNAP PHOTO + COLOUR HUNT CHECK
+        // 7. SNAP PHOTO + COLOUR HUNT / PUZZLE LAUNCH
         // ==========================================
         let polaroidTimer = null;
 
         function takeMagicSnap() {
-            // 1. Flash
             flashOverlay.classList.remove('flash-active');
             void flashOverlay.offsetWidth;
             flashOverlay.classList.add('flash-active');
 
-            // 2. Capture raw (unfiltered) frame first for accurate Colour Hunt sampling
             const snapW = 360;
             const snapH = 450;
             const rawCanvas = document.createElement('canvas');
@@ -1044,13 +1306,57 @@
                 drawMagicMeadow(rCtx, snapW, snapH, animTime);
             }
 
-            // 3. Evaluate Colour Hunt if active
+            // Render styled snapshot
+            const snapCanvas = document.createElement('canvas');
+            snapCanvas.width = snapW;
+            snapCanvas.height = snapH;
+            const sCtx = snapCanvas.getContext('2d');
+
+            const filter = FILTERS[currentFilterIndex];
+            const shouldMirror = filter.mirror || (usingCamera && currentFacingMode === 'user');
+
+            sCtx.save();
+            if (filter.canvasFilter && filter.canvasFilter !== 'none') {
+                sCtx.filter = filter.canvasFilter;
+            }
+            if (shouldMirror) {
+                sCtx.translate(snapW, 0);
+                sCtx.scale(-1, 1);
+            }
+            sCtx.drawImage(rawCanvas, 0, 0);
+            sCtx.restore();
+
+            drawFrameOverlay(sCtx, snapW, snapH, activeFrame, animTime);
+
+            const dataUrl = snapCanvas.toDataURL('image/jpeg', 0.72);
+
+            // Increment Star Counter
+            totalSnapCount++;
+            photoCountEl.textContent = totalSnapCount;
+            starIconEl.classList.remove('star-bump');
+            void starIconEl.offsetWidth;
+            starIconEl.classList.add('star-bump');
+
+            // Store in temporary RAM array (max 5 items)
+            tempPhotos.unshift({ id: Date.now() + Math.random(), dataUrl });
+            if (tempPhotos.length > MAX_TEMP_PHOTOS) {
+                tempPhotos.pop();
+            }
+            renderBubbleTray();
+
+            // If Puzzle Mode is active, jump straight into the jumbled puzzle!
+            if (puzzleModeActive) {
+                playSnapSound();
+                openPuzzleWithPhoto(dataUrl, puzzleGridSize);
+                return;
+            }
+
+            // Otherwise check Colour Hunt or normal celebration
             let customStamp = null;
             if (colourHuntActive && currentTargetColour) {
                 const found = checkColourInsideTarget(rawCanvas, currentTargetColour.id);
                 if (found) {
                     playCelebrationFanfare();
-                    // Huge multi-spot confetti celebration!
                     spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 'confetti', 42);
                     spawnBurst(window.innerWidth * 0.22, window.innerHeight * 0.32, 'confetti', 24);
                     spawnBurst(window.innerWidth * 0.78, window.innerHeight * 0.32, 'confetti', 24);
@@ -1078,46 +1384,7 @@
                 spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'confetti', 30);
             }
 
-            // 4. Increment Star Counter
-            totalSnapCount++;
-            photoCountEl.textContent = totalSnapCount;
-            starIconEl.classList.remove('star-bump');
-            void starIconEl.offsetWidth;
-            starIconEl.classList.add('star-bump');
-
-            // 5. Render final styled snapshot (with active filter & frame overlay)
-            const snapCanvas = document.createElement('canvas');
-            snapCanvas.width = snapW;
-            snapCanvas.height = snapH;
-            const sCtx = snapCanvas.getContext('2d');
-
-            const filter = FILTERS[currentFilterIndex];
-            const shouldMirror = filter.mirror || (usingCamera && currentFacingMode === 'user');
-
-            sCtx.save();
-            if (filter.canvasFilter && filter.canvasFilter !== 'none') {
-                sCtx.filter = filter.canvasFilter;
-            }
-            if (shouldMirror) {
-                sCtx.translate(snapW, 0);
-                sCtx.scale(-1, 1);
-            }
-            sCtx.drawImage(rawCanvas, 0, 0);
-            sCtx.restore();
-
-            drawFrameOverlay(sCtx, snapW, snapH, activeFrame, animTime);
-
-            const dataUrl = snapCanvas.toDataURL('image/jpeg', 0.65);
-
-            // 6. Show Polaroid Celebration Card
             showPolaroidCelebration(dataUrl, customStamp);
-
-            // 7. Store in temporary RAM array (max 5 items)
-            tempPhotos.unshift({ id: Date.now() + Math.random(), dataUrl });
-            if (tempPhotos.length > MAX_TEMP_PHOTOS) {
-                tempPhotos.pop();
-            }
-            renderBubbleTray();
         }
 
         function showPolaroidCelebration(dataUrl, customStamp = null) {
@@ -1140,7 +1407,7 @@
         }
 
         // ==========================================
-        // 7. BUBBLE TRAY & "POP IT!" GAME
+        // 8. BUBBLE TRAY & "POP IT!" MODAL
         // ==========================================
         function renderBubbleTray() {
             bubbleTrayEl.innerHTML = '';
@@ -1179,10 +1446,20 @@
         }
 
         // ==========================================
-        // 8. UI EVENT LISTENERS
+        // 9. UI EVENT LISTENERS
         // ==========================================
         shutterBtn.addEventListener('click', takeMagicSnap);
-        huntToggleBtn.addEventListener('click', toggleColourHunt);
+
+        huntToggleBtn.addEventListener('click', () => {
+            playPopSound(colourHuntActive ? 380 : 560);
+            setColourHuntActive(!colourHuntActive);
+        });
+
+        puzzleToggleBtn.addEventListener('click', () => {
+            playPopSound(puzzleModeActive ? 380 : 560);
+            setPuzzleModeActive(!puzzleModeActive);
+        });
+
         huntSkipBtn.addEventListener('click', () => {
             playBoingSound();
             pickNextHuntColour(true);
@@ -1237,6 +1514,37 @@
 
         document.getElementById('modal-close-btn').addEventListener('click', closePhotoModal);
         document.getElementById('modal-pop-btn').addEventListener('click', popActivePhoto);
+        document.getElementById('modal-puzzle-btn').addEventListener('click', () => {
+            const photo = tempPhotos.find(p => p.id === activeModalPhotoId);
+            if (!photo) return;
+            closePhotoModal();
+            openPuzzleWithPhoto(photo.dataUrl, puzzleGridSize);
+        });
+
+        // Puzzle Overlay Controls
+        document.querySelectorAll('.puzzle-size-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const newSize = parseInt(btn.dataset.puzzleSize, 10);
+                if (!puzzlePhotoUrl) return;
+                playPopSound(520);
+                openPuzzleWithPhoto(puzzlePhotoUrl, newSize);
+            });
+        });
+
+        puzzleHintBtn.addEventListener('click', () => {
+            playPopSound(460);
+            puzzleHintVisible = !puzzleHintVisible;
+            puzzleHintBtn.textContent = puzzleHintVisible ? '👻 Hint: ON' : '👻 Hint: OFF';
+            puzzleGhostImg.style.opacity = puzzleHintVisible ? '0.32' : '0';
+        });
+
+        puzzleCloseBtn.addEventListener('click', closePuzzleOverlay);
+        puzzleNewSnapBtn.addEventListener('click', closePuzzleOverlay);
+        puzzleAgainBtn.addEventListener('click', () => {
+            if (!puzzlePhotoUrl) return;
+            playBoingSound();
+            openPuzzleWithPhoto(puzzlePhotoUrl, puzzleGridSize);
+        });
 
         // Start everything on load
         window.onload = function () {

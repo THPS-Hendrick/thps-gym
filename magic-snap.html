@@ -84,24 +84,14 @@
             animation: starBump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        /* Gentle puzzle slot wiggle on wrong spot */
+        /* Gentle puzzle board wiggle on wrong spot */
         @keyframes gentleWiggle {
             0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px) rotate(-2deg); }
-            75% { transform: translateX(5px) rotate(2deg); }
+            25% { transform: translateX(-5px) rotate(-1deg); }
+            75% { transform: translateX(5px) rotate(1deg); }
         }
-        .slot-wiggle {
+        .board-wiggle {
             animation: gentleWiggle 0.28s ease-in-out;
-        }
-
-        /* Piece snap-in pop */
-        @keyframes pieceSnap {
-            0% { transform: scale(0.7); }
-            60% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-        .piece-snapped {
-            animation: pieceSnap 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         /* Flash overlay */
@@ -126,6 +116,16 @@
         .puzzle-tray-scroll {
             touch-action: pan-x;
             -webkit-overflow-scrolling: touch;
+        }
+
+        /* Jigsaw piece glow in tray */
+        .jigsaw-piece-btn {
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+        }
+        .jigsaw-piece-btn.selected {
+            transform: scale(1.12) translateY(-4px);
+            filter: drop-shadow(0 0 8px #fde047) drop-shadow(0 0 14px #f472b6);
         }
 
         /* Live video filter classes */
@@ -208,7 +208,7 @@
     <div id="puzzle-mode-banner" class="hidden absolute top-[82px] left-1/2 -translate-x-1/2 z-20 pointer-events-none">
         <div class="flex items-center gap-2 bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-2xl border-4 border-sky-300">
             <span class="text-2xl leading-none">🧩</span>
-            <span class="text-base sm:text-lg font-bold text-purple-800">Snap a photo to make a puzzle!</span>
+            <span class="text-base sm:text-lg font-bold text-purple-800">Snap a photo to make a jigsaw!</span>
         </div>
     </div>
 
@@ -298,7 +298,7 @@
         </div>
     </div>
 
-    <!-- 6. MAGIC PUZZLE OVERLAY (9 / 16 / 25 Pieces + Sideways-Scrolling Piece Tray) -->
+    <!-- 6. MAGIC JIGSAW PUZZLE OVERLAY (9 / 16 / 25 Jigsaw Pieces + Sideways-Scrolling Piece Tray) -->
     <div id="puzzle-overlay" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-indigo-950 via-purple-950 to-fuchsia-950 flex flex-col items-center justify-between p-3 sm:p-4">
 
         <!-- Top Puzzle Bar: Size Picker, Hint Toggle & Close -->
@@ -321,16 +321,13 @@
 
         <!-- Status / Encouragement Line -->
         <div id="puzzle-status" class="text-center text-white font-bold text-base sm:text-lg tracking-wide drop-shadow">
-            Tap a piece below, then tap its spot! 🧩
+            Tap a jigsaw piece below, then tap its spot! 🧩
         </div>
 
-        <!-- Puzzle Board (4:5 aspect matching captured photo) -->
-        <div class="relative w-full max-w-[330px] sm:max-w-[360px] aspect-[4/5] max-h-[54dvh] bg-white/15 rounded-3xl p-2 border-4 border-white/40 shadow-2xl flex items-center justify-center">
-            <div class="relative w-full h-full rounded-2xl overflow-hidden bg-indigo-950/80">
-                <!-- Faint Ghost Image for Toddler Hint -->
-                <img id="puzzle-ghost-img" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none transition-opacity duration-200">
-                <!-- Grid of Target Slots -->
-                <div id="puzzle-board" class="relative z-10 w-full h-full grid gap-[2px]"></div>
+        <!-- Jigsaw Puzzle Board (4:5 aspect matching captured photo) -->
+        <div id="puzzle-board-frame" class="relative w-full max-w-[330px] sm:max-w-[360px] aspect-[4/5] max-h-[52dvh] bg-white/15 rounded-3xl p-2 border-4 border-white/40 shadow-2xl flex items-center justify-center">
+            <div class="relative w-full h-full rounded-2xl overflow-hidden bg-indigo-950/85">
+                <canvas id="puzzle-board-canvas" class="w-full h-full block cursor-pointer"></canvas>
             </div>
         </div>
 
@@ -344,22 +341,22 @@
             </button>
         </div>
 
-        <!-- Bottom Sideways-Scrolling Unplaced Pieces Tray -->
-        <div id="puzzle-tray-wrap" class="w-full max-w-lg bg-white/15 backdrop-blur-md rounded-3xl border-4 border-white/30 p-2.5 shadow-inner">
-            <div id="puzzle-tray" class="puzzle-tray-scroll flex items-center gap-2.5 overflow-x-auto no-scrollbar min-h-[86px] px-1">
-                <!-- Jumbled pieces injected by JS -->
+        <!-- Bottom Sideways-Scrolling Unplaced Jigsaw Pieces Tray -->
+        <div id="puzzle-tray-wrap" class="w-full max-w-lg bg-white/15 backdrop-blur-md rounded-3xl border-4 border-white/30 p-2 shadow-inner">
+            <div id="puzzle-tray" class="puzzle-tray-scroll flex items-center gap-2 overflow-x-auto no-scrollbar min-h-[104px] px-2 py-1">
+                <!-- Jumbled jigsaw pieces injected by JS -->
             </div>
         </div>
     </div>
 
     <script>
         /**
-         * MAGIC SNAP! - Toddler-Friendly Zero-Storage Pretend Camera + Colour Hunt + Magic Puzzle
+         * MAGIC SNAP! - Toddler-Friendly Zero-Storage Pretend Camera + Colour Hunt + Jigsaw Puzzle
          * - Zero files written to device, zero localStorage/IndexedDB.
          * - Keeps at most 5 compressed JPEG thumbnails in RAM.
          * - Full Web Audio API synthesized sound effects + optional cheerful voice cues.
          * - Generous pixel-sampling Colour Hunt mode.
-         * - Interactive 9 / 16 / 25 piece Photo Puzzle with sideways-scrolling piece tray.
+         * - Interactive 9 / 16 / 25 piece True Jigsaw Photo Puzzle with sideways-scrolling tray.
          */
 
         // ==========================================
@@ -381,14 +378,19 @@
         let huntFeedbackTimer = null;
         let huntNextColourTimer = null;
 
-        // Puzzle Mode State
+        // Jigsaw Puzzle State
         let puzzleModeActive = false;
         let puzzleGridSize = 4; // Default 4x4 (16 pieces)
         let puzzlePhotoUrl = null;
+        let puzzleImgObj = null;
         let puzzleHintVisible = true;
         let puzzleSelectedPieceIdx = null;
         let puzzlePlacedSet = new Set();
         let puzzleTrayOrder = [];
+        let puzzleEdges = { h: [], v: [] }; // Interlocking edge directions: 0 = flat, +1 / -1 = tab/blank
+        let puzzleFlashWrongSlot = null;
+        let puzzleFlashCorrectSlot = null;
+        let puzzlePieceThumbs = {}; // pieceIdx -> dataUrl of jigsaw-cut piece
 
         const HUNT_COLOURS = [
             { id: 'red',    name: 'RED',    emoji: '❤️', hex: '#ef4444', ring: 'rgba(239, 68, 68, 0.92)' },
@@ -449,8 +451,8 @@
         const puzzleToggleBtn = document.getElementById('puzzle-toggle-btn');
         const puzzleModeBanner = document.getElementById('puzzle-mode-banner');
         const puzzleOverlay = document.getElementById('puzzle-overlay');
-        const puzzleGhostImg = document.getElementById('puzzle-ghost-img');
-        const puzzleBoard = document.getElementById('puzzle-board');
+        const puzzleBoardFrame = document.getElementById('puzzle-board-frame');
+        const puzzleBoardCanvas = document.getElementById('puzzle-board-canvas');
         const puzzleTrayWrap = document.getElementById('puzzle-tray-wrap');
         const puzzleTray = document.getElementById('puzzle-tray');
         const puzzleStatus = document.getElementById('puzzle-status');
@@ -738,7 +740,7 @@
         }
 
         // ==========================================
-        // 4. MAGIC PUZZLE ENGINE (9 / 16 / 25 PIECES)
+        // 4. TRUE JIGSAW PUZZLE ENGINE (9 / 16 / 25 PIECES)
         // ==========================================
         function setPuzzleModeActive(active) {
             puzzleModeActive = active;
@@ -747,7 +749,7 @@
                 puzzleToggleBtn.classList.remove('bg-white/90', 'text-purple-700', 'border-sky-300');
                 puzzleToggleBtn.classList.add('bg-gradient-to-r', 'from-sky-400', 'to-indigo-500', 'text-white', 'border-white');
                 puzzleModeBanner.classList.remove('hidden');
-                speakFriendly('Puzzle mode! Take a photo to make a puzzle!');
+                speakFriendly('Puzzle mode! Take a photo to make a jigsaw puzzle!');
             } else {
                 puzzleToggleBtn.classList.add('bg-white/90', 'text-purple-700', 'border-sky-300');
                 puzzleToggleBtn.classList.remove('bg-gradient-to-r', 'from-sky-400', 'to-indigo-500', 'text-white', 'border-white');
@@ -764,16 +766,222 @@
             return copy;
         }
 
-        function getPieceBgStyle(pieceIdx, n, imgUrl) {
-            const col = pieceIdx % n;
-            const row = Math.floor(pieceIdx / n);
-            const posX = n > 1 ? (col / (n - 1)) * 100 : 0;
-            const posY = n > 1 ? (row / (n - 1)) * 100 : 0;
+        // Generate interlocking edge signs: outer borders = 0 (flat), internal edges = +1 or -1
+        function generateJigsawEdges(n) {
+            const h = Array.from({ length: n + 1 }, (_, r) =>
+                Array.from({ length: n }, () => (r === 0 || r === n ? 0 : (Math.random() < 0.5 ? 1 : -1)))
+            );
+            const v = Array.from({ length: n }, () =>
+                Array.from({ length: n + 1 }, (_, c) => (c === 0 || c === n ? 0 : (Math.random() < 0.5 ? 1 : -1)))
+            );
+            return { h, v };
+        }
+
+        // Get clockwise edge directions (+1 = outspoke, -1 = inward spoke, 0 = flat border)
+        function getPieceEdgeSigns(row, col) {
             return {
-                backgroundImage: `url("${imgUrl}")`,
-                backgroundSize: `${n * 100}% ${n * 100}%`,
-                backgroundPosition: `${posX}% ${posY}%`
+                top: -puzzleEdges.h[row][col],
+                right: puzzleEdges.v[row][col + 1],
+                bottom: puzzleEdges.h[row + 1][col],
+                left: -puzzleEdges.v[row][col]
             };
+        }
+
+        // Draws one symmetric jigsaw edge from (x1, y1) to (x2, y2)
+        // tab = +1 pushes outward (left of directed segment in screen coords), -1 pushes inward, 0 = flat
+        function traceJigsawSegment(ctx, x1, y1, x2, y2, tab) {
+            if (tab === 0) {
+                ctx.lineTo(x2, y2);
+                return;
+            }
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            // Outward unit normal for a clockwise path in screen coordinates (Y down)
+            const nx = (dy / len) * tab;
+            const ny = (-dx / len) * tab;
+
+            const pt = (u, v) => [
+                x1 + u * dx + v * len * nx,
+                y1 + u * dy + v * len * ny
+            ];
+
+            const [pStartX, pStartY] = pt(0.35, 0);
+            const [c1x, c1y] = pt(0.42, -0.03);
+            const [c2x, c2y] = pt(0.32, 0.22);
+            const [midX, midY] = pt(0.50, 0.22);
+            const [c3x, c3y] = pt(0.68, 0.22);
+            const [c4x, c4y] = pt(0.58, -0.03);
+            const [pEndX, pEndY] = pt(0.65, 0);
+
+            ctx.lineTo(pStartX, pStartY);
+            ctx.bezierCurveTo(c1x, c1y, c2x, c2y, midX, midY);
+            ctx.bezierCurveTo(c3x, c3y, c4x, c4y, pEndX, pEndY);
+            ctx.lineTo(x2, y2);
+        }
+
+        // Traces the complete closed jigsaw path for piece (row, col) at board box (x, y, cw, ch)
+        function traceJigsawPiecePath(ctx, row, col, x, y, cw, ch) {
+            const e = getPieceEdgeSigns(row, col);
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            traceJigsawSegment(ctx, x, y, x + cw, y, e.top);
+            traceJigsawSegment(ctx, x + cw, y, x + cw, y + ch, e.right);
+            traceJigsawSegment(ctx, x + cw, y + ch, x, y + ch, e.bottom);
+            traceJigsawSegment(ctx, x, y + ch, x, y, e.left);
+            ctx.closePath();
+        }
+
+        // Pre-render each jigsaw-cut piece as a transparent PNG for the sideways-scrolling tray
+        function buildJigsawPieceThumbnails() {
+            puzzlePieceThumbs = {};
+            if (!puzzleImgObj) return;
+
+            const n = puzzleGridSize;
+            const boardW = 360;
+            const boardH = 450;
+            const cw = boardW / n;
+            const ch = boardH / n;
+            const padX = Math.ceil(cw * 0.28);
+            const padY = Math.ceil(ch * 0.28);
+
+            const off = document.createElement('canvas');
+            off.width = Math.ceil(cw + padX * 2);
+            off.height = Math.ceil(ch + padY * 2);
+            const oCtx = off.getContext('2d');
+
+            for (let row = 0; row < n; row++) {
+                for (let col = 0; col < n; col++) {
+                    const idx = row * n + col;
+                    oCtx.clearRect(0, 0, off.width, off.height);
+
+                    oCtx.save();
+                    traceJigsawPiecePath(oCtx, row, col, padX, padY, cw, ch);
+                    oCtx.clip();
+                    // Draw full photo offset so this piece's slice + protruding tabs align cleanly
+                    oCtx.drawImage(puzzleImgObj, padX - col * cw, padY - row * ch, boardW, boardH);
+                    oCtx.restore();
+
+                    // Crisp white jigsaw outline so edges, corners, and spokes stand out clearly
+                    oCtx.save();
+                    traceJigsawPiecePath(oCtx, row, col, padX, padY, cw, ch);
+                    oCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+                    oCtx.lineWidth = Math.max(2, 10 / n);
+                    oCtx.lineJoin = 'round';
+                    oCtx.stroke();
+                    oCtx.restore();
+
+                    puzzlePieceThumbs[idx] = off.toDataURL('image/png');
+                }
+            }
+        }
+
+        function renderPuzzleBoard() {
+            if (!puzzleImgObj) return;
+            const rect = puzzleBoardCanvas.parentElement.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const w = rect.width;
+            const h = rect.height;
+            if (puzzleBoardCanvas.width !== Math.round(w * dpr) || puzzleBoardCanvas.height !== Math.round(h * dpr)) {
+                puzzleBoardCanvas.width = Math.round(w * dpr);
+                puzzleBoardCanvas.height = Math.round(h * dpr);
+            }
+
+            const ctx = puzzleBoardCanvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+
+            const n = puzzleGridSize;
+            const cw = w / n;
+            const ch = h / n;
+
+            // 1. Optional faint ghost photo hint
+            if (puzzleHintVisible) {
+                ctx.save();
+                ctx.globalAlpha = 0.28;
+                ctx.drawImage(puzzleImgObj, 0, 0, w, h);
+                ctx.restore();
+            }
+
+            // 2. Draw empty jigsaw slot outlines so she can match corners, edges & spokes
+            for (let row = 0; row < n; row++) {
+                for (let col = 0; col < n; col++) {
+                    const idx = row * n + col;
+                    if (puzzlePlacedSet.has(idx)) continue;
+
+                    ctx.save();
+                    traceJigsawPiecePath(ctx, row, col, col * cw, row * ch, cw, ch);
+                    if (puzzleFlashWrongSlot === idx) {
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.32)';
+                        ctx.fill();
+                        ctx.strokeStyle = '#fde047';
+                        ctx.lineWidth = 2.5;
+                    } else {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+                        ctx.lineWidth = 1.4;
+                        ctx.setLineDash([5, 4]);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                }
+            }
+
+            // 3. Draw placed jigsaw pieces with crisp interlocking seams
+            for (let row = 0; row < n; row++) {
+                for (let col = 0; col < n; col++) {
+                    const idx = row * n + col;
+                    if (!puzzlePlacedSet.has(idx)) continue;
+
+                    ctx.save();
+                    traceJigsawPiecePath(ctx, row, col, col * cw, row * ch, cw, ch);
+                    ctx.clip();
+                    ctx.drawImage(puzzleImgObj, 0, 0, w, h);
+                    ctx.restore();
+
+                    ctx.save();
+                    traceJigsawPiecePath(ctx, row, col, col * cw, row * ch, cw, ch);
+                    ctx.strokeStyle = puzzleFlashCorrectSlot === idx
+                        ? '#fde047'
+                        : 'rgba(255, 255, 255, 0.55)';
+                    ctx.lineWidth = puzzleFlashCorrectSlot === idx ? 3.5 : 1.2;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function renderPuzzleTray() {
+            puzzleTray.innerHTML = '';
+            const remaining = puzzleTrayOrder.filter(idx => !puzzlePlacedSet.has(idx));
+
+            remaining.forEach(pieceIdx => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isSelected = puzzleSelectedPieceIdx === pieceIdx;
+                btn.className = `jigsaw-piece-btn flex-shrink-0 w-[82px] h-[94px] flex items-center justify-center bg-transparent border-0 p-0 ${isSelected ? 'selected' : ''}`;
+
+                const img = document.createElement('img');
+                img.src = puzzlePieceThumbs[pieceIdx] || '';
+                img.alt = 'Jigsaw piece';
+                img.className = 'w-full h-full object-contain pointer-events-none';
+                btn.appendChild(img);
+
+                btn.addEventListener('click', () => {
+                    playPopSound(540);
+                    puzzleSelectedPieceIdx = (puzzleSelectedPieceIdx === pieceIdx) ? null : pieceIdx;
+                    renderPuzzleTray();
+                });
+
+                puzzleTray.appendChild(btn);
+            });
         }
 
         function openPuzzleWithPhoto(dataUrl, gridSize = puzzleGridSize) {
@@ -783,18 +991,28 @@
 
             puzzlePlacedSet = new Set();
             puzzleSelectedPieceIdx = null;
+            puzzleFlashWrongSlot = null;
+            puzzleFlashCorrectSlot = null;
+            puzzleEdges = generateJigsawEdges(gridSize);
             puzzleTrayOrder = shuffleArray(Array.from({ length: total }, (_, i) => i));
 
-            puzzleGhostImg.src = dataUrl;
-            puzzleGhostImg.style.opacity = puzzleHintVisible ? '0.32' : '0';
             puzzleWinBar.classList.add('hidden');
             puzzleTrayWrap.classList.remove('hidden');
-            puzzleStatus.textContent = `Tap a piece below, then tap its spot! (0 / ${total}) 🧩`;
+            puzzleStatus.textContent = `Tap a jigsaw piece below, then tap its spot! (0 / ${total}) 🧩`;
 
             updatePuzzleSizeButtons();
-            renderPuzzleBoard();
-            renderPuzzleTray();
             puzzleOverlay.classList.remove('hidden');
+
+            const img = new Image();
+            img.onload = () => {
+                puzzleImgObj = img;
+                buildJigsawPieceThumbnails();
+                requestAnimationFrame(() => {
+                    renderPuzzleBoard();
+                    renderPuzzleTray();
+                });
+            };
+            img.src = dataUrl;
         }
 
         function closePuzzleOverlay() {
@@ -813,101 +1031,91 @@
             });
         }
 
-        function renderPuzzleBoard() {
-            const n = puzzleGridSize;
-            const total = n * n;
-            puzzleBoard.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
-            puzzleBoard.style.gridTemplateRows = `repeat(${n}, 1fr)`;
-            puzzleBoard.innerHTML = '';
-
-            for (let i = 0; i < total; i++) {
-                const slot = document.createElement('button');
-                slot.type = 'button';
-                slot.dataset.slotIdx = String(i);
-                const isPlaced = puzzlePlacedSet.has(i);
-
-                if (isPlaced) {
-                    slot.className = 'w-full h-full rounded-[4px] border border-white/25 overflow-hidden';
-                    const bg = getPieceBgStyle(i, n, puzzlePhotoUrl);
-                    slot.style.backgroundImage = bg.backgroundImage;
-                    slot.style.backgroundSize = bg.backgroundSize;
-                    slot.style.backgroundPosition = bg.backgroundPosition;
-                } else {
-                    slot.className = 'w-full h-full rounded-[4px] border border-dashed border-white/40 bg-white/10 hover:bg-white/20 transition-colors';
-                    slot.addEventListener('click', () => handlePuzzleSlotTap(i, slot));
-                }
-
-                puzzleBoard.appendChild(slot);
-            }
-        }
-
-        function renderPuzzleTray() {
-            const n = puzzleGridSize;
-            puzzleTray.innerHTML = '';
-
-            const remaining = puzzleTrayOrder.filter(idx => !puzzlePlacedSet.has(idx));
-            remaining.forEach(pieceIdx => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                const isSelected = puzzleSelectedPieceIdx === pieceIdx;
-
-                btn.className = isSelected
-                    ? 'squish-btn flex-shrink-0 w-[64px] h-[80px] rounded-xl border-4 border-yellow-300 shadow-2xl scale-105 ring-4 ring-pink-400/70'
-                    : 'squish-btn flex-shrink-0 w-[60px] h-[75px] rounded-xl border-2 border-white/80 shadow-md opacity-95';
-
-                const bg = getPieceBgStyle(pieceIdx, n, puzzlePhotoUrl);
-                btn.style.backgroundImage = bg.backgroundImage;
-                btn.style.backgroundSize = bg.backgroundSize;
-                btn.style.backgroundPosition = bg.backgroundPosition;
-
-                btn.addEventListener('click', () => {
-                    playPopSound(540);
-                    puzzleSelectedPieceIdx = (puzzleSelectedPieceIdx === pieceIdx) ? null : pieceIdx;
-                    renderPuzzleTray();
-                });
-
-                puzzleTray.appendChild(btn);
-            });
-        }
-
-        function handlePuzzleSlotTap(slotIdx, slotEl) {
+        function handlePuzzleBoardTap(e) {
+            if (!puzzleImgObj) return;
             if (puzzleSelectedPieceIdx === null) {
                 playGentleTryAgainSound();
-                puzzleStatus.textContent = 'First tap a piece in the tray below! 👇';
+                puzzleStatus.textContent = 'First tap a jigsaw piece in the tray below! 👇';
                 return;
             }
 
-            const total = puzzleGridSize * puzzleGridSize;
+            const rect = puzzleBoardCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const n = puzzleGridSize;
+            const cw = rect.width / n;
+            const ch = rect.height / n;
+            const total = n * n;
 
-            if (puzzleSelectedPieceIdx === slotIdx) {
-                // Correct spot!
+            // Check exact jigsaw path hit first (forgiving for tabs), prioritizing the selected piece's target slot
+            const hitCtx = puzzleBoardCanvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const px = x * dpr;
+            const py = y * dpr;
+
+            let tappedSlot = -1;
+
+            // 1. Check if tap lands inside the selected piece's true jigsaw silhouette
+            const targetRow = Math.floor(puzzleSelectedPieceIdx / n);
+            const targetCol = puzzleSelectedPieceIdx % n;
+            if (!puzzlePlacedSet.has(puzzleSelectedPieceIdx)) {
+                hitCtx.save();
+                hitCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                traceJigsawPiecePath(hitCtx, targetRow, targetCol, targetCol * cw, targetRow * ch, cw, ch);
+                if (hitCtx.isPointInPath(px, py)) {
+                    tappedSlot = puzzleSelectedPieceIdx;
+                }
+                hitCtx.restore();
+            }
+
+            // 2. Otherwise fall back to the grid cell tapped
+            if (tappedSlot === -1) {
+                const col = Math.max(0, Math.min(n - 1, Math.floor(x / cw)));
+                const row = Math.max(0, Math.min(n - 1, Math.floor(y / ch)));
+                tappedSlot = row * n + col;
+            }
+
+            if (puzzlePlacedSet.has(tappedSlot)) return;
+
+            if (puzzleSelectedPieceIdx === tappedSlot) {
                 playPopSound(660);
-                puzzlePlacedSet.add(slotIdx);
+                puzzlePlacedSet.add(tappedSlot);
                 puzzleSelectedPieceIdx = null;
+                puzzleFlashWrongSlot = null;
+                puzzleFlashCorrectSlot = tappedSlot;
 
                 renderPuzzleBoard();
-                const placedEl = puzzleBoard.querySelector(`[data-slot-idx="${slotIdx}"]`);
-                if (placedEl) placedEl.classList.add('piece-snapped');
-
                 renderPuzzleTray();
+
+                setTimeout(() => {
+                    puzzleFlashCorrectSlot = null;
+                    renderPuzzleBoard();
+                }, 320);
 
                 const doneCount = puzzlePlacedSet.size;
                 if (doneCount >= total) {
-                    puzzleStatus.textContent = '🎉 YAY! YOU FINISHED THE PUZZLE! 🌟';
+                    puzzleStatus.textContent = '🎉 YAY! YOU FINISHED THE JIGSAW! 🌟';
                     puzzleTrayWrap.classList.add('hidden');
                     puzzleWinBar.classList.remove('hidden');
                     playCelebrationFanfare();
-                    speakFriendly('Yay! Amazing job! You finished the whole puzzle!');
+                    speakFriendly('Yay! Amazing job! You finished the whole jigsaw puzzle!');
                 } else {
                     puzzleStatus.textContent = `Awesome! ${doneCount} of ${total} pieces placed! ✨`;
                 }
             } else {
-                // Gentle non-judgemental feedback
                 playBoingSound();
-                slotEl.classList.remove('slot-wiggle');
-                void slotEl.offsetWidth;
-                slotEl.classList.add('slot-wiggle');
-                puzzleStatus.textContent = 'Almost! Try another spot on the picture! 💛';
+                puzzleFlashWrongSlot = tappedSlot;
+                renderPuzzleBoard();
+
+                puzzleBoardFrame.classList.remove('board-wiggle');
+                void puzzleBoardFrame.offsetWidth;
+                puzzleBoardFrame.classList.add('board-wiggle');
+                puzzleStatus.textContent = 'Almost! Check the spokes and try another spot! 💛';
+
+                setTimeout(() => {
+                    puzzleFlashWrongSlot = null;
+                    renderPuzzleBoard();
+                }, 420);
             }
         }
 
@@ -984,6 +1192,9 @@
             meadowCanvas.height = h;
             overlayCanvas.width = w;
             overlayCanvas.height = h;
+            if (!puzzleOverlay.classList.contains('hidden')) {
+                renderPuzzleBoard();
+            }
         }
         window.addEventListener('resize', resizeCanvases);
         resizeCanvases();
@@ -1272,7 +1483,7 @@
         }
 
         // ==========================================
-        // 7. SNAP PHOTO + COLOUR HUNT / PUZZLE LAUNCH
+        // 7. SNAP PHOTO + COLOUR HUNT / JIGSAW LAUNCH
         // ==========================================
         let polaroidTimer = null;
 
@@ -1344,7 +1555,7 @@
             }
             renderBubbleTray();
 
-            // If Puzzle Mode is active, jump straight into the jumbled puzzle!
+            // If Puzzle Mode is active, jump straight into the jigsaw puzzle!
             if (puzzleModeActive) {
                 playSnapSound();
                 openPuzzleWithPhoto(dataUrl, puzzleGridSize);
@@ -1521,7 +1732,9 @@
             openPuzzleWithPhoto(photo.dataUrl, puzzleGridSize);
         });
 
-        // Puzzle Overlay Controls
+        // Jigsaw Puzzle Controls
+        puzzleBoardCanvas.addEventListener('click', handlePuzzleBoardTap);
+
         document.querySelectorAll('.puzzle-size-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const newSize = parseInt(btn.dataset.puzzleSize, 10);
@@ -1535,7 +1748,7 @@
             playPopSound(460);
             puzzleHintVisible = !puzzleHintVisible;
             puzzleHintBtn.textContent = puzzleHintVisible ? '👻 Hint: ON' : '👻 Hint: OFF';
-            puzzleGhostImg.style.opacity = puzzleHintVisible ? '0.32' : '0';
+            renderPuzzleBoard();
         });
 
         puzzleCloseBtn.addEventListener('click', closePuzzleOverlay);

@@ -105,32 +105,6 @@
             <span class="menu-cta">Open AI Coach</span>
           </div>
         </a>
-
-        <a class="menu-card menu-card-voice" id="menu-open-voice" href="voice-lab.html">
-          <div class="menu-card-top">
-            <span class="pill-badge voice-badge">Vocal Training</span>
-            <span class="menu-arrow">→</span>
-          </div>
-          <h3>Voice Lab</h3>
-          <p class="muted">Real-time pitch tuner, vocal range tracker, vibrato &amp; runs monitor for gym and car.</p>
-          <div class="menu-card-footer">
-            <span class="menu-meta">Pitch • Range • Vibrato • Car Mode</span>
-            <span class="menu-cta voice-cta">Open Voice Lab</span>
-          </div>
-        </a>
-
-        <a class="menu-card menu-card-strength" id="menu-open-fashion" href="fashion.html">
-          <div class="menu-card-top">
-            <span class="pill-badge">Style &amp; Wardrobe</span>
-            <span class="menu-arrow">→</span>
-          </div>
-          <h3>Men's Fashion Visualizer</h3>
-          <p class="muted">Mix and match jackets, shirts, trousers, and shoes tailored to your proportions and palette.</p>
-          <div class="menu-card-footer">
-            <span class="menu-meta">Outfit Builder • Stage Presets • Colour Guide</span>
-            <span class="menu-cta">Open Visualizer</span>
-          </div>
-        </a>
       </div>
     </section>
 
@@ -1192,5 +1166,80 @@
 
   <!-- App Scripts -->
   <script type="module" src="app.js"></script>
+
+  <!-- Auto-Discover Extra .html Apps from GitHub Repo -->
+  <script>
+    (function autoDiscoverRepoApps() {
+      const REPO = "THPS-Hendrick/thps-gym";
+      const CACHE_KEY = "thps_gym_extra_html_apps_v1";
+      const CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes
+
+      const grid = document.querySelector(".home-menu-grid");
+      if (!grid) return;
+
+      // Skip index.html and any .html file already linked on the menu
+      const existing = new Set(["index.html"]);
+      grid.querySelectorAll("a[href]").forEach((a) => {
+        const href = (a.getAttribute("href") || "").trim().toLowerCase();
+        if (href) existing.add(href);
+      });
+
+      function formatTitle(filename) {
+        return filename
+          .replace(/\.html$/i, "")
+          .replace(/[-_]+/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+
+      function renderCards(files) {
+        grid.querySelectorAll("[data-auto-app]").forEach((el) => el.remove());
+        files.forEach((filename) => {
+          if (existing.has(filename.toLowerCase())) return;
+          const title = formatTitle(filename);
+          const card = document.createElement("a");
+          card.className = "menu-card menu-card-fun";
+          card.href = filename;
+          card.setAttribute("data-auto-app", filename);
+          card.innerHTML = `
+            <div class="menu-card-top">
+              <span class="pill-badge success">New App</span>
+              <span class="menu-arrow">→</span>
+            </div>
+            <h3>${title}</h3>
+            <p class="muted">Auto-discovered from ${REPO}.</p>
+            <div class="menu-card-footer">
+              <span class="menu-meta">${filename}</span>
+              <span class="menu-cta fun-cta">Open App</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      // Render cached list immediately if available
+      let cached = null;
+      try {
+        cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (cached && Array.isArray(cached.files)) {
+          renderCards(cached.files);
+        }
+      } catch {}
+
+      if (cached && Date.now() - cached.ts < CACHE_TTL_MS) return;
+
+      fetch(`https://api.github.com/repos/${REPO}/contents/`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((items) => {
+          if (!Array.isArray(items)) return;
+          const htmlFiles = items
+            .filter((item) => item.type === "file" && /\.html$/i.test(item.name))
+            .map((item) => item.name)
+            .filter((name) => !existing.has(name.toLowerCase()));
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), files: htmlFiles }));
+          renderCards(htmlFiles);
+        })
+        .catch(() => {});
+    })();
+  </script>
 </body>
 </html>

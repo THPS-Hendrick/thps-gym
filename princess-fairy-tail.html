@@ -452,8 +452,10 @@
     <!-- ========================================== -->
     <!-- 2H. BEAST BATTLE: MISSING WORD QUOTE CHALLENGE -->
     <!-- ========================================== -->
-    <div id="beast-battle-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/80 backdrop-blur-sm flex items-center justify-center p-3">
-        <div class="bg-amber-50 rounded-[2rem] border-4 border-purple-400 shadow-2xl p-4 sm:p-5 max-w-lg w-full text-center flex flex-col items-center gap-2.5">
+    <div id="beast-battle-modal" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-indigo-950/92 via-purple-950/92 to-slate-950/95 backdrop-blur-md flex items-center justify-center p-3 overflow-hidden">
+        <!-- Live Animated Grumpy Beast in the bottom-right corner away from the text -->
+        <canvas id="beast-battle-canvas" width="220" height="220" class="pointer-events-none fixed bottom-1 right-1 sm:bottom-4 sm:right-6 w-28 h-28 sm:w-44 sm:h-44 z-10 drop-shadow-2xl"></canvas>
+        <div class="relative z-20 bg-amber-50 rounded-[2rem] border-4 border-purple-400 shadow-2xl p-4 sm:p-5 max-w-lg w-full text-center flex flex-col items-center gap-2.5">
             <div class="flex items-center gap-2">
                 <span class="text-3xl">🦁</span>
                 <span class="text-base sm:text-lg font-bold text-purple-900">Push Back the Grumpy Beast!</span>
@@ -1127,8 +1129,8 @@
                 if (!suppressRandomSpawns) {
                     state.quest.movesSinceBeast += 1;
 
-                    // 1-in-13 chance Beast appears (strictly respecting 3-move cooldown, never at Castle)
-                    if (!state.quest.finaleReady && key !== `${CENTER},${CENTER}` && state.quest.movesSinceBeast >= 3 && Math.random() < (1 / 13)) {
+                    // 1-in-10 chance Beast appears (strictly respecting 3-move cooldown, never at Castle)
+                    if (!state.quest.finaleReady && key !== `${CENTER},${CENTER}` && state.quest.movesSinceBeast >= 3 && Math.random() < 0.10) {
                         state.quest.beastHere = true;
                         state.quest.movesSinceBeast = 0;
                     } else if (Math.random() < 0.20) {
@@ -3550,10 +3552,23 @@
                     startCastleFinale();
                     return;
                 }
-                // Beast Encounter (1-in-13 with 3-move cooldown) — Fight Back with a Famous Quote!
+                // Beast Encounter (1-in-10 with 3-move cooldown) — Beast roars his lines first, then quiz opens!
                 if (state.quest.beastHere) {
+                    const taunts = [
+                        'ROOOOAR! Hold it right there, Princess! I am going to blow you across the kingdom—unless you can beat my storybook riddle!',
+                        'GRRRR! You found me again, Princess! Solve my missing-word riddle, or get ready for a giant WHOOSH!',
+                        'ROOOAR! Not so fast, Princess! Show me how well you read, or my wind will send you flying!'
+                    ];
+                    const line = taunts[Math.floor(Math.random() * taunts.length)];
                     playBeastRoar();
-                    openBeastBattle();
+                    openStoryDialog([{
+                        icon: '🦁',
+                        speaker: 'The Grumpy Beast',
+                        text: line,
+                        btnText: 'Fight Back! ✨'
+                    }], () => {
+                        openBeastBattle();
+                    });
                     return;
                 }
                 // Delivering a carried Quest item to a confused character here!
@@ -3752,6 +3767,19 @@
 
                 updateAndDrawParticles(worldCtx);
                 worldCtx.restore();
+
+                // Keep the Grumpy Beast stomping in the corner during the quiz modal!
+                if (beastBattleModal && !beastBattleModal.classList.contains('hidden')) {
+                    const bCanvas = document.getElementById('beast-battle-canvas');
+                    if (bCanvas) {
+                        const bCtx = bCanvas.getContext('2d');
+                        bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+                        bCtx.save();
+                        bCtx.translate(-bCanvas.width * 0.22, bCanvas.height * 0.14);
+                        drawGrumpyBeast(bCtx, bCanvas.width, bCanvas.height, state.animTime);
+                        bCtx.restore();
+                    }
+                }
             }
             requestAnimationFrame(gameLoop);
         }
@@ -4324,6 +4352,7 @@
                 spawnSparkles((worldCanvas.width / dpr) * 0.72, (worldCanvas.height / dpr) * 0.62, ['🌪️', '🦁', '✨', '⭐', '🎉'], 30);
 
                 state.quest.beastHere = false;
+                state.quest.movesSinceBeast = 0;
                 state.visited.add(`${state.x},${state.y}`);
                 renderMiniCompass();
 

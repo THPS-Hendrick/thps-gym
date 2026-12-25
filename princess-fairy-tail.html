@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Princess Fairy Tail 👑 Storybook Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: 'Fredoka', sans-serif;
+            background: #1e1b4b;
+        }
+
+        .squish-btn {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, box-shadow 0.14s ease;
+        }
+        .squish-btn:active {
+            transform: scale(0.86);
+        }
+
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-gentle {
+            animation: floatGentle 2.8s ease-in-out infinite;
+        }
+
+        /* Scene transition curtain */
+        #scene-fade {
+            transition: opacity 0.26s ease-in-out;
+        }
+
+        /* Direction button glow */
+        .dir-btn {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(6px);
+            border: 4px solid #ffffff;
+            box-shadow: 0 8px 20px rgba(30, 27, 75, 0.28);
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+        }
+        .dir-btn:active {
+            transform: scale(0.85);
+        }
+        .dir-btn.disabled-walk {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Princess selection card */
+        .princess-card {
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .princess-card.selected {
+            transform: scale(1.06);
+            box-shadow: 0 0 0 4px #fde047, 0 12px 28px rgba(30, 27, 75, 0.25);
+        }
+    </style>
+</head>
+<body class="relative w-full h-[100dvh] overflow-hidden">
+
+    <!-- ========================================== -->
+    <!-- 0. HOLDING MAIN MENU (PRINCESS SELECT + FULLSCREEN LANDSCAPE) -->
+    <!-- ========================================== -->
+    <div id="start-screen" class="fixed inset-0 z-40 flex flex-col items-center justify-center p-3 sm:p-5 bg-gradient-to-b from-indigo-900 via-purple-800 to-pink-700 overflow-hidden">
+        <!-- Twinkling storybook stars background -->
+        <div class="fixed inset-0 pointer-events-none opacity-45">
+            <div class="absolute top-6 left-12 text-3xl float-gentle">✨</div>
+            <div class="absolute top-12 right-20 text-2xl float-gentle" style="animation-delay: 0.6s;">⭐</div>
+            <div class="absolute bottom-14 left-20 text-3xl float-gentle" style="animation-delay: 1.1s;">🏰</div>
+            <div class="absolute bottom-10 right-16 text-3xl float-gentle" style="animation-delay: 0.4s;">🌟</div>
+        </div>
+
+        <a href="index.html" class="squish-btn absolute top-3 left-3 h-10 px-3.5 rounded-full bg-white/90 border-2 border-purple-200 shadow-md flex items-center gap-1.5 text-sm font-bold text-purple-800 z-10">
+            ← Menu
+        </a>
+
+        <div class="relative z-10 bg-white/95 backdrop-blur-md rounded-[2.2rem] border-4 border-amber-200 shadow-2xl px-5 py-4 sm:px-8 sm:py-6 max-w-xl w-full text-center flex flex-col items-center gap-3">
+            <div>
+                <h1 class="text-2xl sm:text-4xl font-bold text-purple-900 tracking-tight leading-tight">
+                    👑 Princess Fairy Tail ✨
+                </h1>
+                <p class="text-xs sm:text-sm text-purple-600 font-semibold mt-0.5">
+                    Choose your princess &amp; explore the magical kingdom!
+                </p>
+            </div>
+
+            <!-- Blue vs Pink Princess Picker -->
+            <div class="grid grid-cols-2 gap-4 w-full max-w-md my-1">
+                <button id="pick-blue" type="button" class="princess-card selected rounded-3xl bg-gradient-to-b from-sky-100 to-blue-200 border-4 border-sky-400 p-2.5 flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                        <canvas id="preview-blue" width="120" height="120" class="w-full h-full"></canvas>
+                    </div>
+                    <span class="text-sm sm:text-base font-bold text-blue-900">Blue Princess 💙</span>
+                </button>
+
+                <button id="pick-pink" type="button" class="princess-card rounded-3xl bg-gradient-to-b from-pink-100 to-rose-200 border-4 border-pink-300 p-2.5 flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                        <canvas id="preview-pink" width="120" height="120" class="w-full h-full"></canvas>
+                    </div>
+                    <span class="text-sm sm:text-base font-bold text-rose-900">Pink Princess 💖</span>
+                </button>
+            </div>
+
+            <button id="btn-start-game" class="squish-btn w-full max-w-xs py-3 px-6 rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600 text-white font-bold text-lg sm:text-xl border-4 border-white shadow-xl flex items-center justify-center gap-2">
+                <span>▶</span>
+                <span>START ADVENTURE</span>
+            </button>
+
+            <span class="text-[11px] font-semibold text-purple-400">
+                11×11 Storybook Kingdom • Landscape Fullscreen
+            </span>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. MAIN GAME VIEWPORT (KING'S QUEST STORYBOOK STAGE) -->
+    <!-- ========================================== -->
+    <div id="game-shell" class="hidden relative w-full h-[100dvh] overflow-hidden">
+
+        <!-- Fullscreen Storybook World Canvas -->
+        <canvas id="world-canvas" class="block w-full h-full"></canvas>
+
+        <!-- Smooth Scene Transition Fade Curtain -->
+        <div id="scene-fade" class="fixed inset-0 bg-indigo-950 pointer-events-none opacity-0 z-20"></div>
+
+        <!-- Minimal Top Controls (Home, Fullscreen, Location Ribbon, Map, Mute) -->
+        <header class="fixed top-0 left-0 right-0 z-30 px-3 pt-2.5 flex items-center justify-between pointer-events-none">
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-home-menu" aria-label="Main Menu" class="squish-btn w-10 h-10 rounded-full bg-white/85 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-lg">
+                    🏠
+                </button>
+                <button id="btn-fullscreen" aria-label="Fullscreen" class="squish-btn w-10 h-10 rounded-full bg-white/85 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-lg text-purple-800 font-bold">
+                    ⛶
+                </button>
+            </div>
+
+            <!-- Storybook Location Plaque -->
+            <div id="location-ribbon" class="bg-amber-50/92 backdrop-blur-md px-4 py-1.5 rounded-full border-3 border-amber-300 shadow-lg flex items-center gap-2">
+                <span id="loc-icon" class="text-lg leading-none">🏰</span>
+                <span id="loc-name" class="text-sm sm:text-base font-bold text-amber-950 leading-none">Castle Courtyard</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-map" aria-label="Kingdom Map" class="squish-btn w-10 h-10 rounded-full bg-amber-100/95 backdrop-blur-sm border-2 border-amber-300 shadow-md flex items-center justify-center text-lg">
+                    🗺️
+                </button>
+                <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn w-10 h-10 rounded-full bg-white/85 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-lg">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- ORTHOGONAL WALKING DIRECTION BUTTONS (Only available directions shown!) -->
+        <!-- NORTH -->
+        <button id="dir-north" data-dir="north" aria-label="Walk North" class="dir-btn fixed top-14 left-1/2 -translate-x-1/2 z-30 w-14 h-12 sm:w-16 sm:h-13 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">
+            ⬆️
+        </button>
+
+        <!-- SOUTH -->
+        <button id="dir-south" data-dir="south" aria-label="Walk South" class="dir-btn fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-14 h-12 sm:w-16 sm:h-13 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">
+            ⬇️
+        </button>
+
+        <!-- WEST -->
+        <button id="dir-west" data-dir="west" aria-label="Walk West" class="dir-btn fixed left-3 top-1/2 -translate-y-1/2 z-30 w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">
+            ⬅️
+        </button>
+
+        <!-- EAST -->
+        <button id="dir-east" data-dir="east" aria-label="Walk East" class="dir-btn fixed right-3 top-1/2 -translate-y-1/2 z-30 w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">
+            ➡️
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. OPTIONAL 11×11 STORYBOOK KINGDOM MAP MODAL -->
+    <!-- ========================================== -->
+    <div id="map-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-amber-50 rounded-3xl border-4 border-amber-300 shadow-2xl p-3 sm:p-4 max-w-md w-full flex flex-col items-center gap-2.5">
+            <div class="w-full flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🗺️</span>
+                    <span class="text-base sm:text-lg font-bold text-amber-950">Royal Kingdom Map</span>
+                </div>
+                <button id="btn-map-close" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 11x11 Mini Grid -->
+            <div id="map-grid" class="grid grid-cols-11 gap-[3px] w-full max-w-[300px] aspect-square bg-amber-200/70 p-1.5 rounded-2xl border-2 border-amber-300"></div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold text-amber-900">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-purple-400 inline-block"></span>Castle</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></span>Forest</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-lime-400 inline-block"></span>Hills</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400 inline-block"></span>River</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>Village</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block"></span>Misty Ridge</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * PRINCESS FAIRY TAIL — Phase 1: 11×11 King's Quest World + Blue/Pink Princesses + 2s/1s Walking
+         * - 11x11 grid (0..10, 0..10), starting in center (5, 5) Castle Courtyard.
+         * - Deterministic seeded biomes & landmarks so every square is memorable and consistent.
+         * - Orthogonal movement (N/S/E/W) with automatic edge-hiding, 2.0s walk-out, scene flip, 1.0s settle-in.
+         * - Cleanly structured for Phase 2 (6 roaming storybook characters) and Phase 3 (Egg Hunt / Scavenger / Quests).
+         */
+
+        const GRID_SIZE = 11;
+        const CENTER = 5;
+
+        // ==========================================
+        // 1. STATE
+        // ==========================================
+        const state = {
+            princessColor: 'blue', // 'blue' | 'pink'
+            x: CENTER,
+            y: CENTER,
+            facing: 'front',       // 'front' | 'north' | 'south' | 'west' | 'east'
+            phase: 'idle',         // 'idle' | 'walk_out' | 'walk_in'
+            moveDir: null,
+            phaseStartMs: 0,
+            phaseDurationMs: 0,
+            posX: 0.5,             // Normalized princess screen X (0..1)
+            posY: 0.72,            // Normalized princess screen Y (0..1)
+            scale: 1.0,            // Perspective scale (shrinks slightly when walking north!)
+            visited: new Set([`${CENTER},${CENTER}`]),
+            isMuted: false,
+            gameRunning: false,
+            animTime: 0
+        };
+
+        // ==========================================
+        // 2. DETERMINISTIC SEEDED RANDOM + 11×11 WORLD MAP
+        // ==========================================
+        function tileHash(x, y, salt = 0) {
+            let n = Math.imul(x * 374761393 + y * 668265263 + salt * 1442695041, 1274126177);
+            n = (n ^ (n >>> 16)) >>> 0;
+            return n / 4294967295;
+        }
+
+        // Continuous winding river path across South & East
+        const RIVER_TILES = new Set([
+            '0,9', '1,9', '2,9', '3,9', '4,9', '5,9', '6,9', '7,9',
+            '7,8', '8,8', '8,7', '9,7', '10,7'
+        ]);
+
+        // Special Landmark Squares (Ready for Phase 2's 6 Characters!)
+        const LANDMARKS = {
+            '5,5': { id: 'castle',       name: 'Royal Castle Courtyard', icon: '🏰', biome: 'castle' },
+            '5,1': { id: 'well_hill',    name: 'Tumbling Well Hill',     icon: '⛰️', biome: 'hills' },    // Jack & Jill home
+            '2,7': { id: 'robin_den',    name: 'Sherwood Campfire Den',  icon: '🏹', biome: 'forest' },   // Robin Hood home
+            '1,4': { id: 'bear_cottage', name: 'Three Bears Cottage',    icon: '🏡', biome: 'forest' },   // 3 Bears home
+            '7,5': { id: 'cindy_house',  name: 'Sunny Village House',    icon: '🏠', biome: 'village' },  // Cinderella home
+            '6,9': { id: 'riverbend',    name: 'Whispering Riverbend',   icon: '🌊', biome: 'river' },    // Baby Bunting home
+            '9,1': { id: 'witch_ridge',  name: 'Starlight Misty Ridge',  icon: '🌙', biome: 'ridge' }     // Wicked Witch home
+        };
+
+        function getTileInfo(x, y) {
+            const key = `${x},${y}`;
+            if (LANDMARKS[key]) {
+                return { ...LANDMARKS[key], isLandmark: true };
+            }
+            if (RIVER_TILES.has(key)) {
+                return { id: 'river', name: 'Sparkling River', icon: '🌊', biome: 'river', isLandmark: false };
+            }
+            if (x >= 7 && y <= 3) {
+                return { id: 'ridge', name: 'Misty Starlight Ridge', icon: '✨', biome: 'ridge', isLandmark: false };
+            }
+            if (y <= 2 && x >= 1 && x <= 6) {
+                return { id: 'hills', name: 'Emerald Rolling Hills', icon: '⛰️', biome: 'hills', isLandmark: false };
+            }
+            if (x <= 3 && y >= 2 && y <= 8) {
+                return { id: 'forest', name: 'Sherwood Forest', icon: '🌲', biome: 'forest', isLandmark: false };
+            }
+            if (x >= 6 && x <= 8 && y >= 4 && y <= 6) {
+                return { id: 'village', name: 'Fairytale Village', icon: '🏘️', biome: 'village', isLandmark: false };
+            }
+            return { id: 'meadow', name: 'Sunlit Kingdom Meadow', icon: '🌼', biome: 'meadow', isLandmark: false };
+        }
+
+        // ==========================================
+        // 3. WEB AUDIO SYNTHESIZER (FOOTSTEPS & MAGIC CHIMES)
+        // ==========================================
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(fStart, fEnd, dur = 0.12, type = 'sine', vol = 0.16, delay = 0) {
+            if (state.isMuted) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(fStart, now);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), now + dur);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+        }
+
+        function playFootstep(stepNum) {
+            const pitch = stepNum % 2 === 0 ? 190 : 225;
+            playTone(pitch, 95, 0.06, 'triangle', 0.11, 0);
+        }
+
+        function playMagicChime() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                playTone(f, f * 1.02, 0.25, 'triangle', 0.15, i * 0.06);
+            });
+        }
+
+        function playUiPop(pitch = 480) {
+            playTone(pitch, pitch * 1.6, 0.08, 'sine', 0.16, 0);
+        }
+
+        // ==========================================
+        // 4. PRINCESS RENDERER (BLUE & PINK, ANIMATED WALK CYCLE)
+        // ==========================================
+        const PRINCESS_PALETTES = {
+            blue: {
+                dressMain: '#38bdf8',
+                dressLight: '#bae6fd',
+                dressDark: '#0284c7',
+                trim: '#fde047',
+                hair: '#f59e0b',
+                hairDark: '#b45309',
+                skin: '#fde6c8',
+                shoes: '#0369a1'
+            },
+            pink: {
+                dressMain: '#f472b6',
+                dressLight: '#fbcfe8',
+                dressDark: '#db2777',
+                trim: '#fde047',
+                hair: '#78350f',
+                hairDark: '#451a03',
+                skin: '#fde6c8',
+                shoes: '#be185d'
+            }
+        };
+
+        function drawPrincess(ctx, cx, cy, scale, colorKey, facing, isWalking, t) {
+            const p = PRINCESS_PALETTES[colorKey] || PRINCESS_PALETTES.blue;
+            const stepCycle = isWalking ? Math.sin(t * 13) : 0;
+            const bob = isWalking ? Math.abs(Math.sin(t * 13)) * -6 : Math.sin(t * 2.6) * -2;
+            const sway = isWalking ? Math.sin(t * 13) * 0.055 : 0;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+
+            // Ground shadow
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 26, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.translate(0, bob);
+            ctx.rotate(sway);
+
+            // Flip horizontally if facing west
+            const flipX = facing === 'west' ? -1 : 1;
+            const isSide = facing === 'east' || facing === 'west';
+            const isBack = facing === 'north';
+
+            ctx.scale(flipX, 1);
+
+            // 1. Animated Little Shoes / Legs peeking below gown
+            const leftFootX = isSide ? stepCycle * 10 : -8;
+            const rightFootX = isSide ? -stepCycle * 10 : 8;
+            const leftFootY = isSide ? 0 : (isWalking ? Math.max(0, stepCycle) * -5 : 0);
+            const rightFootY = isSide ? 0 : (isWalking ? Math.max(0, -stepCycle) * -5 : 0);
+
+            ctx.fillStyle = p.shoes;
+            ctx.beginPath();
+            ctx.ellipse(leftFootX, 2 + leftFootY, 7, 4.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(rightFootX, 2 + rightFootY, 7, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. Back Hair (flowing behind head & shoulders)
+            ctx.fillStyle = p.hair;
+            ctx.strokeStyle = p.hairDark;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(isSide ? -4 : 0, -56, isSide ? 18 : 22, 24, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 3. Flowing Storybook Ballgown
+            const dressGrad = ctx.createLinearGradient(0, -45, 0, 2);
+            dressGrad.addColorStop(0, p.dressLight);
+            dressGrad.addColorStop(0.45, p.dressMain);
+            dressGrad.addColorStop(1, p.dressDark);
+
+            ctx.fillStyle = dressGrad;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-11, -44);
+            ctx.lineTo(11, -44);
+            ctx.quadraticCurveTo(26, -18, 28 + stepCycle * 2, 0);
+            ctx.quadraticCurveTo(0, 6, -28 + stepCycle * 2, 0);
+            ctx.quadraticCurveTo(-26, -18, -11, -44);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Center gold/light sash panel on gown (when not facing north)
+            if (!isBack) {
+                ctx.fillStyle = p.dressLight;
+                ctx.globalAlpha = 0.7;
+                ctx.beginPath();
+                ctx.moveTo(-5, -36);
+                ctx.lineTo(5, -36);
+                ctx.lineTo(12, 1);
+                ctx.lineTo(-12, 1);
+                ctx.closePath();
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            // Gold belt
+            ctx.fillStyle = p.trim;
+            ctx.fillRect(-12, -39, 24, 4);
+
+            // 4. Puffy Sleeves & Little Arms
+            const armSwing = isWalking ? stepCycle * 7 : 0;
+            ctx.fillStyle = p.dressLight;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            if (isSide) {
+                ctx.beginPath();
+                ctx.ellipse(2, -41, 8, 7, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.strokeStyle = p.skin;
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(4, -36);
+                ctx.lineTo(10 + armSwing, -22);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.ellipse(-15, -41, 7, 6.5, 0, 0, Math.PI * 2);
+                ctx.ellipse(15, -41, 7, 6.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.strokeStyle = p.skin;
+                ctx.lineWidth = 4.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-16, -36);
+                ctx.lineTo(-20, -22 + armSwing * 0.5);
+                ctx.moveTo(16, -36);
+                ctx.lineTo(20, -22 - armSwing * 0.5);
+                ctx.stroke();
+            }
+
+            // 5. Head
+            ctx.fillStyle = p.skin;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, -61, 17, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 6. Hair Bangs / Back Hair Cap
+            ctx.fillStyle = p.hair;
+            if (isBack) {
+                ctx.beginPath();
+                ctx.arc(0, -61, 18, 0, Math.PI * 2);
+                ctx.fill();
+                // Cute hair bow at back
+                ctx.fillStyle = p.dressMain;
+                ctx.beginPath();
+                ctx.ellipse(-7, -45, 7, 4.5, -0.2, 0, Math.PI * 2);
+                ctx.ellipse(7, -45, 7, 4.5, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // Bangs framing face
+                ctx.beginPath();
+                ctx.arc(0, -63, 17.5, Math.PI * 1.05, Math.PI * 1.95);
+                ctx.quadraticCurveTo(6, -66, 0, -70);
+                ctx.quadraticCurveTo(-8, -65, -17, -60);
+                ctx.closePath();
+                ctx.fill();
+
+                // Cute Eyes & Smile
+                ctx.fillStyle = '#1e1b4b';
+                if (isSide) {
+                    ctx.beginPath();
+                    ctx.arc(8, -60, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(9, -61, 1.1, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Blush
+                    ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+                    ctx.beginPath();
+                    ctx.ellipse(6, -55, 3.5, 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Smile
+                    ctx.strokeStyle = '#be123c';
+                    ctx.lineWidth = 2;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.arc(11, -55, 3.5, 0.2 * Math.PI, 0.85 * Math.PI);
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(-6, -60, 2.8, 0, Math.PI * 2);
+                    ctx.arc(6, -60, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-5, -61, 1.1, 0, Math.PI * 2);
+                    ctx.arc(7, -61, 1.1, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Rosy cheeks
+                    ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+                    ctx.beginPath();
+                    ctx.ellipse(-10, -56, 3.5, 2, 0, 0, Math.PI * 2);
+                    ctx.ellipse(10, -56, 3.5, 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Smile
+                    ctx.strokeStyle = '#be123c';
+                    ctx.lineWidth = 2.2;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.arc(0, -56, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+                    ctx.stroke();
+                }
+            }
+
+            // 7. Golden Crown on Top
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-11, -76);
+            ctx.lineTo(-9, -89);
+            ctx.lineTo(-3, -82);
+            ctx.lineTo(0, -92);
+            ctx.lineTo(3, -82);
+            ctx.lineTo(9, -89);
+            ctx.lineTo(11, -76);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Little gem on crown
+            ctx.fillStyle = p.dressMain;
+            ctx.beginPath();
+            ctx.arc(0, -81, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Render the two princess previews on the Main Menu
+        function renderMenuPreviews() {
+            ['blue', 'pink'].forEach(col => {
+                const c = document.getElementById(`preview-${col}`);
+                if (!c) return;
+                const ctx = c.getContext('2d');
+                ctx.clearRect(0, 0, c.width, c.height);
+                drawPrincess(ctx, 60, 106, 1.05, col, 'front', false, 0);
+            });
+        }
+
+        // ==========================================
+        // 5. KING'S QUEST STORYBOOK SCENE RENDERER
+        // ==========================================
+        const worldCanvas = document.getElementById('world-canvas');
+        const worldCtx = worldCanvas.getContext('2d');
+
+        function resizeWorldCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            worldCanvas.width = Math.round(window.innerWidth * dpr);
+            worldCanvas.height = Math.round(window.innerHeight * dpr);
+        }
+        window.addEventListener('resize', resizeWorldCanvas);
+        resizeWorldCanvas();
+
+        function drawCloud(ctx, x, y, scale, alpha = 0.88) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, 24, 0, Math.PI * 2);
+            ctx.arc(24, -10, 28, 0, Math.PI * 2);
+            ctx.arc(52, 0, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawPineTree(ctx, x, y, s, dark = false) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(s, s);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(-7, -18, 14, 24);
+
+            const c1 = dark ? '#14532d' : '#15803d';
+            const c2 = dark ? '#166534' : '#16a34a';
+            const c3 = dark ? '#15803d' : '#22c55e';
+            [
+                [0, -90, 34, -36, c1],
+                [0, -110, 28, -60, c2],
+                [0, -126, 20, -84, c3]
+            ].forEach(([tx, ty, hw, by, col]) => {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.moveTo(tx, ty);
+                ctx.lineTo(tx - hw, by);
+                ctx.lineTo(tx + hw, by);
+                ctx.closePath();
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+
+        function drawRoundTree(ctx, x, y, s) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(s, s);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(-8, -28, 16, 34);
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath();
+            ctx.arc(-18, -42, 24, 0, Math.PI * 2);
+            ctx.arc(18, -42, 24, 0, Math.PI * 2);
+            ctx.arc(0, -60, 28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath();
+            ctx.arc(-6, -64, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCottage(ctx, x, y, s, roofCol = '#dc2626', wallCol = '#fef3c7') {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(s, s);
+            // Chimney
+            ctx.fillStyle = '#9a3412';
+            ctx.fillRect(28, -96, 16, 36);
+            // Walls
+            ctx.fillStyle = wallCol;
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 3;
+            ctx.fillRect(-52, -56, 104, 62);
+            ctx.strokeRect(-52, -56, 104, 62);
+            // Roof
+            ctx.fillStyle = roofCol;
+            ctx.beginPath();
+            ctx.moveTo(-66, -54);
+            ctx.lineTo(0, -108);
+            ctx.lineTo(66, -54);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Door
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.roundRect(-14, -32, 28, 38, [14, 14, 0, 0]);
+            ctx.fill();
+            // Warm glowing windows
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-40, -40, 18, 18);
+            ctx.fillRect(22, -40, 18, 18);
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-40, -40, 18, 18);
+            ctx.strokeRect(22, -40, 18, 18);
+            ctx.restore();
+        }
+
+        function drawCastleBackdrop(ctx, w, h, t) {
+            const cx = w * 0.5;
+            const by = h * 0.50;
+            ctx.save();
+            // Castle wall
+            ctx.fillStyle = '#e2e8f0';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.fillRect(cx - 125, by - 95, 250, 105);
+            ctx.strokeRect(cx - 125, by - 95, 250, 105);
+
+            // Side towers & center spire
+            const towers = [
+                [cx - 135, by - 135, 48, 145, '#ec4899'],
+                [cx + 87,  by - 135, 48, 145, '#ec4899'],
+                [cx - 34,  by - 165, 68, 175, '#38bdf8']
+            ];
+            towers.forEach(([tx, ty, tw, th, roofCol]) => {
+                ctx.fillStyle = '#f1f5f9';
+                ctx.fillRect(tx, ty, tw, th);
+                ctx.strokeRect(tx, ty, tw, th);
+                // Cone roof
+                ctx.fillStyle = roofCol;
+                ctx.beginPath();
+                ctx.moveTo(tx - 8, ty + 2);
+                ctx.lineTo(tx + tw / 2, ty - 54);
+                ctx.lineTo(tx + tw + 8, ty + 2);
+                ctx.closePath();
+                ctx.fill();
+                // Fluttering pennant flag
+                const flutter = Math.sin(t * 4 + tx) * 4;
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.moveTo(tx + tw / 2, ty - 54);
+                ctx.lineTo(tx + tw / 2 + 24, ty - 48 + flutter);
+                ctx.lineTo(tx + tw / 2, ty - 40);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // Grand arched castle gate
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.roundRect(cx - 28, by - 54, 56, 64, [28, 28, 0, 0]);
+            ctx.fill();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawStoneWell(ctx, x, y, s) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(s, s);
+            // Posts
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(-26, -54, 7, 36);
+            ctx.fillRect(19, -54, 7, 36);
+            // Roof
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.moveTo(-36, -50);
+            ctx.lineTo(0, -76);
+            ctx.lineTo(36, -50);
+            ctx.closePath();
+            ctx.fill();
+            // Stone base
+            ctx.fillStyle = '#94a3b8';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(-28, -24, 56, 30, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawStorybookScene(ctx, w, h, gx, gy, t) {
+            const tile = getTileInfo(gx, gy);
+            const biome = tile.biome;
+            const horizon = h * 0.48;
+
+            // 1. SKY GRADIENT (Biome-aware!)
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizon);
+            if (biome === 'ridge') {
+                skyGrad.addColorStop(0, '#1e1b4b');
+                skyGrad.addColorStop(0.55, '#4c1d95');
+                skyGrad.addColorStop(1, '#c084fc');
+            } else if (biome === 'forest') {
+                skyGrad.addColorStop(0, '#38bdf8');
+                skyGrad.addColorStop(1, '#bbf7d0');
+            } else if (biome === 'hills') {
+                skyGrad.addColorStop(0, '#60a5fa');
+                skyGrad.addColorStop(0.65, '#bae6fd');
+                skyGrad.addColorStop(1, '#fef08a');
+            } else {
+                skyGrad.addColorStop(0, '#38bdf8');
+                skyGrad.addColorStop(0.65, '#bae6fd');
+                skyGrad.addColorStop(1, '#fef9c3');
+            }
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, horizon + 6);
+
+            // Sun or Crescent Moon
+            if (biome === 'ridge') {
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(w * 0.82, h * 0.17, 24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#2e1065';
+                ctx.beginPath();
+                ctx.arc(w * 0.82 + 9, h * 0.15, 20, 0, Math.PI * 2);
+                ctx.fill();
+                // Twinkling stars
+                for (let i = 0; i < 14; i++) {
+                    const sx = tileHash(gx, gy, i + 10) * w;
+                    const sy = tileHash(gx, gy, i + 30) * (horizon * 0.72);
+                    const pulse = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + i));
+                    ctx.fillStyle = `rgba(254, 240, 138, ${pulse})`;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else {
+                const sunX = w * (0.2 + tileHash(gx, gy, 1) * 0.6);
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.32)';
+                ctx.beginPath();
+                ctx.arc(sunX, h * 0.17, 40, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(sunX, h * 0.17, 24, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Drifting Clouds
+            const cloudAlpha = biome === 'ridge' ? 0.25 : 0.86;
+            drawCloud(ctx, ((t * 10 + tileHash(gx, gy, 2) * w) % (w + 180)) - 90, h * 0.16, 0.9, cloudAlpha);
+            drawCloud(ctx, ((t * 7 + tileHash(gx, gy, 3) * w) % (w + 180)) - 90, h * 0.27, 0.7, cloudAlpha);
+
+            // 2. DISTANT ROLLING HILLS / MOUNTAINS (King's Quest Horizon!)
+            ctx.fillStyle = biome === 'ridge' ? '#312e81' : (biome === 'forest' ? '#166534' : '#86efac');
+            ctx.beginPath();
+            ctx.moveTo(0, horizon + 10);
+            for (let i = 0; i <= 6; i++) {
+                const px = (w / 6) * i;
+                const peak = (biome === 'hills' || biome === 'ridge' ? 58 : 32) * (0.5 + tileHash(gx, gy, i + 50));
+                ctx.quadraticCurveTo(px - w / 12, horizon - peak, px, horizon);
+            }
+            ctx.lineTo(w, horizon + 20);
+            ctx.lineTo(0, horizon + 20);
+            ctx.closePath();
+            ctx.fill();
+
+            // 3. FOREGROUND GROUND
+            const gGrad = ctx.createLinearGradient(0, horizon, 0, h);
+            if (biome === 'ridge') {
+                gGrad.addColorStop(0, '#4338ca');
+                gGrad.addColorStop(1, '#312e81');
+            } else if (biome === 'forest') {
+                gGrad.addColorStop(0, '#22c55e');
+                gGrad.addColorStop(1, '#15803d');
+            } else if (biome === 'hills') {
+                gGrad.addColorStop(0, '#a3e635');
+                gGrad.addColorStop(1, '#4ade80');
+            } else {
+                gGrad.addColorStop(0, '#86efac');
+                gGrad.addColorStop(1, '#4ade80');
+            }
+            ctx.fillStyle = gGrad;
+            ctx.fillRect(0, horizon, w, h - horizon);
+
+            // 4. ORTHOGONAL STORYBOOK PATHS (Show open directions!)
+            const cx = w * 0.5;
+            const cy = h * 0.72;
+            const pathCol = biome === 'castle' || biome === 'village' ? '#e2e8f0' : '#f3d5a5';
+            const pathEdge = biome === 'castle' || biome === 'village' ? '#cbd5e1' : '#d9b37c';
+
+            ctx.save();
+            ctx.lineCap = 'round';
+            // Draw path arms for each valid orthogonal direction
+            const drawPathArm = (x1, y1, x2, y2, width) => {
+                ctx.strokeStyle = pathEdge;
+                ctx.lineWidth = width + 8;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                ctx.strokeStyle = pathCol;
+                ctx.lineWidth = width;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            };
+
+            if (gy > 0)            drawPathArm(cx, cy, cx, horizon + 6, 36);
+            if (gy < GRID_SIZE - 1) drawPathArm(cx, cy, cx, h + 10, 56);
+            if (gx > 0)            drawPathArm(cx, cy, -10, cy, 48);
+            if (gx < GRID_SIZE - 1) drawPathArm(cx, cy, w + 10, cy, 48);
+
+            // Center crossroads circle
+            ctx.fillStyle = pathCol;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 48, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 5. SPARKLING RIVER + WOODEN BRIDGE (on River tiles)
+            if (biome === 'river') {
+                ctx.save();
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.moveTo(0, h * 0.56);
+                ctx.quadraticCurveTo(w * 0.5, h * 0.62, w, h * 0.56);
+                ctx.lineTo(w, h * 0.68);
+                ctx.quadraticCurveTo(w * 0.5, h * 0.74, 0, h * 0.68);
+                ctx.closePath();
+                ctx.fill();
+
+                // Animated water shimmer ripples
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                for (let i = 0; i < 6; i++) {
+                    const rx = ((t * 36 + i * (w / 5)) % (w + 60)) - 30;
+                    const ry = h * (0.60 + (i % 2) * 0.045);
+                    ctx.beginPath();
+                    ctx.moveTo(rx, ry);
+                    ctx.lineTo(rx + 26, ry);
+                    ctx.stroke();
+                }
+
+                // Cute Wooden Bridge at center so princess crosses dry-footed
+                ctx.fillStyle = '#b45309';
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(cx - 46, h * 0.54, 92, h * 0.17, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 6. LANDMARK STRUCTURES & DETERMINISTIC SCENERY
+            if (tile.id === 'castle') {
+                drawCastleBackdrop(ctx, w, h, t);
+            } else if (tile.id === 'well_hill') {
+                // Big grassy hill + stone well
+                ctx.fillStyle = '#65a30d';
+                ctx.beginPath();
+                ctx.ellipse(w * 0.5, horizon + 18, w * 0.28, 72, 0, Math.PI, 0);
+                ctx.fill();
+                drawStoneWell(ctx, w * 0.5, horizon - 38, 1.05);
+            } else if (tile.id === 'bear_cottage') {
+                drawCottage(ctx, w * 0.26, horizon + 18, 0.95, '#b45309', '#fef3c7');
+                drawPineTree(ctx, w * 0.10, horizon + 20, 0.9, true);
+                drawPineTree(ctx, w * 0.82, horizon + 20, 1.0, true);
+            } else if (tile.id === 'cindy_house') {
+                drawCottage(ctx, w * 0.74, horizon + 18, 1.0, '#6366f1', '#fff1f2');
+                drawRoundTree(ctx, w * 0.16, horizon + 22, 0.95);
+            } else if (tile.id === 'robin_den') {
+                drawPineTree(ctx, w * 0.15, horizon + 24, 1.05, true);
+                drawPineTree(ctx, w * 0.85, horizon + 24, 1.05, true);
+                // Campfire ring
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(w * 0.72 - 14, h * 0.57, 28, 8);
+                const flame = 16 + Math.sin(t * 9) * 4;
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.arc(w * 0.72, h * 0.56, flame * 0.65, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(w * 0.72, h * 0.56, flame * 0.35, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // Seeded deterministic trees/cottages/flowers for non-landmark tiles
+                const treeCount = biome === 'forest' ? 5 : (biome === 'meadow' ? 3 : 2);
+                for (let i = 0; i < treeCount; i++) {
+                    const side = i % 2 === 0 ? 0.08 + tileHash(gx, gy, i + 100) * 0.28 : 0.64 + tileHash(gx, gy, i + 100) * 0.28;
+                    const tx = w * side;
+                    const ty = horizon + 12 + tileHash(gx, gy, i + 120) * 26;
+                    const sc = 0.72 + tileHash(gx, gy, i + 140) * 0.38;
+                    if (biome === 'forest' || biome === 'ridge') {
+                        drawPineTree(ctx, tx, ty, sc, biome === 'ridge');
+                    } else {
+                        drawRoundTree(ctx, tx, ty, sc);
+                    }
+                }
+                if (biome === 'village') {
+                    const vx = tileHash(gx, gy, 200) < 0.5 ? w * 0.22 : w * 0.78;
+                    drawCottage(ctx, vx, horizon + 16, 0.85, '#ec4899', '#fef9c3');
+                }
+            }
+
+            // Seeded wildflowers / fireflies in foreground
+            const flowerEmojis = biome === 'ridge' ? ['✨', '🌟'] : (biome === 'forest' ? ['🍄', '🌼', '🌿'] : ['🌸', '🌼', '🌷', '🦋']);
+            for (let i = 0; i < 6; i++) {
+                const fx = w * (0.08 + tileHash(gx, gy, i + 300) * 0.84);
+                const fy = horizon + 36 + tileHash(gx, gy, i + 320) * (h - horizon - 58);
+                // Keep clear of center path
+                if (Math.abs(fx - cx) < 62 && Math.abs(fy - cy) < 36) continue;
+                const emoji = flowerEmojis[Math.floor(tileHash(gx, gy, i + 340) * flowerEmojis.length)];
+                const bob = emoji === '🦋' || emoji === '✨' ? Math.sin(t * 3 + i) * 6 : 0;
+                ctx.font = '22px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(emoji, fx, fy + bob);
+            }
+        }
+
+        // ==========================================
+        // 6. 2-SECOND WALK-OUT -> SCENE FLIP -> 1-SECOND SETTLE-IN
+        // ==========================================
+        const sceneFade = document.getElementById('scene-fade');
+        const dirButtons = {
+            north: document.getElementById('dir-north'),
+            south: document.getElementById('dir-south'),
+            west:  document.getElementById('dir-west'),
+            east:  document.getElementById('dir-east')
+        };
+
+        let footstepTimer = null;
+
+        function startFootsteps(durationMs) {
+            stopFootsteps();
+            let count = 0;
+            playFootstep(0);
+            footstepTimer = setInterval(() => {
+                count++;
+                playFootstep(count);
+            }, 340);
+            setTimeout(stopFootsteps, durationMs - 80);
+        }
+
+        function stopFootsteps() {
+            if (footstepTimer) {
+                clearInterval(footstepTimer);
+                footstepTimer = null;
+            }
+        }
+
+        function updateDirectionButtons() {
+            const walking = state.phase !== 'idle';
+            const can = {
+                north: state.y > 0,
+                south: state.y < GRID_SIZE - 1,
+                west:  state.x > 0,
+                east:  state.x < GRID_SIZE - 1
+            };
+
+            Object.keys(dirButtons).forEach(dir => {
+                const btn = dirButtons[dir];
+                if (!can[dir]) {
+                    btn.classList.add('hidden');
+                } else {
+                    btn.classList.remove('hidden');
+                    btn.classList.toggle('disabled-walk', walking);
+                }
+            });
+        }
+
+        function updateLocationRibbon() {
+            const tile = getTileInfo(state.x, state.y);
+            document.getElementById('loc-icon').textContent = tile.icon;
+            document.getElementById('loc-name').textContent = tile.name;
+        }
+
+        function walkInDirection(dir) {
+            if (state.phase !== 'idle') return;
+            if (dir === 'north' && state.y <= 0) return;
+            if (dir === 'south' && state.y >= GRID_SIZE - 1) return;
+            if (dir === 'west'  && state.x <= 0) return;
+            if (dir === 'east'  && state.x >= GRID_SIZE - 1) return;
+
+            state.phase = 'walk_out';
+            state.moveDir = dir;
+            state.facing = dir;
+            state.phaseStartMs = performance.now();
+            state.phaseDurationMs = 2000; // Exact 2-second walk-out!
+            updateDirectionButtons();
+            startFootsteps(2000);
+        }
+
+        function updateWalkMotion(now) {
+            if (state.phase === 'idle') {
+                state.posX = 0.5;
+                state.posY = 0.72;
+                state.scale = 1.0;
+                return;
+            }
+
+            const t = Math.min(1, (now - state.phaseStartMs) / state.phaseDurationMs);
+            const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+            if (state.phase === 'walk_out') {
+                // Fade curtain softly in the last 12% of the 2s walk
+                if (t > 0.88) {
+                    sceneFade.style.opacity = String((t - 0.88) / 0.12);
+                }
+
+                if (state.moveDir === 'north') {
+                    state.posX = 0.5;
+                    state.posY = 0.72 - ease * 0.24;
+                    state.scale = 1.0 - ease * 0.35;
+                } else if (state.moveDir === 'south') {
+                    state.posX = 0.5;
+                    state.posY = 0.72 + ease * 0.30;
+                    state.scale = 1.0 + ease * 0.22;
+                } else if (state.moveDir === 'west') {
+                    state.posX = 0.5 - ease * 0.56;
+                    state.posY = 0.72;
+                    state.scale = 1.0;
+                } else if (state.moveDir === 'east') {
+                    state.posX = 0.5 + ease * 0.56;
+                    state.posY = 0.72;
+                    state.scale = 1.0;
+                }
+
+                if (t >= 1) {
+                    // Advance grid coordinates to the new scene!
+                    if (state.moveDir === 'north') state.y -= 1;
+                    if (state.moveDir === 'south') state.y += 1;
+                    if (state.moveDir === 'west')  state.x -= 1;
+                    if (state.moveDir === 'east')  state.x += 1;
+                    state.visited.add(`${state.x},${state.y}`);
+
+                    updateLocationRibbon();
+
+                    // Begin 1-second settling animation from opposite edge into center!
+                    state.phase = 'walk_in';
+                    state.phaseStartMs = now;
+                    state.phaseDurationMs = 1000;
+                    sceneFade.style.opacity = '0';
+                    startFootsteps(1000);
+                }
+            } else if (state.phase === 'walk_in') {
+                if (state.moveDir === 'north') {
+                    state.posX = 0.5;
+                    state.posY = 0.96 - ease * 0.24;
+                    state.scale = 1.18 - ease * 0.18;
+                } else if (state.moveDir === 'south') {
+                    state.posX = 0.5;
+                    state.posY = 0.50 + ease * 0.22;
+                    state.scale = 0.70 + ease * 0.30;
+                } else if (state.moveDir === 'west') {
+                    state.posX = 0.96 - ease * 0.46;
+                    state.posY = 0.72;
+                    state.scale = 1.0;
+                } else if (state.moveDir === 'east') {
+                    state.posX = 0.04 + ease * 0.46;
+                    state.posY = 0.72;
+                    state.scale = 1.0;
+                }
+
+                if (t >= 1) {
+                    state.phase = 'idle';
+                    state.facing = 'front';
+                    state.posX = 0.5;
+                    state.posY = 0.72;
+                    state.scale = 1.0;
+                    stopFootsteps();
+                    updateDirectionButtons();
+                }
+            }
+        }
+
+        // Main Animation Loop
+        function gameLoop(now) {
+            state.animTime += 0.016;
+            if (state.gameRunning) {
+                updateWalkMotion(now);
+
+                const dpr = window.devicePixelRatio || 1;
+                const w = worldCanvas.width / dpr;
+                const h = worldCanvas.height / dpr;
+
+                worldCtx.save();
+                worldCtx.scale(dpr, dpr);
+                drawStorybookScene(worldCtx, w, h, state.x, state.y, state.animTime);
+
+                const baseScale = Math.min(w, h) / 360;
+                drawPrincess(
+                    worldCtx,
+                    state.posX * w,
+                    state.posY * h,
+                    baseScale * state.scale,
+                    state.princessColor,
+                    state.facing,
+                    state.phase !== 'idle',
+                    state.animTime
+                );
+                worldCtx.restore();
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ==========================================
+        // 7. 11×11 KINGDOM MINI-MAP MODAL
+        // ==========================================
+        const mapModal = document.getElementById('map-modal');
+        const mapGrid = document.getElementById('map-grid');
+
+        const BIOME_MAP_COLORS = {
+            castle:  'bg-purple-400',
+            forest:  'bg-emerald-600',
+            hills:   'bg-lime-400',
+            river:   'bg-sky-400',
+            village: 'bg-amber-400',
+            ridge:   'bg-indigo-500',
+            meadow:  'bg-emerald-300'
+        };
+
+        function renderKingdomMap() {
+            mapGrid.innerHTML = '';
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const tile = getTileInfo(x, y);
+                    const isHere = x === state.x && y === state.y;
+                    const isVisited = state.visited.has(`${x},${y}`);
+
+                    const cell = document.createElement('div');
+                    const colorCls = BIOME_MAP_COLORS[tile.biome] || 'bg-emerald-300';
+                    cell.className = `rounded-[4px] flex items-center justify-center text-[10px] leading-none ${colorCls} ${isVisited ? 'opacity-100' : 'opacity-45'} ${isHere ? 'ring-2 ring-white scale-110 z-10 shadow' : ''}`;
+                    if (isHere) {
+                        cell.textContent = '👑';
+                    } else if (tile.isLandmark) {
+                        cell.textContent = tile.icon;
+                    }
+                    mapGrid.appendChild(cell);
+                }
+            }
+        }
+
+        // ==========================================
+        // 8. FULLSCREEN, LANDSCAPE & EVENT WIRING
+        // ==========================================
+        async function enterFullscreenAndLandscape() {
+            try {
+                const el = document.documentElement;
+                if (!document.fullscreenElement && el.requestFullscreen) {
+                    await el.requestFullscreen();
+                } else if (el.webkitRequestFullscreen) {
+                    el.webkitRequestFullscreen();
+                }
+            } catch {}
+            try {
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape');
+                }
+            } catch {}
+        }
+
+        const pickBlue = document.getElementById('pick-blue');
+        const pickPink = document.getElementById('pick-pink');
+        pickBlue.addEventListener('click', () => {
+            playUiPop(540);
+            state.princessColor = 'blue';
+            pickBlue.classList.add('selected');
+            pickPink.classList.remove('selected');
+        });
+        pickPink.addEventListener('click', () => {
+            playUiPop(620);
+            state.princessColor = 'pink';
+            pickPink.classList.add('selected');
+            pickBlue.classList.remove('selected');
+        });
+
+        document.getElementById('btn-start-game').addEventListener('click', async () => {
+            ensureAudio();
+            playMagicChime();
+            await enterFullscreenAndLandscape();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-shell').classList.remove('hidden');
+            state.gameRunning = true;
+            resizeWorldCanvas();
+            updateLocationRibbon();
+            updateDirectionButtons();
+        });
+
+        document.getElementById('btn-home-menu').addEventListener('click', () => {
+            playUiPop(420);
+            state.gameRunning = false;
+            stopFootsteps();
+            document.getElementById('game-shell').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-fullscreen').addEventListener('click', async () => {
+            if (document.fullscreenElement) {
+                try { await document.exitFullscreen(); } catch {}
+            } else {
+                await enterFullscreenAndLandscape();
+            }
+        });
+
+        document.getElementById('btn-map').addEventListener('click', () => {
+            playUiPop(520);
+            renderKingdomMap();
+            mapModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-map-close').addEventListener('click', () => {
+            playUiPop(400);
+            mapModal.classList.add('hidden');
+        });
+
+        document.getElementById('mute-btn').addEventListener('click', () => {
+            state.isMuted = !state.isMuted;
+            document.getElementById('mute-btn').textContent = state.isMuted ? '🔇' : '🔊';
+        });
+
+        Object.entries(dirButtons).forEach(([dir, btn]) => {
+            btn.addEventListener('click', () => walkInDirection(dir));
+        });
+
+        // Keyboard arrow support too (handy for desktop testing)
+        window.addEventListener('keydown', (e) => {
+            if (!state.gameRunning || !mapModal.classList.contains('hidden')) return;
+            if (e.key === 'ArrowUp')    walkInDirection('north');
+            if (e.key === 'ArrowDown')  walkInDirection('south');
+            if (e.key === 'ArrowLeft')  walkInDirection('west');
+            if (e.key === 'ArrowRight') walkInDirection('east');
+        });
+
+        // Boot
+        renderMenuPreviews();
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>

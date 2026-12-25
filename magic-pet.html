@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Magic Pet! 🐾 Virtual Buddy</title>
+    <title>Magic Pet! 🐾 Spinning Plates Pet Park</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -21,43 +21,43 @@
             height: 100dvh;
             overflow: hidden;
             font-family: 'Fredoka', sans-serif;
-            background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 52%, #86efac 52%, #4ade80 100%);
+            background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #86efac 50%, #4ade80 100%);
         }
 
         .squish-btn {
             transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
         }
         .squish-btn:active {
-            transform: scale(0.86);
+            transform: scale(0.88);
         }
 
         @keyframes idleBob {
             0%, 100% { transform: translateY(0px) scale(1); }
-            50% { transform: translateY(-7px) scale(1.015); }
+            50% { transform: translateY(-6px) scale(1.015); }
         }
         .pet-idle {
-            animation: idleBob 2.4s ease-in-out infinite;
+            animation: idleBob 2.2s ease-in-out infinite;
         }
 
         @keyframes happyJump {
             0%, 100% { transform: translateY(0) scale(1, 1); }
-            25% { transform: translateY(-28px) scale(0.95, 1.07); }
+            25% { transform: translateY(-24px) scale(0.95, 1.07); }
             50% { transform: translateY(0) scale(1.07, 0.93); }
-            75% { transform: translateY(-16px) scale(0.97, 1.04); }
+            75% { transform: translateY(-14px) scale(0.97, 1.04); }
         }
         .pet-jump {
-            animation: happyJump 0.7s ease-in-out;
+            animation: happyJump 0.65s ease-in-out;
         }
 
         @keyframes exerciseZoom {
             0%, 100% { transform: translateX(0) translateY(0) rotate(0deg); }
-            20% { transform: translateX(-28px) translateY(-16px) rotate(-8deg); }
-            40% { transform: translateX(28px) translateY(-18px) rotate(8deg); }
-            60% { transform: translateX(-22px) translateY(-14px) rotate(-6deg); }
-            80% { transform: translateX(22px) translateY(-14px) rotate(6deg); }
+            20% { transform: translateX(-22px) translateY(-14px) rotate(-8deg); }
+            40% { transform: translateX(22px) translateY(-16px) rotate(8deg); }
+            60% { transform: translateX(-18px) translateY(-12px) rotate(-6deg); }
+            80% { transform: translateX(18px) translateY(-12px) rotate(6deg); }
         }
         .pet-exercise {
-            animation: exerciseZoom 0.95s ease-in-out;
+            animation: exerciseZoom 0.9s ease-in-out;
         }
 
         @keyframes chompWiggle {
@@ -72,36 +72,35 @@
 
         @keyframes sadShiver {
             0%, 100% { transform: translateY(4px) rotate(0deg); }
-            30% { transform: translateY(5px) rotate(-1.5deg); }
-            70% { transform: translateY(5px) rotate(1.5deg); }
+            30% { transform: translateY(5px) rotate(-1.8deg); }
+            70% { transform: translateY(5px) rotate(1.8deg); }
         }
         .pet-sad {
-            animation: sadShiver 2.6s ease-in-out infinite;
+            animation: sadShiver 2.0s ease-in-out infinite;
         }
 
         @keyframes urgentPulse {
             0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85); }
-            50% { transform: scale(1.08); box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+            50% { transform: scale(1.07); box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
         }
         .btn-urgent {
-            animation: urgentPulse 1.1s ease-in-out infinite;
+            animation: urgentPulse 1.0s ease-in-out infinite;
         }
 
         @keyframes poopWobble {
-            0%, 100% { transform: rotate(-4deg) scale(1); }
-            50% { transform: rotate(4deg) scale(1.06); }
+            0%, 100% { transform: rotate(-5deg) scale(1); }
+            50% { transform: rotate(5deg) scale(1.08); }
         }
         .poop-wobble {
-            animation: poopWobble 1.6s ease-in-out infinite;
+            animation: poopWobble 1.4s ease-in-out infinite;
         }
 
-        @keyframes bubblePop {
-            0% { transform: translate(-50%, 8px) scale(0.75); opacity: 0; }
-            65% { transform: translate(-50%, -2px) scale(1.05); opacity: 1; }
-            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+        @keyframes selectBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
         }
-        .bubble-pop {
-            animation: bubblePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        .select-pointer {
+            animation: selectBounce 1.1s ease-in-out infinite;
         }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -112,211 +111,262 @@
         }
     </style>
 </head>
-<body class="relative w-full h-[100dvh] flex flex-col justify-between overflow-hidden">
+<body class="relative w-full h-[100dvh] overflow-hidden">
 
-    <!-- Particle Effects Canvas (Hearts, Sparkles, Bubbles, Food Crumbs) -->
-    <canvas id="fx-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+    <!-- Particle Effects Canvas -->
+    <canvas id="fx-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
 
-    <!-- Decorative Sky Clouds & Sun -->
-    <div class="fixed inset-x-0 top-0 h-[52%] pointer-events-none overflow-hidden z-0">
-        <div class="absolute top-6 right-8 w-16 h-16 rounded-full bg-yellow-300 shadow-[0_0_35px_rgba(253,224,71,0.9)] opacity-90"></div>
-        <div class="absolute top-14 left-6 text-5xl opacity-80">☁️</div>
-        <div class="absolute top-24 right-24 text-4xl opacity-70">☁️</div>
-        <div class="absolute bottom-2 left-4 text-3xl opacity-85">🌸</div>
-        <div class="absolute bottom-3 right-6 text-3xl opacity-85">🌼</div>
+    <!-- Decorative Sky & Meadow -->
+    <div class="fixed inset-x-0 top-0 h-[50%] pointer-events-none overflow-hidden z-0">
+        <div class="absolute top-4 right-10 w-14 h-14 rounded-full bg-yellow-300 shadow-[0_0_30px_rgba(253,224,71,0.9)] opacity-90"></div>
+        <div class="absolute top-6 left-12 text-4xl opacity-80">☁️</div>
+        <div class="absolute top-12 left-1/3 text-3xl opacity-70">☁️</div>
+        <div class="absolute top-10 right-1/4 text-4xl opacity-75">☁️</div>
     </div>
 
-    <!-- 1. TOP HUD BAR -->
-    <header class="relative z-20 p-3 sm:p-4 flex items-start justify-between gap-2">
-        <!-- Left: Back + Pet Selector Pills -->
-        <div class="flex items-center gap-2">
-            <a href="index.html" aria-label="Back to Menu" class="squish-btn w-10 h-10 rounded-full bg-white/90 border-2 border-sky-200 shadow-md flex items-center justify-center text-lg font-bold text-purple-700">
-                ←
-            </a>
-            <!-- 3-Pet Switcher: Dog, Cat, Pig -->
-            <div class="flex items-center gap-1 bg-white/90 backdrop-blur-md p-1 rounded-full border-4 border-white shadow-lg">
-                <button data-pet="dog" class="pet-select-btn squish-btn w-10 h-10 rounded-full flex items-center justify-center text-2xl bg-amber-300 shadow" title="Puppy">🐶</button>
-                <button data-pet="cat" class="pet-select-btn squish-btn w-10 h-10 rounded-full flex items-center justify-center text-2xl opacity-70" title="Kitty">🐱</button>
-                <button data-pet="pig" class="pet-select-btn squish-btn w-10 h-10 rounded-full flex items-center justify-center text-2xl opacity-70" title="Piggy">🐷</button>
-            </div>
-        </div>
+    <!-- ========================================== -->
+    <!-- 0. HOLDING MAIN MENU (FULLSCREEN + LANDSCAPE LAUNCHER) -->
+    <!-- ========================================== -->
+    <div id="start-screen" class="fixed inset-0 z-40 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-sky-400/95 via-sky-300/95 to-emerald-400/95 backdrop-blur-sm">
+        <a href="index.html" class="squish-btn absolute top-3 left-3 h-10 px-3.5 rounded-full bg-white/90 border-2 border-sky-200 shadow-md flex items-center gap-1.5 text-sm font-bold text-purple-700">
+            ← Menu
+        </a>
 
-        <!-- Right: Mood Pill + Mute -->
-        <div class="flex items-center gap-1.5">
-            <div id="mood-badge" class="flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full border-4 border-emerald-300 shadow-lg">
-                <span id="mood-emoji" class="text-xl leading-none">🤩</span>
-                <span id="mood-label" class="text-xs sm:text-sm font-bold text-emerald-700 leading-none">Very Happy!</span>
+        <div class="bg-white/95 backdrop-blur-md rounded-[2.2rem] border-4 border-white shadow-2xl px-6 py-5 sm:px-10 sm:py-7 max-w-lg w-full text-center flex flex-col items-center gap-3">
+            <div class="flex items-center justify-center gap-4 text-5xl sm:text-6xl drop-shadow">
+                <span class="pet-idle" style="animation-delay: 0s;">🐶</span>
+                <span class="pet-idle" style="animation-delay: 0.35s;">🐱</span>
+                <span class="pet-idle" style="animation-delay: 0.7s;">🐷</span>
             </div>
-            <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn w-10 h-10 rounded-full bg-white/90 border-2 border-purple-200 shadow-md flex items-center justify-center text-lg">
+
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-purple-800 tracking-tight leading-tight">
+                    Magic Pet Park! 🐾
+                </h1>
+                <p class="text-sm sm:text-base text-purple-600 font-medium mt-1">
+                    Keep Puppy, Kitty &amp; Piggy happy at the same time! Tap a pet to feed, clean, play &amp; dress them up.
+                </p>
+            </div>
+
+            <button id="btn-start-game" class="squish-btn mt-1 w-full max-w-xs py-3.5 px-6 rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-500 text-white font-bold text-xl sm:text-2xl border-4 border-white shadow-xl flex items-center justify-center gap-2">
+                <span>▶</span>
+                <span>START &amp; FULLSCREEN</span>
+            </button>
+
+            <span class="text-[11px] font-semibold text-purple-400">
+                Best played sideways (Landscape) • Turns Fullscreen ON
+            </span>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN LANDSCAPE GAME SHELL -->
+    <!-- ========================================== -->
+    <div id="game-shell" class="hidden relative z-10 w-full h-[100dvh] flex flex-col justify-between">
+
+        <!-- 1. COMPACT TOP HUD BAR (Back/FS + Selected Pet Stats + Mute) -->
+        <header class="relative z-20 px-3 pt-2 pb-1 flex items-center justify-between gap-2">
+            <!-- Left: Back to Holding Menu + Fullscreen Toggle -->
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button id="btn-home-menu" aria-label="Main Menu" class="squish-btn w-9 h-9 rounded-full bg-white/90 border-2 border-sky-200 shadow flex items-center justify-center text-base font-bold text-purple-700">
+                    🏠
+                </button>
+                <button id="btn-fullscreen" aria-label="Toggle Fullscreen" class="squish-btn w-9 h-9 rounded-full bg-white/90 border-2 border-sky-200 shadow flex items-center justify-center text-base font-bold text-purple-700" title="Fullscreen">
+                    ⛶
+                </button>
+            </div>
+
+            <!-- Center: Selected Pet Info + 3 Care Bars -->
+            <div class="flex-1 max-w-2xl bg-white/92 backdrop-blur-md rounded-2xl px-3 py-1.5 shadow-lg border-2 border-white flex items-center gap-3">
+                <!-- Selected Pet Identity & Mood -->
+                <div class="flex items-center gap-2 flex-shrink-0 border-r-2 border-purple-100 pr-3">
+                    <span id="hud-pet-emoji" class="text-2xl leading-none">🐶</span>
+                    <div class="leading-tight">
+                        <div class="flex items-center gap-1">
+                            <span id="hud-pet-name" class="text-sm font-bold text-purple-800">Puppy</span>
+                            <span id="hud-mood-emoji" class="text-base leading-none">🤩</span>
+                        </div>
+                        <div id="hud-mood-label" class="text-[10px] font-bold text-emerald-600">Very Happy!</div>
+                    </div>
+                </div>
+
+                <!-- 3 Stat Bars for Selected Pet -->
+                <div class="flex-1 grid grid-cols-3 gap-2.5">
+                    <div class="flex flex-col gap-0.5">
+                        <div class="flex items-center justify-between text-[10px] font-bold text-orange-700">
+                            <span>🍎 Tummy</span>
+                            <span id="bar-hunger-txt">90%</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-orange-100 overflow-hidden">
+                            <div id="bar-hunger" class="h-full rounded-full bg-gradient-to-r from-orange-400 to-amber-400 transition-all duration-300" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <div class="flex items-center justify-between text-[10px] font-bold text-sky-700">
+                            <span>🎾 Fun</span>
+                            <span id="bar-fun-txt">90%</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-sky-100 overflow-hidden">
+                            <div id="bar-fun" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 transition-all duration-300" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <div class="flex items-center justify-between text-[10px] font-bold text-emerald-700">
+                            <span>✨ Clean</span>
+                            <span id="bar-clean-txt">100%</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-emerald-100 overflow-hidden">
+                            <div id="bar-clean" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-300" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Mute -->
+            <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn flex-shrink-0 w-9 h-9 rounded-full bg-white/90 border-2 border-purple-200 shadow flex items-center justify-center text-base">
                 🔊
             </button>
-        </div>
-    </header>
+        </header>
 
-    <!-- 1B. SIMPLE VISUAL CARE BARS -->
-    <div class="relative z-20 mx-auto w-[92%] max-w-md bg-white/85 backdrop-blur-md rounded-2xl px-3 py-2 shadow-md border-2 border-white grid grid-cols-3 gap-2.5">
-        <div class="flex flex-col gap-1">
-            <div class="flex items-center justify-between text-[11px] font-bold text-orange-700">
-                <span>🍎 Tummy</span>
-                <span id="bar-hunger-txt">90%</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-orange-100 overflow-hidden">
-                <div id="bar-hunger" class="h-full rounded-full bg-gradient-to-r from-orange-400 to-amber-400 transition-all duration-300" style="width: 90%"></div>
-            </div>
-        </div>
-        <div class="flex flex-col gap-1">
-            <div class="flex items-center justify-between text-[11px] font-bold text-sky-700">
-                <span>🎾 Fun</span>
-                <span id="bar-fun-txt">90%</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-sky-100 overflow-hidden">
-                <div id="bar-fun" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 transition-all duration-300" style="width: 90%"></div>
-            </div>
-        </div>
-        <div class="flex flex-col gap-1">
-            <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700">
-                <span>✨ Clean</span>
-                <span id="bar-clean-txt">100%</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-emerald-100 overflow-hidden">
-                <div id="bar-clean" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-300" style="width: 100%"></div>
-            </div>
-        </div>
-    </div>
+        <!-- 2. WIDE LANDSCAPE PET PARK (ALL 3 PETS ON SCREEN AT ONCE!) -->
+        <main class="relative z-10 flex-1 min-h-0 px-3 sm:px-6 flex items-end justify-around gap-2 pb-2">
 
-    <!-- 2. PET PLAYGROUND STAGE -->
-    <main class="relative z-10 flex-1 flex flex-col items-center justify-center min-h-0 px-4">
-
-        <!-- Speech / Reaction Bubble -->
-        <div id="speech-bubble" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-white px-4 py-2 rounded-3xl border-4 border-pink-200 shadow-xl text-purple-800 font-bold text-sm sm:text-base whitespace-nowrap">
-            Yay! I love treats! 💖
-        </div>
-
-        <!-- Pet + Toilet Mess Container -->
-        <div class="relative flex items-end justify-center w-full max-w-xs h-64 sm:h-72">
-
-            <!-- Ground Shadow -->
-            <div class="absolute bottom-4 w-44 h-8 rounded-full bg-emerald-800/20 blur-[2px]"></div>
-
-            <!-- Interactive SVG Pet (Tap to cuddle!) -->
-            <button id="pet-stage-btn" aria-label="Pet your buddy" class="relative z-10 bg-transparent border-0 p-0 cursor-pointer focus:outline-none">
-                <div id="pet-anim-wrap" class="pet-idle w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
-                    <svg id="pet-svg" viewBox="0 0 240 240" class="w-full h-full drop-shadow-xl overflow-visible"></svg>
+            <!-- PET SLOT 1: DOG -->
+            <div id="slot-dog" data-pet-slot="dog" class="pet-slot relative flex-1 max-w-[230px] h-full flex flex-col items-center justify-end cursor-pointer">
+                <!-- Speech Bubble -->
+                <div id="speech-dog" class="hidden absolute top-1 z-30 bg-white px-2.5 py-1 rounded-2xl border-2 border-pink-300 shadow-lg text-purple-800 font-bold text-xs whitespace-nowrap"></div>
+                <!-- Selected Pointer & Mood Pill -->
+                <div class="flex items-center gap-1 mb-0.5 z-20">
+                    <span id="ptr-dog" class="select-pointer text-base leading-none">👇</span>
+                    <span id="mini-mood-dog" class="bg-white/90 px-2 py-0.5 rounded-full text-[11px] font-bold text-emerald-700 border-2 border-emerald-300 shadow-sm">🤩</span>
+                    <span id="pace-dog" class="hidden sm:inline-block bg-slate-900/50 text-white px-1.5 py-0.5 rounded-full text-[9px] font-bold"></span>
                 </div>
-            </button>
-
-            <!-- Floating Toy / Prop during Play, Feed, Treat -->
-            <div id="action-prop" class="hidden absolute bottom-16 right-4 z-20 text-5xl drop-shadow-lg pointer-events-none"></div>
-
-            <!-- Potty / Toilet Messes (Tap mess directly OR press Clean button!) -->
-            <div id="mess-container" class="absolute bottom-5 left-2 right-2 flex items-end justify-between pointer-events-none z-20">
-                <!-- Poop icons injected dynamically -->
+                <!-- Pet SVG Wrapper -->
+                <div class="relative w-full flex items-end justify-center">
+                    <div id="ring-dog" class="absolute bottom-1 w-32 sm:w-40 h-7 rounded-full border-4 border-yellow-300 bg-yellow-200/35 shadow-[0_0_16px_rgba(253,224,71,0.8)] transition-all"></div>
+                    <div id="anim-dog" class="pet-idle relative z-10 w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 flex items-center justify-center">
+                        <svg id="svg-dog" viewBox="0 0 240 240" class="w-full h-full drop-shadow-xl overflow-visible"></svg>
+                    </div>
+                    <div id="prop-dog" class="hidden absolute bottom-10 right-2 z-20 text-3xl sm:text-4xl pointer-events-none"></div>
+                    <div id="mess-dog" class="absolute bottom-1 left-1 right-1 flex justify-between pointer-events-none z-20"></div>
+                </div>
             </div>
-        </div>
-    </main>
 
-    <!-- 3. WARDROBE / GIFT DRAWER (Toggleable) -->
-    <div id="wardrobe-drawer" class="hidden fixed inset-x-0 bottom-[168px] sm:bottom-[178px] z-30 mx-auto w-[94%] max-w-md bg-white/95 backdrop-blur-md rounded-3xl p-3 border-4 border-fuchsia-300 shadow-2xl">
-        <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-sm font-bold text-purple-800">🎁 Gifts, Grooming &amp; Outfits!</span>
-            <div class="flex items-center gap-1.5">
-                <button id="mystery-gift-btn" class="squish-btn px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-white text-xs font-bold shadow">
-                    🎁 Surprise Gift!
-                </button>
-                <button id="wardrobe-close-btn" class="squish-btn w-7 h-7 rounded-full bg-purple-100 text-purple-700 font-bold text-sm flex items-center justify-center">
-                    ✕
-                </button>
+            <!-- PET SLOT 2: CAT -->
+            <div id="slot-cat" data-pet-slot="cat" class="pet-slot relative flex-1 max-w-[230px] h-full flex flex-col items-center justify-end cursor-pointer">
+                <div id="speech-cat" class="hidden absolute top-1 z-30 bg-white px-2.5 py-1 rounded-2xl border-2 border-pink-300 shadow-lg text-purple-800 font-bold text-xs whitespace-nowrap"></div>
+                <div class="flex items-center gap-1 mb-0.5 z-20">
+                    <span id="ptr-cat" class="select-pointer hidden text-base leading-none">👇</span>
+                    <span id="mini-mood-cat" class="bg-white/90 px-2 py-0.5 rounded-full text-[11px] font-bold text-emerald-700 border-2 border-emerald-300 shadow-sm">🤩</span>
+                    <span id="pace-cat" class="hidden sm:inline-block bg-slate-900/50 text-white px-1.5 py-0.5 rounded-full text-[9px] font-bold"></span>
+                </div>
+                <div class="relative w-full flex items-end justify-center">
+                    <div id="ring-cat" class="absolute bottom-1 w-32 sm:w-40 h-7 rounded-full bg-emerald-900/15 transition-all"></div>
+                    <div id="anim-cat" class="pet-idle relative z-10 w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 flex items-center justify-center" style="animation-delay: 0.4s;">
+                        <svg id="svg-cat" viewBox="0 0 240 240" class="w-full h-full drop-shadow-xl overflow-visible"></svg>
+                    </div>
+                    <div id="prop-cat" class="hidden absolute bottom-10 right-2 z-20 text-3xl sm:text-4xl pointer-events-none"></div>
+                    <div id="mess-cat" class="absolute bottom-1 left-1 right-1 flex justify-between pointer-events-none z-20"></div>
+                </div>
             </div>
+
+            <!-- PET SLOT 3: PIG -->
+            <div id="slot-pig" data-pet-slot="pig" class="pet-slot relative flex-1 max-w-[230px] h-full flex flex-col items-center justify-end cursor-pointer">
+                <div id="speech-pig" class="hidden absolute top-1 z-30 bg-white px-2.5 py-1 rounded-2xl border-2 border-pink-300 shadow-lg text-purple-800 font-bold text-xs whitespace-nowrap"></div>
+                <div class="flex items-center gap-1 mb-0.5 z-20">
+                    <span id="ptr-pig" class="select-pointer hidden text-base leading-none">👇</span>
+                    <span id="mini-mood-pig" class="bg-white/90 px-2 py-0.5 rounded-full text-[11px] font-bold text-emerald-700 border-2 border-emerald-300 shadow-sm">🤩</span>
+                    <span id="pace-pig" class="hidden sm:inline-block bg-slate-900/50 text-white px-1.5 py-0.5 rounded-full text-[9px] font-bold"></span>
+                </div>
+                <div class="relative w-full flex items-end justify-center">
+                    <div id="ring-pig" class="absolute bottom-1 w-32 sm:w-40 h-7 rounded-full bg-emerald-900/15 transition-all"></div>
+                    <div id="anim-pig" class="pet-idle relative z-10 w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 flex items-center justify-center" style="animation-delay: 0.8s;">
+                        <svg id="svg-pig" viewBox="0 0 240 240" class="w-full h-full drop-shadow-xl overflow-visible"></svg>
+                    </div>
+                    <div id="prop-pig" class="hidden absolute bottom-10 right-2 z-20 text-3xl sm:text-4xl pointer-events-none"></div>
+                    <div id="mess-pig" class="absolute bottom-1 left-1 right-1 flex justify-between pointer-events-none z-20"></div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- 3. WARDROBE / GIFT DRAWER -->
+        <div id="wardrobe-drawer" class="hidden fixed inset-x-0 bottom-[78px] z-30 mx-auto w-[92%] max-w-xl bg-white/95 backdrop-blur-md rounded-3xl p-2.5 border-4 border-fuchsia-300 shadow-2xl">
+            <div class="flex items-center justify-between mb-1.5 px-1">
+                <span id="wardrobe-title" class="text-xs sm:text-sm font-bold text-purple-800">🎁 Gifts &amp; Outfits for Puppy</span>
+                <div class="flex items-center gap-1.5">
+                    <button id="mystery-gift-btn" class="squish-btn px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-white text-xs font-bold shadow">
+                        🎁 Surprise Gift!
+                    </button>
+                    <button id="wardrobe-close-btn" class="squish-btn w-7 h-7 rounded-full bg-purple-100 text-purple-700 font-bold text-sm flex items-center justify-center">
+                        ✕
+                    </button>
+                </div>
+            </div>
+            <div id="outfit-tray" class="tray-scroll flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 px-0.5"></div>
         </div>
-        <div id="outfit-tray" class="tray-scroll flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
-            <!-- Outfits injected by JS -->
-        </div>
+
+        <!-- 4. SINGLE-ROW LANDSCAPE CARE DOCK (6 BIG BUTTONS) -->
+        <footer class="relative z-20 px-3 pb-2.5 pt-1.5 bg-gradient-to-t from-emerald-800/80 via-emerald-700/45 to-transparent">
+            <div class="mx-auto max-w-2xl grid grid-cols-6 gap-2">
+
+                <button id="btn-feed" class="squish-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-gradient-to-b from-orange-300 to-orange-500 border-3 border-white shadow-lg text-white">
+                    <span id="feed-emoji" class="text-2xl leading-none">🦴</span>
+                    <span class="text-[11px] font-bold mt-0.5 leading-none">Feed</span>
+                </button>
+
+                <button id="btn-clean" class="squish-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-gradient-to-b from-cyan-300 to-teal-500 border-3 border-white shadow-lg text-white">
+                    <span class="text-2xl leading-none">🧹</span>
+                    <span id="clean-label" class="text-[11px] font-bold mt-0.5 leading-none">Clean</span>
+                </button>
+
+                <button id="btn-play" class="squish-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-gradient-to-b from-sky-300 to-blue-500 border-3 border-white shadow-lg text-white">
+                    <span id="play-emoji" class="text-2xl leading-none">🎾</span>
+                    <span class="text-[11px] font-bold mt-0.5 leading-none">Play</span>
+                </button>
+
+                <button id="btn-treat" class="squish-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-gradient-to-b from-pink-300 to-rose-500 border-3 border-white shadow-lg text-white">
+                    <span class="text-2xl leading-none">🧁</span>
+                    <span class="text-[11px] font-bold mt-0.5 leading-none">Treat</span>
+                </button>
+
+                <button id="btn-exercise" class="squish-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-gradient-to-b from-lime-300 to-emerald-500 border-3 border-white shadow-lg text-white">
+                    <span class="text-2xl leading-none">🏃</span>
+                    <span class="text-[11px] font-bold mt-0.5 leading-none">Exercise</span>
+                </button>
+
+                <button id="btn-outfits" class="squish-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-gradient-to-b from-fuchsia-300 to-purple-500 border-3 border-white shadow-lg text-white">
+                    <span class="text-2xl leading-none">🎁</span>
+                    <span class="text-[11px] font-bold mt-0.5 leading-none">Outfits</span>
+                </button>
+
+            </div>
+        </footer>
     </div>
-
-    <!-- 4. BOTTOM TODDLER CARE CONTROLS DOCK -->
-    <footer class="relative z-20 pb-4 pt-2 px-3 bg-gradient-to-t from-emerald-700/85 via-emerald-600/55 to-transparent">
-        <div class="mx-auto max-w-md grid grid-cols-3 gap-2.5">
-
-            <!-- Feed -->
-            <button id="btn-feed" class="squish-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-3xl bg-gradient-to-b from-orange-300 to-orange-500 border-4 border-white shadow-lg text-white">
-                <span id="feed-emoji" class="text-3xl leading-none drop-shadow-sm">🦴</span>
-                <span class="text-xs font-bold mt-1 drop-shadow-sm">Feed</span>
-            </button>
-
-            <!-- Clean / Toilet -->
-            <button id="btn-clean" class="squish-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-3xl bg-gradient-to-b from-cyan-300 to-teal-500 border-4 border-white shadow-lg text-white">
-                <span class="text-3xl leading-none drop-shadow-sm">🧹</span>
-                <span id="clean-label" class="text-xs font-bold mt-1 drop-shadow-sm">Clean</span>
-            </button>
-
-            <!-- Play -->
-            <button id="btn-play" class="squish-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-3xl bg-gradient-to-b from-sky-300 to-blue-500 border-4 border-white shadow-lg text-white">
-                <span id="play-emoji" class="text-3xl leading-none drop-shadow-sm">🎾</span>
-                <span class="text-xs font-bold mt-1 drop-shadow-sm">Play</span>
-            </button>
-
-            <!-- Special Treat -->
-            <button id="btn-treat" class="squish-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-3xl bg-gradient-to-b from-pink-300 to-rose-500 border-4 border-white shadow-lg text-white">
-                <span class="text-3xl leading-none drop-shadow-sm">🧁</span>
-                <span class="text-xs font-bold mt-1 drop-shadow-sm">Treat</span>
-            </button>
-
-            <!-- Exercise -->
-            <button id="btn-exercise" class="squish-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-3xl bg-gradient-to-b from-lime-300 to-emerald-500 border-4 border-white shadow-lg text-white">
-                <span class="text-3xl leading-none drop-shadow-sm">🏃</span>
-                <span class="text-xs font-bold mt-1 drop-shadow-sm">Exercise</span>
-            </button>
-
-            <!-- Gifts & Outfits / Groom -->
-            <button id="btn-outfits" class="squish-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-3xl bg-gradient-to-b from-fuchsia-300 to-purple-500 border-4 border-white shadow-lg text-white">
-                <span class="text-3xl leading-none drop-shadow-sm">🎁</span>
-                <span class="text-xs font-bold mt-1 drop-shadow-sm">Outfits</span>
-            </button>
-
-        </div>
-    </footer>
 
     <script>
         /**
-         * MAGIC PET! — Toddler-Friendly Virtual Pet (Dog, Cat, Pig)
-         * - 5 Moods: Very Happy -> Happy -> Average -> Sad -> Very Sad (never dies!)
-         * - Potty / Toilet messes appear periodically & after meals; cleaning boosts happiness!
-         * - Feed, Special Treat, Play, Exercise, Cuddle, Brush/Groom, Gifts & Outfits.
-         * - Saves pet progress gently in localStorage so her buddy remembers its outfit.
+         * MAGIC PET PARK! — Landscape Spinning-Plates Virtual Pet Game
+         * - Holding Menu with Start button -> Fullscreen + Landscape orientation lock
+         * - All 3 pets (Dog, Cat, Pig) live on screen simultaneously
+         * - Irregular, rotating depletion speeds (Slow / Medium / Fast / Very Fast) per pet
          */
 
-        const STORAGE_KEY = 'magic_pet_buddy_v1';
+        const STORAGE_KEY = 'magic_pet_park_v2';
+        const PET_IDS = ['dog', 'cat', 'pig'];
 
         const PET_TYPES = {
             dog: {
-                name: 'Puppy',
-                emoji: '🐶',
-                foodEmoji: '🦴',
-                playEmoji: '🎾',
-                bodyColor: '#d99b52',
-                bellyColor: '#f6d8ad',
-                earColor: '#9c622a',
-                noseColor: '#3b2414'
+                name: 'Puppy', emoji: '🐶', foodEmoji: '🦴', playEmoji: '🎾',
+                bodyColor: '#d99b52', bellyColor: '#f6d8ad', earColor: '#9c622a', noseColor: '#3b2414'
             },
             cat: {
-                name: 'Kitty',
-                emoji: '🐱',
-                foodEmoji: '🐟',
-                playEmoji: '🧶',
-                bodyColor: '#fca5a5',
-                bellyColor: '#fff1f2',
-                earColor: '#fb7185',
-                noseColor: '#f43f5e'
+                name: 'Kitty', emoji: '🐱', foodEmoji: '🐟', playEmoji: '🧶',
+                bodyColor: '#fca5a5', bellyColor: '#fff1f2', earColor: '#fb7185', noseColor: '#f43f5e'
             },
             pig: {
-                name: 'Piggy',
-                emoji: '🐷',
-                foodEmoji: '🍎',
-                playEmoji: '🫧',
-                bodyColor: '#f9a8d4',
-                bellyColor: '#fce7f3',
-                earColor: '#f472b6',
-                noseColor: '#ec4899'
+                name: 'Piggy', emoji: '🐷', foodEmoji: '🍎', playEmoji: '🫧',
+                bodyColor: '#f9a8d4', bellyColor: '#fce7f3', earColor: '#f472b6', noseColor: '#ec4899'
             }
         };
 
@@ -331,7 +381,14 @@
             { id: 'brush',  name: 'Brush!',  emoji: '🪮', isAction: true }
         ];
 
-        // Mood tiers (5 levels: Very Happy -> Happy -> Average -> Sad -> Very Sad)
+        // Irregular spinning-plates depletion speeds per pet
+        const PACE_TIERS = [
+            { id: 'slow',      label: '🐢', mult: 0.45 },
+            { id: 'medium',    label: '🚶', mult: 1.15 },
+            { id: 'fast',      label: '🏃', mult: 2.10 },
+            { id: 'very_fast', label: '⚡', mult: 3.30 }
+        ];
+
         function getMoodInfo(score) {
             if (score >= 80) return { id: 'very_happy', label: 'Very Happy!', emoji: '🤩', border: 'border-emerald-300', text: 'text-emerald-700' };
             if (score >= 60) return { id: 'happy',      label: 'Happy',       emoji: '😊', border: 'border-lime-300',    text: 'text-lime-700' };
@@ -340,7 +397,7 @@
             return                 { id: 'very_sad',    label: 'Very Sad',    emoji: '😢', border: 'border-rose-300',    text: 'text-rose-700' };
         }
 
-        function defaultPetStats() {
+        function defaultPetStats(paceIdx = 1) {
             return {
                 hunger: 88,
                 fun: 88,
@@ -348,67 +405,51 @@
                 moodBonus: 8,
                 messCount: 0,
                 outfit: 'none',
-                mealsSincePoop: 0
+                mealsSincePoop: 0,
+                paceIdx,
+                paceUntilMs: Date.now() + 6000 + Math.random() * 8000
             };
         }
 
+        let gameRunning = false;
         let appState = {
-            activePet: 'dog',
+            selectedPet: 'dog',
             isMuted: false,
-            lastTickMs: Date.now(),
             pets: {
-                dog: defaultPetStats(),
-                cat: defaultPetStats(),
-                pig: defaultPetStats()
+                dog: defaultPetStats(0),
+                cat: defaultPetStats(1),
+                pig: defaultPetStats(2)
             }
         };
 
-        // Load saved state & apply gentle offline deterioration if left alone
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && parsed.pets) {
-                        appState = {
-                            ...appState,
-                            ...parsed,
-                            pets: {
-                                dog: { ...defaultPetStats(), ...(parsed.pets.dog || {}) },
-                                cat: { ...defaultPetStats(), ...(parsed.pets.cat || {}) },
-                                pig: { ...defaultPetStats(), ...(parsed.pets.pig || {}) }
-                            }
-                        };
+                        appState.selectedPet = parsed.selectedPet || 'dog';
+                        appState.isMuted = Boolean(parsed.isMuted);
+                        PET_IDS.forEach((id, i) => {
+                            appState.pets[id] = {
+                                ...defaultPetStats(i),
+                                ...(parsed.pets[id] || {}),
+                                paceUntilMs: Date.now() + 5000 + Math.random() * 7000
+                            };
+                        });
                     }
                 }
             } catch {}
-
-            // Gentle offline decay when left alone (e.g. 1 point per ~3 minutes away, max 60 drop)
-            const minsAway = Math.max(0, (Date.now() - (appState.lastTickMs || Date.now())) / 60000);
-            if (minsAway >= 2) {
-                const drop = Math.min(60, Math.floor(minsAway * 0.45));
-                Object.values(appState.pets).forEach(p => {
-                    p.hunger = Math.max(10, p.hunger - drop);
-                    p.fun = Math.max(10, p.fun - drop);
-                    p.moodBonus = Math.max(0, p.moodBonus - Math.floor(drop / 3));
-                    if (minsAway >= 12 && p.messCount === 0) {
-                        p.messCount = 1;
-                        p.clean = Math.max(30, p.clean - 35);
-                    }
-                });
-            }
-            appState.lastTickMs = Date.now();
         }
 
         function saveState() {
-            appState.lastTickMs = Date.now();
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch {}
         }
 
-        function getPet() {
-            return appState.pets[appState.activePet];
+        function getSelectedPet() {
+            return appState.pets[appState.selectedPet];
         }
 
         function computeMoodScore(pet) {
@@ -418,7 +459,7 @@
         }
 
         // ==========================================
-        // 2. WEB AUDIO SYNTHESIZER (CUTE PET SOUNDS)
+        // 2. WEB AUDIO SYNTHESIZER
         // ==========================================
         let audioCtx = null;
         function ensureAudio() {
@@ -447,17 +488,14 @@
             osc.stop(now + dur + 0.02);
         }
 
-        function playPetVoice(petId = appState.activePet) {
+        function playPetVoice(petId) {
             if (petId === 'dog') {
-                // Playful little "arf arf!"
                 playTone(340, 520, 0.09, 'triangle', 0.22, 0);
                 playTone(380, 580, 0.11, 'triangle', 0.22, 0.12);
             } else if (petId === 'cat') {
-                // Sweet "meee-ow!"
                 playTone(620, 920, 0.14, 'sine', 0.18, 0);
                 playTone(920, 540, 0.18, 'sine', 0.16, 0.13);
             } else {
-                // Cute piggy "oink oink!"
                 playTone(210, 320, 0.08, 'sawtooth', 0.12, 0);
                 playTone(230, 350, 0.09, 'sawtooth', 0.12, 0.12);
             }
@@ -485,42 +523,36 @@
         }
 
         // ==========================================
-        // 3. CUSTOM SVG PET RENDERER (DOG, CAT, PIG + 5 MOODS + OUTFITS)
+        // 3. SVG PET RENDERER (FOR EACH OF THE 3 PETS)
         // ==========================================
-        const petSvg = document.getElementById('pet-svg');
-        const petAnimWrap = document.getElementById('pet-anim-wrap');
-
-        function renderPetSVG() {
-            const pet = getPet();
-            const cfg = PET_TYPES[appState.activePet];
+        function renderSinglePetSVG(petId) {
+            const pet = appState.pets[petId];
+            const cfg = PET_TYPES[petId];
             const mood = getMoodInfo(computeMoodScore(pet));
             const isSad = mood.id === 'sad' || mood.id === 'very_sad';
             const isVeryHappy = mood.id === 'very_happy';
 
-            // 1. Cape behind body if wearing Hero Cape
             const capeSvg = pet.outfit === 'cape'
                 ? `<path d="M58 135 Q30 185 42 215 Q120 228 198 215 Q210 185 182 135 Z" fill="#ef4444" stroke="#ffffff" stroke-width="4"/>`
                 : '';
 
-            // 2. Tail behind body
             let tailSvg = '';
-            if (appState.activePet === 'dog') {
+            if (petId === 'dog') {
                 tailSvg = `<path d="M178 168 Q212 148 205 122" fill="none" stroke="${cfg.earColor}" stroke-width="16" stroke-linecap="round"/>`;
-            } else if (appState.activePet === 'cat') {
+            } else if (petId === 'cat') {
                 tailSvg = `<path d="M175 175 Q220 165 210 118 Q205 102 192 108" fill="none" stroke="${cfg.earColor}" stroke-width="13" stroke-linecap="round"/>`;
             } else {
                 tailSvg = `<path d="M180 168 C206 168 208 144 194 146 C182 148 192 164 210 156" fill="none" stroke="${cfg.earColor}" stroke-width="8" stroke-linecap="round"/>`;
             }
 
-            // 3. Ears (droop slightly when sad!)
             let earsSvg = '';
             const earDroop = isSad ? 8 : 0;
-            if (appState.activePet === 'dog') {
+            if (petId === 'dog') {
                 earsSvg = `
                     <ellipse cx="62" cy="${92 + earDroop}" rx="22" ry="38" transform="rotate(18 62 ${92 + earDroop})" fill="${cfg.earColor}" stroke="#fff" stroke-width="4"/>
                     <ellipse cx="178" cy="${92 + earDroop}" rx="22" ry="38" transform="rotate(-18 178 ${92 + earDroop})" fill="${cfg.earColor}" stroke="#fff" stroke-width="4"/>
                 `;
-            } else if (appState.activePet === 'cat') {
+            } else if (petId === 'cat') {
                 earsSvg = `
                     <polygon points="62,88 72,${38 + earDroop} 106,68" fill="${cfg.bodyColor}" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
                     <polygon points="70,80 76,${52 + earDroop} 96,70" fill="#fda4af"/>
@@ -534,7 +566,6 @@
                 `;
             }
 
-            // 4. Eyes (Expressive for all 5 moods)
             let eyesSvg = '';
             if (mood.id === 'very_happy') {
                 eyesSvg = `
@@ -547,10 +578,8 @@
                     <circle cx="91" cy="96" r="4" fill="#fff"/>
                     <circle cx="146" cy="100" r="10" fill="#1e1b4b"/>
                     <circle cx="143" cy="96" r="4" fill="#fff"/>
-                    <!-- Cute tear drops -->
                     <path d="M84 114 Q80 124 86 125 Q92 124 88 114 Z" fill="#38bdf8"/>
                     <path d="M156 114 Q152 124 158 125 Q164 124 160 114 Z" fill="#38bdf8"/>
-                    <!-- Worried brows -->
                     <path d="M82 86 L102 82" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round"/>
                     <path d="M158 86 L138 82" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round"/>
                 `;
@@ -572,18 +601,16 @@
                 `;
             }
 
-            // 5. Nose & Mouth per pet + mood
             let snoutSvg = '';
-            if (appState.activePet === 'pig') {
+            if (petId === 'pig') {
                 snoutSvg = `
                     <ellipse cx="120" cy="118" rx="22" ry="15" fill="#f472b6" stroke="#fff" stroke-width="3"/>
                     <ellipse cx="112" cy="118" rx="4" ry="6" fill="#9d174d"/>
                     <ellipse cx="128" cy="118" rx="4" ry="6" fill="#9d174d"/>
                 `;
-            } else if (appState.activePet === 'cat') {
+            } else if (petId === 'cat') {
                 snoutSvg = `
                     <polygon points="113,111 127,111 120,119" fill="${cfg.noseColor}"/>
-                    <!-- Whiskers -->
                     <line x1="62" y1="112" x2="86" y2="115" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
                     <line x1="60" y1="122" x2="86" y2="121" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
                     <line x1="178" y1="112" x2="154" y2="115" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
@@ -597,7 +624,7 @@
             }
 
             let mouthSvg = '';
-            const my = appState.activePet === 'pig' ? 139 : 132;
+            const my = petId === 'pig' ? 139 : 132;
             if (mood.id === 'very_happy') {
                 mouthSvg = `
                     <path d="M106 ${my - 3} Q120 ${my + 16} 134 ${my - 3} Z" fill="#be123c" stroke="#1e1b4b" stroke-width="3.5" stroke-linejoin="round"/>
@@ -611,7 +638,6 @@
                 mouthSvg = `<path d="M108 ${my + 7} Q120 ${my - 4} 132 ${my + 7}" fill="none" stroke="#1e1b4b" stroke-width="4.5" stroke-linecap="round"/>`;
             }
 
-            // 6. Outfits / Accessories
             let outfitSvg = '';
             if (pet.outfit === 'crown') {
                 outfitSvg = `
@@ -632,8 +658,6 @@
                         <rect x="74" y="86" width="38" height="24" rx="8" fill="#0f172a" stroke="#facc15" stroke-width="3.5"/>
                         <rect x="128" y="86" width="38" height="24" rx="8" fill="#0f172a" stroke="#facc15" stroke-width="3.5"/>
                         <line x1="112" y1="95" x2="128" y2="95" stroke="#facc15" stroke-width="4"/>
-                        <line x1="80" y1="92" x2="90" y2="104" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
-                        <line x1="134" y1="92" x2="144" y2="104" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
                     </g>
                 `;
             } else if (pet.outfit === 'party') {
@@ -651,60 +675,58 @@
                 `;
             }
 
-            // 7. Rosy cheeks + sparkle when Very Happy
             const cheeksSvg = `
                 <ellipse cx="78" cy="116" rx="10" ry="6" fill="#fb7185" opacity="${isSad ? 0.2 : 0.55}"/>
                 <ellipse cx="162" cy="116" rx="10" ry="6" fill="#fb7185" opacity="${isSad ? 0.2 : 0.55}"/>
             `;
-
             const sparkleSvg = isVeryHappy
-                ? `<text x="24" y="64" font-size="24">✨</text><text x="194" y="68" font-size="24">💖</text>`
+                ? `<text x="20" y="64" font-size="22">✨</text><text x="196" y="68" font-size="22">💖</text>`
                 : '';
 
-            petSvg.innerHTML = `
-                ${capeSvg}
-                ${tailSvg}
-                <!-- Chubby Body -->
-                <ellipse cx="120" cy="172" rx="60" ry="48" fill="${cfg.bodyColor}" stroke="#fff" stroke-width="5"/>
-                <ellipse cx="120" cy="176" rx="38" ry="32" fill="${cfg.bellyColor}"/>
-                <!-- Cute Paws / Feet -->
-                <ellipse cx="86" cy="212" rx="18" ry="12" fill="${cfg.earColor}" stroke="#fff" stroke-width="4"/>
-                <ellipse cx="154" cy="212" rx="18" ry="12" fill="${cfg.earColor}" stroke="#fff" stroke-width="4"/>
-                ${earsSvg}
-                <!-- Big Cute Head -->
-                <circle cx="120" cy="106" r="58" fill="${cfg.bodyColor}" stroke="#fff" stroke-width="5"/>
-                ${cheeksSvg}
-                ${eyesSvg}
-                ${snoutSvg}
-                ${mouthSvg}
-                ${outfitSvg}
-                ${sparkleSvg}
-            `;
+            const svgEl = document.getElementById(`svg-${petId}`);
+            if (svgEl) {
+                svgEl.innerHTML = `
+                    ${capeSvg}
+                    ${tailSvg}
+                    <ellipse cx="120" cy="172" rx="60" ry="48" fill="${cfg.bodyColor}" stroke="#fff" stroke-width="5"/>
+                    <ellipse cx="120" cy="176" rx="38" ry="32" fill="${cfg.bellyColor}"/>
+                    <ellipse cx="86" cy="212" rx="18" ry="12" fill="${cfg.earColor}" stroke="#fff" stroke-width="4"/>
+                    <ellipse cx="154" cy="212" rx="18" ry="12" fill="${cfg.earColor}" stroke="#fff" stroke-width="4"/>
+                    ${earsSvg}
+                    <circle cx="120" cy="106" r="58" fill="${cfg.bodyColor}" stroke="#fff" stroke-width="5"/>
+                    ${cheeksSvg}
+                    ${eyesSvg}
+                    ${snoutSvg}
+                    ${mouthSvg}
+                    ${outfitSvg}
+                    ${sparkleSvg}
+                `;
+            }
 
-            // Idle vs Sad body posture
-            if (!petAnimWrap.classList.contains('pet-jump') &&
-                !petAnimWrap.classList.contains('pet-exercise') &&
-                !petAnimWrap.classList.contains('pet-chomp')) {
-                petAnimWrap.classList.toggle('pet-sad', isSad);
-                petAnimWrap.classList.toggle('pet-idle', !isSad);
+            const animEl = document.getElementById(`anim-${petId}`);
+            if (animEl && !animEl.classList.contains('pet-jump') &&
+                !animEl.classList.contains('pet-exercise') &&
+                !animEl.classList.contains('pet-chomp')) {
+                animEl.classList.toggle('pet-sad', isSad);
+                animEl.classList.toggle('pet-idle', !isSad);
             }
         }
 
         // ==========================================
         // 4. UI RENDERING & PARTICLES
         // ==========================================
-        const moodBadge = document.getElementById('mood-badge');
-        const moodEmoji = document.getElementById('mood-emoji');
-        const moodLabel = document.getElementById('mood-label');
+        const startScreen = document.getElementById('start-screen');
+        const gameShell = document.getElementById('game-shell');
+        const hudPetEmoji = document.getElementById('hud-pet-emoji');
+        const hudPetName = document.getElementById('hud-pet-name');
+        const hudMoodEmoji = document.getElementById('hud-mood-emoji');
+        const hudMoodLabel = document.getElementById('hud-mood-label');
         const barHunger = document.getElementById('bar-hunger');
         const barFun = document.getElementById('bar-fun');
         const barClean = document.getElementById('bar-clean');
         const barHungerTxt = document.getElementById('bar-hunger-txt');
         const barFunTxt = document.getElementById('bar-fun-txt');
         const barCleanTxt = document.getElementById('bar-clean-txt');
-        const messContainer = document.getElementById('mess-container');
-        const speechBubble = document.getElementById('speech-bubble');
-        const actionProp = document.getElementById('action-prop');
         const btnClean = document.getElementById('btn-clean');
         const cleanLabel = document.getElementById('clean-label');
         const btnFeed = document.getElementById('btn-feed');
@@ -712,61 +734,65 @@
         const feedEmoji = document.getElementById('feed-emoji');
         const playEmoji = document.getElementById('play-emoji');
         const wardrobeDrawer = document.getElementById('wardrobe-drawer');
+        const wardrobeTitle = document.getElementById('wardrobe-title');
         const outfitTray = document.getElementById('outfit-tray');
         const muteBtn = document.getElementById('mute-btn');
 
-        let speechTimer = null;
-        function showSpeech(text, ms = 2200) {
-            clearTimeout(speechTimer);
-            speechBubble.textContent = text;
-            speechBubble.classList.remove('hidden', 'bubble-pop');
-            void speechBubble.offsetWidth;
-            speechBubble.classList.add('bubble-pop');
-            speechTimer = setTimeout(() => speechBubble.classList.add('hidden'), ms);
+        const speechTimers = {};
+        function showPetSpeech(petId, text, ms = 1900) {
+            const el = document.getElementById(`speech-${petId}`);
+            if (!el) return;
+            clearTimeout(speechTimers[petId]);
+            el.textContent = text;
+            el.classList.remove('hidden');
+            speechTimers[petId] = setTimeout(() => el.classList.add('hidden'), ms);
         }
 
-        let propTimer = null;
-        function showActionProp(emoji, ms = 900) {
-            clearTimeout(propTimer);
-            actionProp.textContent = emoji;
-            actionProp.classList.remove('hidden');
-            propTimer = setTimeout(() => actionProp.classList.add('hidden'), ms);
+        const propTimers = {};
+        function showPetProp(petId, emoji, ms = 850) {
+            const el = document.getElementById(`prop-${petId}`);
+            if (!el) return;
+            clearTimeout(propTimers[petId]);
+            el.textContent = emoji;
+            el.classList.remove('hidden');
+            propTimers[petId] = setTimeout(() => el.classList.add('hidden'), ms);
         }
 
-        function triggerPetAnim(cls, dur = 750) {
-            petAnimWrap.classList.remove('pet-idle', 'pet-sad', 'pet-jump', 'pet-exercise', 'pet-chomp');
-            void petAnimWrap.offsetWidth;
-            petAnimWrap.classList.add(cls);
+        function triggerPetAnim(petId, cls, dur = 700) {
+            const animEl = document.getElementById(`anim-${petId}`);
+            if (!animEl) return;
+            animEl.classList.remove('pet-idle', 'pet-sad', 'pet-jump', 'pet-exercise', 'pet-chomp');
+            void animEl.offsetWidth;
+            animEl.classList.add(cls);
             setTimeout(() => {
-                petAnimWrap.classList.remove(cls);
-                renderPetSVG();
+                animEl.classList.remove(cls);
+                renderSinglePetSVG(petId);
             }, dur);
         }
 
+        function getPetCenter(petId) {
+            const el = document.getElementById(`anim-${petId}`);
+            if (!el) return { x: window.innerWidth / 2, y: window.innerHeight * 0.5 };
+            const r = el.getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+
         function renderAll() {
-            const pet = getPet();
-            const cfg = PET_TYPES[appState.activePet];
-            const score = computeMoodScore(pet);
-            const mood = getMoodInfo(score);
+            const selId = appState.selectedPet;
+            const selPet = appState.pets[selId];
+            const selCfg = PET_TYPES[selId];
+            const selMood = getMoodInfo(computeMoodScore(selPet));
 
-            // Top Pet Switcher
-            document.querySelectorAll('.pet-select-btn').forEach(btn => {
-                const active = btn.dataset.pet === appState.activePet;
-                btn.className = active
-                    ? 'pet-select-btn squish-btn w-10 h-10 rounded-full flex items-center justify-center text-2xl bg-amber-300 shadow scale-105'
-                    : 'pet-select-btn squish-btn w-10 h-10 rounded-full flex items-center justify-center text-2xl opacity-65';
-            });
+            // 1. Update Top HUD for Selected Pet
+            hudPetEmoji.textContent = selCfg.emoji;
+            hudPetName.textContent = selCfg.name;
+            hudMoodEmoji.textContent = selMood.emoji;
+            hudMoodLabel.textContent = selMood.label;
+            hudMoodLabel.className = `text-[10px] font-bold ${selMood.text}`;
 
-            // Mood Badge
-            moodEmoji.textContent = mood.emoji;
-            moodLabel.textContent = mood.label;
-            moodLabel.className = `text-xs sm:text-sm font-bold leading-none ${mood.text}`;
-            moodBadge.className = `flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full border-4 shadow-lg ${mood.border}`;
-
-            // Care Bars
-            const hVal = Math.round(pet.hunger);
-            const fVal = Math.round(pet.fun);
-            const cVal = Math.round(pet.clean);
+            const hVal = Math.round(selPet.hunger);
+            const fVal = Math.round(selPet.fun);
+            const cVal = Math.round(selPet.clean);
             barHunger.style.width = `${hVal}%`;
             barFun.style.width = `${fVal}%`;
             barClean.style.width = `${cVal}%`;
@@ -774,66 +800,93 @@
             barFunTxt.textContent = `${fVal}%`;
             barCleanTxt.textContent = `${cVal}%`;
 
-            // Pet-specific button icons
-            feedEmoji.textContent = cfg.foodEmoji;
-            playEmoji.textContent = cfg.playEmoji;
-
-            // Highlight urgent buttons gently to guide a toddler!
-            btnClean.classList.toggle('btn-urgent', pet.messCount > 0);
-            cleanLabel.textContent = pet.messCount > 0 ? 'Clean Poop!' : 'Bubble Bath';
-            btnFeed.classList.toggle('btn-urgent', pet.hunger < 45 && pet.messCount === 0);
-            btnPlay.classList.toggle('btn-urgent', pet.fun < 45 && pet.messCount === 0 && pet.hunger >= 45);
-
-            // Render Toilet Messes on ground
-            messContainer.innerHTML = '';
-            for (let i = 0; i < pet.messCount; i++) {
-                const messBtn = document.createElement('button');
-                messBtn.type = 'button';
-                messBtn.ariaLabel = 'Clean up potty';
-                messBtn.className = 'poop-wobble pointer-events-auto bg-transparent border-0 text-4xl sm:text-5xl drop-shadow-lg cursor-pointer';
-                messBtn.textContent = '💩';
-                messBtn.addEventListener('click', handleClean);
-                messContainer.appendChild(messBtn);
-            }
-
-            // Mute icon
+            // 2. Update Bottom Dock Icons & Urgent Pulses for Selected Pet
+            feedEmoji.textContent = selCfg.foodEmoji;
+            playEmoji.textContent = selCfg.playEmoji;
+            btnClean.classList.toggle('btn-urgent', selPet.messCount > 0);
+            cleanLabel.textContent = selPet.messCount > 0 ? 'Clean!' : 'Bath';
+            btnFeed.classList.toggle('btn-urgent', selPet.hunger < 45 && selPet.messCount === 0);
+            btnPlay.classList.toggle('btn-urgent', selPet.fun < 45 && selPet.messCount === 0 && selPet.hunger >= 45);
+            wardrobeTitle.textContent = `🎁 Gifts & Outfits for ${selCfg.name}`;
             muteBtn.textContent = appState.isMuted ? '🔇' : '🔊';
 
-            renderPetSVG();
+            // 3. Render ALL 3 Pets on the Meadow
+            PET_IDS.forEach(petId => {
+                const pet = appState.pets[petId];
+                const isSelected = petId === selId;
+                const mood = getMoodInfo(computeMoodScore(pet));
+                const pace = PACE_TIERS[pet.paceIdx || 0];
+
+                // Pointer & Ground Selection Ring
+                document.getElementById(`ptr-${petId}`).classList.toggle('hidden', !isSelected);
+                const ringEl = document.getElementById(`ring-${petId}`);
+                ringEl.className = isSelected
+                    ? 'absolute bottom-1 w-32 sm:w-40 h-7 rounded-full border-4 border-yellow-300 bg-yellow-200/40 shadow-[0_0_16px_rgba(253,224,71,0.85)] transition-all'
+                    : 'absolute bottom-1 w-28 sm:w-36 h-6 rounded-full bg-emerald-900/15 transition-all';
+
+                // Mini Mood Pill above each pet
+                const miniMood = document.getElementById(`mini-mood-${petId}`);
+                miniMood.textContent = mood.emoji;
+                miniMood.className = `bg-white/95 px-2 py-0.5 rounded-full text-xs font-bold border-2 shadow-sm ${mood.border}`;
+
+                // Subtle pace indicator
+                const paceEl = document.getElementById(`pace-${petId}`);
+                if (paceEl) paceEl.textContent = pace.label;
+
+                // Toilet Messes beside each pet
+                const messEl = document.getElementById(`mess-${petId}`);
+                messEl.innerHTML = '';
+                for (let i = 0; i < pet.messCount; i++) {
+                    const messBtn = document.createElement('button');
+                    messBtn.type = 'button';
+                    messBtn.className = 'poop-wobble pointer-events-auto bg-transparent border-0 text-3xl sm:text-4xl drop-shadow-md cursor-pointer';
+                    messBtn.textContent = '💩';
+                    messBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        appState.selectedPet = petId;
+                        handleClean();
+                    });
+                    messEl.appendChild(messBtn);
+                }
+
+                renderSinglePetSVG(petId);
+            });
+
             renderOutfitTray();
         }
 
         function renderOutfitTray() {
-            const pet = getPet();
+            const petId = appState.selectedPet;
+            const pet = appState.pets[petId];
             outfitTray.innerHTML = '';
             OUTFITS.forEach(item => {
                 const isWearing = !item.isAction && pet.outfit === item.id;
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = isWearing
-                    ? 'squish-btn flex-shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-fuchsia-100 border-4 border-fuchsia-400 shadow'
-                    : 'squish-btn flex-shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-purple-50 border-2 border-purple-200';
+                    ? 'squish-btn flex-shrink-0 flex flex-col items-center justify-center w-14 h-14 rounded-2xl bg-fuchsia-100 border-4 border-fuchsia-400 shadow'
+                    : 'squish-btn flex-shrink-0 flex flex-col items-center justify-center w-14 h-14 rounded-2xl bg-purple-50 border-2 border-purple-200';
                 btn.innerHTML = `
-                    <span class="text-2xl leading-none">${item.emoji}</span>
-                    <span class="text-[10px] font-bold text-purple-900 mt-1 leading-none">${item.name}</span>
+                    <span class="text-xl leading-none">${item.emoji}</span>
+                    <span class="text-[9px] font-bold text-purple-900 mt-0.5 leading-none">${item.name}</span>
                 `;
                 btn.addEventListener('click', () => {
+                    const c = getPetCenter(petId);
                     if (item.isAction) {
-                        // Groom / Brush pet
-                        pet.clean = Math.min(100, pet.clean + 20);
+                        pet.clean = Math.min(100, pet.clean + 25);
                         pet.moodBonus = Math.min(18, (pet.moodBonus || 0) + 6);
                         playSparkleChime();
-                        playPetVoice();
-                        triggerPetAnim('pet-chomp', 600);
-                        spawnParticles(['✨', '🫧', '💖', '⭐'], 22);
-                        showSpeech('Ooh, nice brushing! So soft! ✨');
+                        playPetVoice(petId);
+                        triggerPetAnim(petId, 'pet-chomp', 550);
+                        spawnParticles(['✨', '🫧', '💖'], 18, c.x, c.y);
+                        showPetSpeech(petId, 'So soft! ✨');
                     } else {
                         pet.outfit = item.id;
                         pet.moodBonus = Math.min(18, (pet.moodBonus || 0) + 5);
                         playSparkleChime();
-                        triggerPetAnim('pet-jump', 650);
-                        spawnParticles(['✨', '🎀', '⭐', '💖'], 20);
-                        showSpeech(item.id === 'none' ? 'All comfy & natural! 😊' : `Yay! I love my ${item.name}! ${item.emoji}`);
+                        triggerPetAnim(petId, 'pet-jump', 650);
+                        spawnParticles(['✨', '🎀', '⭐'], 16, c.x, c.y);
+                        showPetSpeech(petId, item.id === 'none' ? 'Comfy! 😊' : `Love my ${item.name}! ${item.emoji}`);
                     }
                     saveState();
                     renderAll();
@@ -842,7 +895,7 @@
             });
         }
 
-        // Particle burst system
+        // Particles
         const fxCanvas = document.getElementById('fx-canvas');
         const fxCtx = fxCanvas.getContext('2d');
         let particles = [];
@@ -854,20 +907,19 @@
         window.addEventListener('resize', resizeFx);
         resizeFx();
 
-        function spawnParticles(emojis, count = 20, cx = window.innerWidth / 2, cy = window.innerHeight * 0.48) {
+        function spawnParticles(emojis, count = 18, cx = window.innerWidth / 2, cy = window.innerHeight * 0.5) {
             for (let i = 0; i < count; i++) {
                 const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-                const speed = 3.5 + Math.random() * 8;
+                const speed = 3 + Math.random() * 7;
                 particles.push({
-                    x: cx,
-                    y: cy,
+                    x: cx, y: cy,
                     vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 4.5,
+                    vy: Math.sin(angle) * speed - 4,
                     gravity: 0.22,
-                    size: 20 + Math.random() * 14,
+                    size: 18 + Math.random() * 12,
                     emoji: emojis[i % emojis.length],
                     life: 1.0,
-                    decay: 0.016 + Math.random() * 0.01
+                    decay: 0.018 + Math.random() * 0.012
                 });
             }
         }
@@ -896,191 +948,260 @@
         }
 
         // ==========================================
-        // 5. CARE ACTIONS
+        // 5. CARE ACTIONS (APPLIED TO SELECTED PET)
         // ==========================================
-        function spawnToiletMessIfDue(pet, fromMeal = false) {
+        function spawnMessForPet(petId, fromMeal = false) {
+            const pet = appState.pets[petId];
             if (pet.messCount >= 2) return;
-            const shouldPoop = fromMeal
-                ? (pet.mealsSincePoop >= 2)
-                : (Math.random() < 0.35);
-            if (shouldPoop) {
+            if (!fromMeal || pet.mealsSincePoop >= 2) {
                 pet.messCount += 1;
                 pet.mealsSincePoop = 0;
                 pet.clean = Math.max(15, pet.clean - 32);
                 playPoopPlop();
-                showSpeech('Uh-oh! Potty time! 💩🧹', 2600);
+                showPetSpeech(petId, 'Potty time! 💩', 2200);
                 saveState();
                 renderAll();
             }
         }
 
         function handleFeed() {
-            const pet = getPet();
-            const cfg = PET_TYPES[appState.activePet];
-            pet.hunger = Math.min(100, pet.hunger + 26);
+            const petId = appState.selectedPet;
+            const pet = appState.pets[petId];
+            const cfg = PET_TYPES[petId];
+            const c = getPetCenter(petId);
+
+            pet.hunger = Math.min(100, pet.hunger + 28);
             pet.moodBonus = Math.min(18, (pet.moodBonus || 0) + 4);
             pet.mealsSincePoop = (pet.mealsSincePoop || 0) + 1;
 
             playChompSound();
-            triggerPetAnim('pet-chomp', 600);
-            showActionProp(cfg.foodEmoji, 850);
-            spawnParticles([cfg.foodEmoji, '✨', '😋', '💛'], 18);
-            showSpeech('Nom nom nom! Yummy! 😋');
+            triggerPetAnim(petId, 'pet-chomp', 550);
+            showPetProp(petId, cfg.foodEmoji, 800);
+            spawnParticles([cfg.foodEmoji, '✨', '😋'], 16, c.x, c.y);
+            showPetSpeech(petId, 'Yummy! 😋');
             saveState();
             renderAll();
 
-            // After 2 meals, pet soon needs the toilet!
             if (pet.mealsSincePoop >= 2 && pet.messCount < 2) {
-                setTimeout(() => spawnToiletMessIfDue(getPet(), true), 2600);
+                setTimeout(() => { if (gameRunning) spawnMessForPet(petId, true); }, 2000);
             }
         }
 
         function handleTreat() {
-            const pet = getPet();
+            const petId = appState.selectedPet;
+            const pet = appState.pets[petId];
+            const c = getPetCenter(petId);
             const treats = ['🧁', '🍓', '🍦', '🍪'];
             const pick = treats[Math.floor(Math.random() * treats.length)];
-            pet.hunger = Math.min(100, pet.hunger + 16);
-            pet.fun = Math.min(100, pet.fun + 16);
+
+            pet.hunger = Math.min(100, pet.hunger + 18);
+            pet.fun = Math.min(100, pet.fun + 18);
             pet.moodBonus = Math.min(20, (pet.moodBonus || 0) + 10);
             pet.mealsSincePoop = (pet.mealsSincePoop || 0) + 1;
 
             playSparkleChime();
-            playPetVoice();
-            triggerPetAnim('pet-jump', 700);
-            showActionProp(pick, 950);
-            spawnParticles([pick, '💖', '🌟', '🎉'], 28);
-            showSpeech('WHOA! Special treat! Best day ever! 🤩');
+            playPetVoice(petId);
+            triggerPetAnim(petId, 'pet-jump', 650);
+            showPetProp(petId, pick, 900);
+            spawnParticles([pick, '💖', '🌟', '🎉'], 24, c.x, c.y);
+            showPetSpeech(petId, 'Special treat! 🤩');
             saveState();
             renderAll();
 
             if (pet.mealsSincePoop >= 2 && pet.messCount < 2) {
-                setTimeout(() => spawnToiletMessIfDue(getPet(), true), 3000);
+                setTimeout(() => { if (gameRunning) spawnMessForPet(petId, true); }, 2400);
             }
         }
 
         function handleClean() {
-            const pet = getPet();
+            const petId = appState.selectedPet;
+            const pet = appState.pets[petId];
+            const c = getPetCenter(petId);
             const hadMess = pet.messCount > 0;
+
             pet.messCount = 0;
             pet.clean = 100;
             pet.moodBonus = Math.min(20, (pet.moodBonus || 0) + (hadMess ? 10 : 5));
 
             playSparkleChime();
-            playPetVoice();
-            triggerPetAnim('pet-jump', 700);
-            showActionProp(hadMess ? '✨' : '🫧', 900);
-            spawnParticles(['✨', '🫧', '⭐', '💖'], 28);
-            showSpeech(hadMess ? 'All clean! Thank you! ✨😊' : 'Ooh, bubbly sparkle bath! 🫧✨');
+            playPetVoice(petId);
+            triggerPetAnim(petId, 'pet-jump', 650);
+            showPetProp(petId, hadMess ? '✨' : '🫧', 850);
+            spawnParticles(['✨', '🫧', '⭐', '💖'], 24, c.x, c.y);
+            showPetSpeech(petId, hadMess ? 'All clean! ✨' : 'Sparkle bath! 🫧');
             saveState();
             renderAll();
         }
 
         function handlePlay() {
-            const pet = getPet();
-            const cfg = PET_TYPES[appState.activePet];
-            pet.fun = Math.min(100, pet.fun + 28);
+            const petId = appState.selectedPet;
+            const pet = appState.pets[petId];
+            const cfg = PET_TYPES[petId];
+            const c = getPetCenter(petId);
+
+            pet.fun = Math.min(100, pet.fun + 30);
             pet.moodBonus = Math.min(18, (pet.moodBonus || 0) + 6);
 
             playBoingSound();
-            playPetVoice();
-            triggerPetAnim('pet-jump', 700);
-            showActionProp(cfg.playEmoji, 900);
-            spawnParticles([cfg.playEmoji, '⭐', '🎉', '💖'], 22);
-            showSpeech('Wheee! That was so fun! 🎾');
+            playPetVoice(petId);
+            triggerPetAnim(petId, 'pet-jump', 650);
+            showPetProp(petId, cfg.playEmoji, 850);
+            spawnParticles([cfg.playEmoji, '⭐', '🎉'], 18, c.x, c.y);
+            showPetSpeech(petId, 'So fun! 🎾');
             saveState();
             renderAll();
         }
 
         function handleExercise() {
-            const pet = getPet();
-            pet.fun = Math.min(100, pet.fun + 24);
-            pet.hunger = Math.max(8, pet.hunger - 8); // Works up a healthy appetite!
+            const petId = appState.selectedPet;
+            const pet = appState.pets[petId];
+            const c = getPetCenter(petId);
+
+            pet.fun = Math.min(100, pet.fun + 26);
+            pet.hunger = Math.max(8, pet.hunger - 9);
             pet.moodBonus = Math.min(20, (pet.moodBonus || 0) + 8);
 
             playBoingSound();
-            setTimeout(() => playBoingSound(), 260);
-            triggerPetAnim('pet-exercise', 950);
-            showActionProp('⚡', 950);
-            spawnParticles(['⚡', '🌟', '💪', '✨'], 24);
-            showSpeech('Zoomies! Look how fast I am! 🏃✨');
-            saveState();
-            renderAll();
-        }
-
-        function handleCuddle() {
-            const pet = getPet();
-            pet.fun = Math.min(100, pet.fun + 10);
-            pet.moodBonus = Math.min(20, (pet.moodBonus || 0) + 6);
-
-            playPetVoice();
-            triggerPetAnim('pet-chomp', 550);
-            spawnParticles(['💖', '💕', '✨'], 16);
-            showSpeech('Hehe! I love cuddles! 💖');
+            setTimeout(() => playBoingSound(), 240);
+            triggerPetAnim(petId, 'pet-exercise', 900);
+            showPetProp(petId, '⚡', 900);
+            spawnParticles(['⚡', '🌟', '💪'], 20, c.x, c.y);
+            showPetSpeech(petId, 'Zoomies! 🏃⚡');
             saveState();
             renderAll();
         }
 
         function handleMysteryGift() {
-            const pet = getPet();
+            const petId = appState.selectedPet;
+            const pet = appState.pets[petId];
+            const c = getPetCenter(petId);
             const wearables = OUTFITS.filter(o => !o.isAction && o.id !== 'none' && o.id !== pet.outfit);
             const gift = wearables[Math.floor(Math.random() * wearables.length)];
+
             pet.outfit = gift.id;
-            pet.fun = Math.min(100, pet.fun + 18);
+            pet.fun = Math.min(100, pet.fun + 20);
             pet.moodBonus = Math.min(20, (pet.moodBonus || 0) + 10);
 
             playSparkleChime();
-            playPetVoice();
-            triggerPetAnim('pet-jump', 700);
-            spawnParticles(['🎁', gift.emoji, '🎉', '⭐', '💖'], 32);
-            showSpeech(`Surprise Gift: ${gift.name}! ${gift.emoji}`);
+            playPetVoice(petId);
+            triggerPetAnim(petId, 'pet-jump', 650);
+            spawnParticles(['🎁', gift.emoji, '🎉', '⭐'], 26, c.x, c.y);
+            showPetSpeech(petId, `Gift: ${gift.name}! ${gift.emoji}`);
             saveState();
             renderAll();
         }
 
         // ==========================================
-        // 6. GENTLE REAL-TIME DETERIORATION LOOP
+        // 6. IRREGULAR "SPINNING PLATES" DEPLETION LOOP
         // ==========================================
-        // Every 15 seconds while open, pet gently gets a little hungrier / bored,
-        // and occasionally goes to the toilet so your daughter always has fun things to help with!
+        // Ticks every 1.5s while the game is running.
+        // Each pet independently rotates between Slow, Medium, Fast, and Very Fast depletion!
         setInterval(() => {
-            const pet = getPet();
-            pet.hunger = Math.max(5, pet.hunger - 2.5);
-            pet.fun = Math.max(5, pet.fun - 2.5);
-            pet.moodBonus = Math.max(0, (pet.moodBonus || 0) - 1);
-            if (pet.messCount > 0) {
-                pet.clean = Math.max(10, pet.clean - 3);
-            }
+            if (!gameRunning) return;
+            const now = Date.now();
 
-            // Gentle occasional potty event when well-fed
-            if (pet.messCount === 0 && pet.hunger > 40 && Math.random() < 0.14) {
-                spawnToiletMessIfDue(pet, false);
-            } else {
-                const score = computeMoodScore(pet);
-                if (score < 40 && Math.random() < 0.4) {
-                    if (pet.messCount > 0) showSpeech('Please clean my potty! 💩', 2400);
-                    else if (pet.hunger < 40) showSpeech('My tummy is rumbling… 🍎', 2400);
-                    else showSpeech('Will you play with me? 🎾', 2400);
+            PET_IDS.forEach(petId => {
+                const pet = appState.pets[petId];
+
+                // Rotate this pet's depletion speed irregularly every 5–12 seconds
+                if (!pet.paceUntilMs || now >= pet.paceUntilMs) {
+                    const nextTier = Math.floor(Math.random() * PACE_TIERS.length);
+                    pet.paceIdx = nextTier;
+                    pet.paceUntilMs = now + 5000 + Math.random() * 7000;
                 }
-                saveState();
-                renderAll();
-            }
-        }, 15000);
+
+                const mult = PACE_TIERS[pet.paceIdx].mult;
+                // Slightly randomize hunger vs fun drain so plates wobble unpredictably
+                const hungerDrain = (0.75 + Math.random() * 0.55) * mult;
+                const funDrain = (0.75 + Math.random() * 0.55) * mult;
+
+                pet.hunger = Math.max(4, pet.hunger - hungerDrain);
+                pet.fun = Math.max(4, pet.fun - funDrain);
+                pet.moodBonus = Math.max(0, (pet.moodBonus || 0) - 0.35 * mult);
+
+                if (pet.messCount > 0) {
+                    pet.clean = Math.max(5, pet.clean - (1.2 * mult));
+                }
+
+                // Faster pets also have a higher chance of needing the toilet!
+                if (pet.messCount === 0 && pet.hunger > 35 && Math.random() < 0.025 * mult) {
+                    spawnMessForPet(petId, false);
+                }
+            });
+
+            saveState();
+            renderAll();
+        }, 1500);
 
         // ==========================================
-        // 7. EVENT WIRING
+        // 7. FULLSCREEN + LANDSCAPE LAUNCH & EVENTS
         // ==========================================
-        document.querySelectorAll('.pet-select-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                appState.activePet = btn.dataset.pet;
-                playPetVoice(appState.activePet);
-                triggerPetAnim('pet-jump', 650);
-                showSpeech(`Hi! I'm your ${PET_TYPES[appState.activePet].name}! ${PET_TYPES[appState.activePet].emoji}`);
+        async function enterFullscreenAndLandscape() {
+            try {
+                const el = document.documentElement;
+                if (!document.fullscreenElement && el.requestFullscreen) {
+                    await el.requestFullscreen();
+                } else if (el.webkitRequestFullscreen) {
+                    el.webkitRequestFullscreen();
+                }
+            } catch {}
+            try {
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape');
+                }
+            } catch {}
+        }
+
+        document.getElementById('btn-start-game').addEventListener('click', async () => {
+            ensureAudio();
+            playSparkleChime();
+            await enterFullscreenAndLandscape();
+            startScreen.classList.add('hidden');
+            gameShell.classList.remove('hidden');
+            gameRunning = true;
+            renderAll();
+        });
+
+        document.getElementById('btn-home-menu').addEventListener('click', () => {
+            playBoingSound();
+            gameRunning = false;
+            wardrobeDrawer.classList.add('hidden');
+            gameShell.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-fullscreen').addEventListener('click', async () => {
+            if (document.fullscreenElement) {
+                try { await document.exitFullscreen(); } catch {}
+            } else {
+                await enterFullscreenAndLandscape();
+            }
+        });
+
+        // Tap any of the 3 pets on screen to select it (or cuddle if already selected!)
+        document.querySelectorAll('.pet-slot').forEach(slot => {
+            slot.addEventListener('click', () => {
+                const petId = slot.dataset.petSlot;
+                if (appState.selectedPet === petId) {
+                    // Cuddle!
+                    const pet = appState.pets[petId];
+                    const c = getPetCenter(petId);
+                    pet.fun = Math.min(100, pet.fun + 10);
+                    pet.moodBonus = Math.min(20, (pet.moodBonus || 0) + 5);
+                    playPetVoice(petId);
+                    triggerPetAnim(petId, 'pet-chomp', 500);
+                    spawnParticles(['💖', '💕', '✨'], 14, c.x, c.y);
+                    showPetSpeech(petId, 'Cuddles! 💖');
+                } else {
+                    appState.selectedPet = petId;
+                    playPetVoice(petId);
+                    triggerPetAnim(petId, 'pet-jump', 550);
+                }
                 saveState();
                 renderAll();
             });
         });
 
-        document.getElementById('pet-stage-btn').addEventListener('click', handleCuddle);
         btnFeed.addEventListener('click', handleFeed);
         document.getElementById('btn-treat').addEventListener('click', handleTreat);
         btnClean.addEventListener('click', handleClean);

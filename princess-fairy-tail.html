@@ -243,6 +243,10 @@
             </div>
 
             <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-library" aria-label="Royal Book Pages" title="Collected Book Pages" class="squish-btn h-10 px-2.5 rounded-full bg-amber-50/95 backdrop-blur-sm border-2 border-amber-300 shadow-md flex items-center gap-1 text-xs sm:text-sm font-bold text-amber-950">
+                    <span class="text-base leading-none">📖</span>
+                    <span id="library-count-text">0/50</span>
+                </button>
                 <button id="btn-map" aria-label="Kingdom Map Compass" title="Tap to open full map" class="squish-btn w-11 h-11 p-1 rounded-xl bg-amber-100/95 backdrop-blur-sm border-2 border-amber-400 shadow-md grid grid-cols-3 grid-rows-3 gap-[2px]">
                 </button>
                 <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-lg">
@@ -382,6 +386,70 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- 2E. FAIRY GODMOTHER 3 WISHES TELEPORT MODAL -->
+    <!-- ========================================== -->
+    <div id="wish-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gradient-to-b from-purple-50 to-amber-50 rounded-3xl border-4 border-amber-300 shadow-2xl p-4 max-w-lg w-full flex flex-col items-center gap-2.5 text-center">
+            <div class="w-full flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🧚</span>
+                    <span class="text-base sm:text-lg font-bold text-purple-900">Fairy Godmother's Wishes</span>
+                </div>
+                <span id="wish-count-pill" class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-xs font-bold">✨ 3 Wishes Left</span>
+            </div>
+            <p id="wish-modal-subtitle" class="text-xs sm:text-sm font-semibold text-purple-700">
+                Use 1 wish to fly straight to any Royal Landmark!
+            </p>
+            <div id="wish-landmark-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full"></div>
+            <button id="btn-wish-close" type="button" class="squish-btn mt-1 px-5 py-2 rounded-2xl bg-purple-100 text-purple-900 font-bold text-xs sm:text-sm border-2 border-purple-200">
+                Save My Wishes for Later ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2F. BOOK PAGE READER MODAL -->
+    <!-- ========================================== -->
+    <div id="page-reader-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-amber-50 rounded-[2rem] border-4 border-amber-400 shadow-2xl p-5 sm:p-6 max-w-lg w-full text-center flex flex-col items-center gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-3xl">📖</span>
+                <span id="reader-page-badge" class="px-3 py-0.5 rounded-full bg-amber-200 text-amber-950 font-bold text-xs uppercase tracking-wide">Page #1</span>
+            </div>
+            <blockquote id="reader-quote" class="text-base sm:text-xl font-bold text-purple-950 leading-snug italic px-2">
+                "Quote goes here."
+            </blockquote>
+            <div class="text-xs sm:text-sm font-semibold text-amber-900">
+                — <span id="reader-book">Book Title</span> <span class="text-amber-700">(<span id="reader-author">Author</span>)</span>
+            </div>
+            <button id="btn-reader-close" type="button" class="squish-btn mt-1 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-sm sm:text-base border-2 border-white shadow-lg">
+                Keep in Library! ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2G. ROYAL LIBRARY MODAL (RE-READ COLLECTED PAGES) -->
+    <!-- ========================================== -->
+    <div id="library-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-amber-50 rounded-3xl border-4 border-amber-300 shadow-2xl p-4 max-w-xl w-full max-h-[85dvh] flex flex-col gap-2.5">
+            <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📚</span>
+                    <span id="library-modal-title" class="text-base sm:text-lg font-bold text-amber-950">Royal Book Library (0 / 50)</span>
+                </div>
+                <button id="btn-library-close" type="button" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+            <p class="text-xs font-semibold text-amber-800 px-1">
+                Tap any collected page to read its famous storybook quote again!
+            </p>
+            <div id="library-list" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- 3. GRAND CELEBRATION VICTORY MODAL -->
     <!-- ========================================== -->
     <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -451,8 +519,16 @@
                 godmotherHitBox: null,
                 beastHitBox: null,
                 finaleReady: false,
-                finalePlayed: false
+                finalePlayed: false,
+                heardClueKeys: new Set()
             },
+
+            // Fairy Godmother 3 Wishes (per game)
+            wishesLeft: 3,
+
+            // 50 Collectable Public-Domain Book Pages (loaded from book-pages.json)
+            bookCatalog: [],          // [{ id, book, author, quote }]
+            boardPages: [],           // [{ id, book, author, quote, x, y, collected, hitBox }]
 
             isMuted: false,
             gameRunning: false,
@@ -628,6 +704,60 @@
         // ==========================================
         // 3. MODE GENERATORS (EASTER EGGS & SCAVENGER HUNT)
         // ==========================================
+        const FALLBACK_BOOK_PAGES = [
+            { id: 1, book: "Alice's Adventures in Wonderland", author: "Lewis Carroll", quote: "Why, sometimes I've believed as many as six impossible things before breakfast." },
+            { id: 2, book: "Peter Pan", author: "J. M. Barrie", quote: "Second to the right, and straight on till morning." },
+            { id: 3, book: "The Wonderful Wizard of Oz", author: "L. Frank Baum", quote: "There is no place like home." }
+        ];
+
+        async function loadBookCatalog() {
+            try {
+                const res = await fetch('book-pages.json');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        state.bookCatalog = data;
+                        updateLibraryHUD();
+                        return;
+                    }
+                }
+            } catch {}
+            state.bookCatalog = FALLBACK_BOOK_PAGES;
+            updateLibraryHUD();
+        }
+
+        function scatterBookPages() {
+            const catalog = state.bookCatalog.length > 0 ? state.bookCatalog : FALLBACK_BOOK_PAGES;
+            // Build pool of all 120 non-castle squares, shuffle, and place up to 50 pages on separate squares!
+            const coords = [];
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    if (x === CENTER && y === CENTER) continue;
+                    coords.push({ x, y });
+                }
+            }
+            for (let i = coords.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [coords[i], coords[j]] = [coords[j], coords[i]];
+            }
+
+            state.boardPages = catalog.slice(0, Math.min(50, coords.length)).map((p, idx) => ({
+                ...p,
+                x: coords[idx].x,
+                y: coords[idx].y,
+                collected: false,
+                hitBox: null
+            }));
+            updateLibraryHUD();
+        }
+
+        function updateLibraryHUD() {
+            const total = state.boardPages.length || state.bookCatalog.length || 50;
+            const found = state.boardPages.filter(p => p.collected).length;
+            const el = document.getElementById('library-count-text');
+            if (el) el.textContent = `${found}/${total}`;
+        }
+
         function setupEasterEggMode() {
             const chosen = [];
             let attempts = 0;
@@ -791,7 +921,8 @@
                 godmotherHitBox: null,
                 beastHitBox: null,
                 finaleReady: false,
-                finalePlayed: false
+                finalePlayed: false,
+                heardClueKeys: new Set()
             };
             state.eggs = [];
             state.scavengerItems = [];
@@ -805,13 +936,32 @@
             playBeastRoar();
 
             setTimeout(() => {
-                // Pick a random square that isn't the Castle (5,5) and isn't her current square
-                let nx = state.x, ny = state.y;
-                for (let t = 0; t < 100; t++) {
-                    nx = Math.floor(Math.random() * GRID_SIZE);
-                    ny = Math.floor(Math.random() * GRID_SIZE);
-                    if (!(nx === CENTER && ny === CENTER) && !(nx === state.x && ny === state.y)) break;
+                // Pick the MOST UNEXPLORED area on the 11x11 board (excluding Castle 5,5 and current square)
+                let bestX = 0, bestY = 0, bestScore = -1;
+                for (let cy = 0; cy < GRID_SIZE; cy++) {
+                    for (let cx = 0; cx < GRID_SIZE; cx++) {
+                        if ((cx === CENTER && cy === CENTER) || (cx === state.x && cy === state.y)) continue;
+                        let score = state.visited.has(`${cx},${cy}`) ? 0 : 12;
+                        for (let dy = -2; dy <= 2; dy++) {
+                            for (let dx = -2; dx <= 2; dx++) {
+                                const tx = cx + dx, ty = cy + dy;
+                                if (tx >= 0 && tx < GRID_SIZE && ty >= 0 && ty < GRID_SIZE) {
+                                    if (!state.visited.has(`${tx},${ty}`)) {
+                                        score += (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) ? 3 : 1.5;
+                                    }
+                                }
+                            }
+                        }
+                        // Tiny tie-breaker so ties still feel fresh
+                        score += Math.random() * 0.4;
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestX = cx;
+                            bestY = cy;
+                        }
+                    }
                 }
+                const nx = bestX, ny = bestY;
                 state.x = nx;
                 state.y = ny;
                 state.visited.add(`${nx},${ny}`);
@@ -841,8 +991,13 @@
             state.scale = 1.0;
             state.visited = new Set([`${CENTER},${CENTER}`]);
             state.metCharacters = new Set();
+            state.wishesLeft = 3;
             particles = [];
+            scatterBookPages();
             storyDialogBackdrop.classList.add('hidden');
+            wishModal.classList.add('hidden');
+            pageReaderModal.classList.add('hidden');
+            libraryModal.classList.add('hidden');
             document.getElementById('credits-modal').classList.add('hidden');
 
             if (mode === 'easter_egg') {
@@ -1175,30 +1330,39 @@
                 return `All 5 fairytale friends are safely home! Walk ${describeDir(CENTER, CENTER)} back to the Royal Castle in the center of the kingdom to break the Beast's spell!`;
             }
 
-            // If carrying an item, tell her which landmark the mixed-up friend is hiding at!
-            const carrying = state.quest.items.find(it => it.collected && !it.returned);
-            if (carrying) {
-                const ch = CHARACTERS[carrying.charId];
-                const [cx, cy] = state.quest.shuffledHomes[carrying.charId].split(',').map(Number);
-                const loc = getTileInfo(cx, cy);
-                if (cx === state.x && cy === state.y) {
-                    return `${ch.name} is right here! Tap them to give back the ${carrying.itemName}!`;
+            // Build ALL currently relevant clues (carried deliveries + unfound items)
+            const pool = [];
+            state.quest.items.forEach(it => {
+                if (it.returned) return;
+                const ch = CHARACTERS[it.charId];
+                if (it.collected) {
+                    const [cx, cy] = state.quest.shuffledHomes[it.charId].split(',').map(Number);
+                    const loc = getTileInfo(cx, cy);
+                    const text = (cx === state.x && cy === state.y)
+                        ? `${ch.name} is right here! Tap them to give back the ${it.itemName}!`
+                        : `You are carrying the ${it.itemName}! I saw a very mixed-up ${ch.name} to the ${describeDir(cx, cy)} over at ${loc.name}!`;
+                    pool.push({ key: `deliver_${it.charId}`, text });
+                } else {
+                    const loc = getTileInfo(it.x, it.y);
+                    const text = (it.x === state.x && it.y === state.y)
+                        ? `Look closely! The sparkling ${it.itemName} is right here on this square!`
+                        : `My crystal wand sees a sparkling ${it.itemName} to the ${describeDir(it.x, it.y)} in the ${loc.name}!`;
+                    pool.push({ key: `find_${it.charId}`, text });
                 }
-                return `You have the ${carrying.itemName}! I saw a very mixed-up ${ch.name} to the ${describeDir(cx, cy)} over at ${loc.name}!`;
-            }
+            });
 
-            // Otherwise give a reading clue for the nearest uncollected item!
-            const unfound = state.quest.items.filter(it => !it.collected);
-            if (unfound.length > 0) {
-                unfound.sort((a, b) => Math.hypot(a.x - state.x, a.y - state.y) - Math.hypot(b.x - state.x, b.y - state.y));
-                const nearest = unfound[0];
-                const loc = getTileInfo(nearest.x, nearest.y);
-                if (nearest.x === state.x && nearest.y === state.y) {
-                    return `Look closely! The sparkling ${nearest.itemName} is right here on this square!`;
-                }
-                return `My crystal wand sees a sparkling ${nearest.itemName} to the ${describeDir(nearest.x, nearest.y)} in the ${loc.name}!`;
+            if (pool.length === 0) return 'Keep exploring the magical kingdom, Princess!';
+
+            // Filter to clues she hasn't heard yet; if all heard, reset cycle!
+            if (!state.quest.heardClueKeys) state.quest.heardClueKeys = new Set();
+            let unheard = pool.filter(c => !state.quest.heardClueKeys.has(c.key));
+            if (unheard.length === 0) {
+                state.quest.heardClueKeys.clear();
+                unheard = pool;
             }
-            return 'Keep exploring the magical kingdom, Princess!';
+            const chosen = unheard[0];
+            state.quest.heardClueKeys.add(chosen.key);
+            return chosen.text;
         }
 
         function triggerVictory(emoji, title, body) {
@@ -1537,6 +1701,55 @@
                     drawHandsomePrince(ctx, w, h, t);
                 }
             }
+
+            // Optional Collectable Book Page (Present in EVERY mode!)
+            state.boardPages.forEach(page => {
+                if (!page.collected && page.x === state.x && page.y === state.y) {
+                    drawBookPageCollectible(ctx, page, w, h, t);
+                } else {
+                    page.hitBox = null;
+                }
+            });
+        }
+
+        function drawBookPageCollectible(ctx, page, w, h, t) {
+            // Place in lower-right meadow area so it never overlaps center princess or left-side items
+            const px = w * 0.84;
+            const py = h * 0.80;
+            const bob = Math.sin(t * 3.6 + 1.2) * 5;
+
+            ctx.save();
+            ctx.translate(px, py + bob);
+
+            // Soft golden glow
+            const glowR = 32 + Math.sin(t * 4.5) * 4;
+            const grad = ctx.createRadialGradient(0, -8, 4, 0, -8, glowR);
+            grad.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+            grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, -8, glowR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Parchment badge
+            ctx.fillStyle = '#fffbeb';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-20, -28, 40, 40, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('📖', 0, -8);
+
+            ctx.font = '13px sans-serif';
+            ctx.fillText('✨', 18, -26 + Math.cos(t * 5) * 3);
+            ctx.restore();
+
+            page.hitBox = { x: px, y: py - 8, r: 42 };
         }
 
         function drawGrumpyBeast(ctx, w, h, t) {
@@ -3235,7 +3448,8 @@
                 playCharacterSound(ch.id);
                 if (state.gameMode === 'scavenger') {
                     const it = state.scavengerItems.find(i => i.charId === ch.id);
-                    if (it && !it.returned) {
+                    // Fairy Godmother only asks for her wand on her HOME square; away squares are comedic relief!
+                    if (it && !it.returned && !(ch.id === 'fairy_godmother' && first.mode === 'away')) {
                         showCharacterSpeech(ch.needLine, 4000);
                         return;
                     }
@@ -3351,6 +3565,18 @@
             const tx = e.clientX - rect.left;
             const ty = e.clientY - rect.top;
 
+            // 0. Tap a Floating Collectable Book Page (works in EVERY mode!)
+            for (const page of state.boardPages) {
+                if (!page.collected && page.hitBox && Math.hypot(tx - page.hitBox.x, ty - page.hitBox.y) <= page.hitBox.r) {
+                    page.collected = true;
+                    playMagicChime();
+                    spawnSparkles(page.hitBox.x, page.hitBox.y, ['📖', '✨', '⭐', '💖'], 20);
+                    updateLibraryHUD();
+                    openBookPageReader(page);
+                    return;
+                }
+            }
+
             // 1. Tap a Giant Easter Egg or the Easter Bunny!
             if (state.gameMode === 'easter_egg') {
                 if (state.easterBunny && state.easterBunny.present && state.easterBunny.hitBox) {
@@ -3398,7 +3624,7 @@
                         return;
                     }
                 }
-                // Tap Fairy Godmother for hint
+                // Tap Fairy Godmother for cycling hint + optional 3 Wishes teleport!
                 if (state.quest.godmotherHere && state.quest.godmotherHitBox) {
                     const g = state.quest.godmotherHitBox;
                     if (Math.hypot(tx - g.x, ty - g.y) <= g.r) {
@@ -3407,8 +3633,11 @@
                         openStoryDialog([{
                             icon: '🧚',
                             speaker: 'Fairy Godmother',
-                            text: getQuestGodmotherHint()
-                        }]);
+                            text: getQuestGodmotherHint(),
+                            btnText: state.wishesLeft > 0 ? 'Make a Wish! ✨' : 'Thanks! ✨'
+                        }], () => {
+                            if (state.wishesLeft > 0) openWishModal();
+                        });
                         return;
                     }
                 }
@@ -3459,6 +3688,13 @@
                     state.charReactUntil[ch.id] = performance.now() + 900;
                     playCharacterSound(ch.id);
                     spawnSparkles(entry.hitBox.x, entry.hitBox.y, [ch.icon, '✨', '⭐', '💖'], 16);
+                    if (ch.id === 'fairy_godmother' && entry.mode === 'away') {
+                        showCharacterSpeech(getCharacterLine(ch, 'away'), 3600);
+                        if (state.wishesLeft > 0) {
+                            setTimeout(() => openWishModal(), 550);
+                        }
+                        return;
+                    }
                     if (state.gameMode === 'scavenger') {
                         const it = state.scavengerItems.find(i => i.charId === ch.id);
                         if (it && !it.returned) {
@@ -3706,7 +3942,121 @@
             if (e.key === 'ArrowRight') walkInDirection('east');
         });
 
+        // ==========================================
+        // 13. FAIRY GODMOTHER 3 WISHES & ROYAL BOOK LIBRARY
+        // ==========================================
+        const wishModal = document.getElementById('wish-modal');
+        const wishCountPill = document.getElementById('wish-count-pill');
+        const wishLandmarkGrid = document.getElementById('wish-landmark-grid');
+
+        function openWishModal() {
+            if (state.wishesLeft <= 0) return;
+            wishCountPill.textContent = `✨ ${state.wishesLeft} ${state.wishesLeft === 1 ? 'Wish' : 'Wishes'} Left`;
+            wishLandmarkGrid.innerHTML = '';
+
+            Object.entries(LANDMARKS).forEach(([coordKey, lm]) => {
+                const [lx, ly] = coordKey.split(',').map(Number);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'squish-btn rounded-2xl bg-white border-2 border-amber-300 shadow p-2 flex flex-col items-center gap-0.5 text-center hover:bg-amber-50';
+                btn.innerHTML = `
+                    <span class="text-2xl leading-none">${lm.icon}</span>
+                    <span class="text-[11px] font-bold text-purple-900 leading-tight">${lm.name}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    wishModal.classList.add('hidden');
+                    grantTeleportWish(lx, ly, lm.name);
+                });
+                wishLandmarkGrid.appendChild(btn);
+            });
+            wishModal.classList.remove('hidden');
+        }
+
+        function grantTeleportWish(tx, ty, landmarkName) {
+            if (state.wishesLeft <= 0) return;
+            state.wishesLeft -= 1;
+            playVictoryFanfare();
+            const dpr = window.devicePixelRatio || 1;
+            spawnSparkles((worldCanvas.width / dpr) * 0.5, (worldCanvas.height / dpr) * 0.65, ['🧚', '✨', '⭐', '💖'], 34);
+
+            sceneFade.style.opacity = '1';
+            setTimeout(() => {
+                state.x = tx;
+                state.y = ty;
+                state.visited.add(`${tx},${ty}`);
+                resolveCharactersForTile(tx, ty, true);
+                updateLocationRibbon();
+                updateDirectionButtons();
+                renderMiniCompass();
+                sceneFade.style.opacity = '0';
+                showCharacterSpeech(`🧚 Bibbidi-bobbidi-boo! Welcome to ${landmarkName}! (${state.wishesLeft} wishes left)`, 3500);
+                setTimeout(() => onArrivedAtNewTile(), 600);
+            }, 280);
+        }
+
+        document.getElementById('btn-wish-close').addEventListener('click', () => {
+            playUiPop(420);
+            wishModal.classList.add('hidden');
+        });
+
+        // Book Page Reader & Royal Library
+        const pageReaderModal = document.getElementById('page-reader-modal');
+        const libraryModal = document.getElementById('library-modal');
+        const libraryList = document.getElementById('library-list');
+        const libraryModalTitle = document.getElementById('library-modal-title');
+
+        function openBookPageReader(page) {
+            document.getElementById('reader-page-badge').textContent = `Book Page #${page.id}`;
+            document.getElementById('reader-quote').textContent = `"${page.quote}"`;
+            document.getElementById('reader-book').textContent = page.book;
+            document.getElementById('reader-author').textContent = page.author;
+            pageReaderModal.classList.remove('hidden');
+        }
+
+        document.getElementById('btn-reader-close').addEventListener('click', () => {
+            playUiPop(480);
+            pageReaderModal.classList.add('hidden');
+        });
+
+        function openLibraryModal() {
+            playUiPop(540);
+            const collected = state.boardPages.filter(p => p.collected);
+            const total = state.boardPages.length || 50;
+            libraryModalTitle.textContent = `Royal Book Library (${collected.length} / ${total})`;
+            libraryList.innerHTML = '';
+
+            if (collected.length === 0) {
+                libraryList.innerHTML = '<div class="col-span-full text-center text-sm font-semibold text-amber-800 py-8">No book pages found yet! Look for glowing 📖 scrolls on the grass as you explore!</div>';
+            } else {
+                collected.forEach(page => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'squish-btn text-left bg-white rounded-2xl border-2 border-amber-200 p-2.5 shadow-sm flex flex-col gap-1';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-purple-800">📖 Page #${page.id}</span>
+                            <span class="text-[10px] font-semibold text-amber-700 truncate max-w-[140px]">${page.book}</span>
+                        </div>
+                        <p class="text-xs font-medium text-slate-700 line-clamp-2 italic">"${page.quote}"</p>
+                    `;
+                    card.addEventListener('click', () => {
+                        playUiPop(520);
+                        openBookPageReader(page);
+                    });
+                    libraryList.appendChild(card);
+                });
+            }
+            libraryModal.classList.remove('hidden');
+        }
+
+        document.getElementById('btn-library').addEventListener('click', openLibraryModal);
+        document.getElementById('btn-library-close').addEventListener('click', () => {
+            playUiPop(400);
+            libraryModal.classList.add('hidden');
+        });
+
         // Boot
+        loadBookCatalog();
         renderMenuPreviews();
         requestAnimationFrame(gameLoop);
     </script>

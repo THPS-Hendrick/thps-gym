@@ -74,6 +74,23 @@
             transform: scale(1.05);
             box-shadow: 0 0 0 4px #fde047, 0 12px 28px rgba(30, 27, 75, 0.25);
         }
+
+        @keyframes creditsRoll {
+            0% { transform: translateY(65%); }
+            100% { transform: translateY(-100%); }
+        }
+        .credits-roll {
+            animation: creditsRoll 22s linear forwards;
+        }
+
+        @keyframes whirlFlash {
+            0% { opacity: 0; transform: scale(0.7) rotate(0deg); }
+            45% { opacity: 0.92; transform: scale(1.25) rotate(180deg); }
+            100% { opacity: 0; transform: scale(1.8) rotate(360deg); }
+        }
+        .whirl-active {
+            animation: whirlFlash 0.85s ease-in-out forwards;
+        }
     </style>
 </head>
 <body class="relative w-full h-[100dvh] overflow-hidden">
@@ -168,14 +185,12 @@
                     </div>
                 </button>
 
-                <!-- 4. Story Quest (Non-functional / Coming Soon) -->
-                <button type="button" disabled aria-disabled="true" class="rounded-3xl bg-slate-100 border-4 border-slate-300 p-3 flex flex-col items-center justify-between gap-1.5 opacity-60 cursor-not-allowed text-center">
-                    <span class="text-3xl sm:text-4xl leading-none grayscale">📜</span>
+                <!-- 4. Story Quest (Unlocked!) -->
+                <button data-mode="quest" type="button" class="mode-btn squish-btn rounded-3xl bg-gradient-to-b from-purple-100 via-fuchsia-100 to-amber-100 border-4 border-purple-400 p-3 flex flex-col items-center justify-between gap-1.5 shadow-md text-center">
+                    <span class="text-3xl sm:text-4xl leading-none">📜</span>
                     <div>
-                        <div class="text-sm sm:text-base font-bold text-slate-600 leading-tight">Story Quest</div>
-                        <div class="inline-block mt-1 px-2 py-0.5 rounded-full bg-slate-200 text-[10px] font-bold text-slate-500">
-                            Coming Soon 🔒
-                        </div>
+                        <div class="text-sm sm:text-base font-bold text-purple-950 leading-tight">Story Quest</div>
+                        <div class="text-[11px] font-medium text-purple-800 mt-0.5 leading-tight">Fix the mixed-up tales &amp; break the spell!</div>
                     </div>
                 </button>
             </div>
@@ -288,6 +303,85 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- 2B. BEAST WHIRLWIND TELEPORT OVERLAY -->
+    <!-- ========================================== -->
+    <div id="whirl-overlay" class="hidden fixed inset-0 z-40 pointer-events-none flex items-center justify-center bg-indigo-950/50">
+        <div class="text-8xl sm:text-9xl drop-shadow-2xl">🌪️</div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2C. STORYBOOK READING DIALOGUE CARD (GRADE 1-3 PACE) -->
+    <!-- ========================================== -->
+    <div id="story-dialog-backdrop" class="hidden fixed inset-0 z-40 bg-indigo-950/35 flex items-end justify-center p-3 sm:p-5">
+        <div class="bg-amber-50/98 backdrop-blur-md rounded-3xl border-4 border-amber-400 shadow-2xl px-4 py-3.5 sm:px-6 sm:py-4 max-w-2xl w-full flex flex-col sm:flex-row items-center gap-3">
+            <div id="story-dialog-icon" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-3 border-amber-300 shadow flex items-center justify-center text-3xl sm:text-4xl flex-shrink-0">
+                🧚
+            </div>
+            <div class="flex-1 text-center sm:text-left">
+                <div id="story-dialog-speaker" class="text-xs sm:text-sm font-bold uppercase tracking-wide text-purple-700">Fairy Godmother</div>
+                <p id="story-dialog-text" class="text-sm sm:text-lg font-bold text-amber-950 leading-snug mt-0.5"></p>
+            </div>
+            <button id="story-dialog-next" type="button" class="squish-btn flex-shrink-0 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-sm sm:text-base border-2 border-white shadow-lg">
+                Next →
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2D. END CREDITS ROLL MODAL (ALL CREDITED TO DADDY!) -->
+    <!-- ========================================== -->
+    <div id="credits-modal" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 flex flex-col items-center justify-between p-4 overflow-hidden">
+        <!-- Twinkling stars -->
+        <div class="fixed inset-0 pointer-events-none opacity-60">
+            <div class="absolute top-6 left-10 text-2xl float-gentle">✨</div>
+            <div class="absolute top-12 right-16 text-3xl float-gentle" style="animation-delay:0.5s">⭐</div>
+            <div class="absolute bottom-20 left-16 text-2xl float-gentle" style="animation-delay:1.0s">🌟</div>
+            <div class="absolute bottom-24 right-14 text-3xl float-gentle" style="animation-delay:0.3s">✨</div>
+        </div>
+
+        <div class="relative z-10 text-center pt-1">
+            <span class="inline-block px-4 py-1 rounded-full bg-amber-300/20 border border-amber-300/60 text-amber-200 font-bold text-xs uppercase tracking-widest">
+                👑 Happily Ever After 👑
+            </span>
+        </div>
+
+        <!-- Scrolling Credits Viewport -->
+        <div class="relative z-10 flex-1 w-full max-w-lg overflow-hidden my-2 mask-fade flex items-center justify-center">
+            <div id="credits-track" class="credits-roll text-center flex flex-col items-center gap-5 py-6">
+                <div>
+                    <div class="text-3xl sm:text-4xl font-bold text-amber-300 drop-shadow">Princess Fairy Tail</div>
+                    <div class="text-sm font-semibold text-pink-200 mt-1">The Mixed-Up Kingdom Quest</div>
+                </div>
+
+                <div class="space-y-3 text-white">
+                    <div><div class="text-[11px] uppercase tracking-widest text-amber-300">Directed By</div><div class="text-xl font-bold">Daddy</div></div>
+                    <div><div class="text-[11px] uppercase tracking-widest text-amber-300">Story &amp; Mixed-Up Fairy Tales</div><div class="text-xl font-bold">Daddy</div></div>
+                    <div><div class="text-[11px] uppercase tracking-widest text-amber-300">Lead Princess Designer</div><div class="text-xl font-bold">Daddy</div></div>
+                    <div><div class="text-[11px] uppercase tracking-widest text-amber-300">Beast Roar Sound Effects</div><div class="text-xl font-bold">Daddy</div></div>
+                    <div><div class="text-[11px] uppercase tracking-widest text-amber-300">Fairy Dust &amp; Sparkles</div><div class="text-xl font-bold">Daddy</div></div>
+                    <div><div class="text-[11px] uppercase tracking-widest text-amber-300">Porridge &amp; Snack Officer</div><div class="text-xl font-bold">Daddy</div></div>
+                    <div><div class="text-[11px] uppercase tracking-widest text-amber-300">Royal Bug Catcher</div><div class="text-xl font-bold">Daddy</div></div>
+                    <div><div class="text-[11px] uppercase tracking-widest text-amber-300">Executive Producer</div><div class="text-xl font-bold">Daddy</div></div>
+                    <div class="pt-3">
+                        <div class="text-xs uppercase tracking-widest text-pink-300">Starring The Bravest Princess</div>
+                        <div class="text-2xl font-bold text-amber-200 mt-0.5">YOU! 👑💖</div>
+                    </div>
+                    <div class="pt-2 text-4xl">🏰 ✨ 🤴 👑 ✨ 🧚</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative z-10 flex items-center gap-3 w-full max-w-sm pb-1">
+            <button id="btn-credits-again" class="squish-btn flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-base border-2 border-white shadow-lg">
+                Play Quest Again 🔀
+            </button>
+            <button id="btn-credits-menu" class="squish-btn flex-1 py-2.5 rounded-2xl bg-white/90 text-purple-900 font-bold text-base border-2 border-purple-200 shadow-lg">
+                Modes 🏠
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- 3. GRAND CELEBRATION VICTORY MODAL -->
     <!-- ========================================== -->
     <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -345,6 +439,20 @@
 
             // Scavenger Hunt State
             scavengerItems: [],       // [{ charId, itemName, emoji, x, y, collected, returned, hitBox }]
+
+            // Story Quest State (Mixed-Up Fairy Tale + Beast -> Prince!)
+            quest: {
+                shuffledHomes: {},     // charId -> 'x,y' (deranged among 6 landmarks)
+                items: [],             // [{ charId, itemName, emoji, x, y, collected, returned, hitBox }]
+                movesSinceBeast: 3,    // 3-move cooldown so Beast never appears twice inside 3 turns
+                beastHere: false,
+                princeHere: false,
+                godmotherHere: false,
+                godmotherHitBox: null,
+                beastHitBox: null,
+                finaleReady: false,
+                finalePlayed: false
+            },
 
             isMuted: false,
             gameRunning: false,
@@ -463,6 +571,42 @@
             }
         };
 
+        const QUEST_CHARACTER_DATA = {
+            jack_jill: {
+                itemName: 'Wooden Pail',
+                emoji: '🪣',
+                confused: 'Jack & Jill: "Oh dear! That loud Beast startled us and now we are all mixed up! We remember climbing a steep hill for water, but we forgot what we carried. Do you have our Wooden Pail?"',
+                remembered: 'Jack & Jill: "Our Wooden Pail! Now we remember—we are Jack and Jill! Thank you, kind Princess! We know the way back to Tumbling Well Hill now!"'
+            },
+            robin_hood: {
+                itemName: 'Wooden Bow',
+                emoji: '🏹',
+                confused: 'Robin Hood: "Whoa, that roaring Beast gave me quite a fright! I am wearing a green hat with a red feather, and I love tall forest trees, but I forgot what I shoot! If only I had my Wooden Bow..."',
+                remembered: 'Robin Hood: "My trusty Wooden Bow! Of course—I am Robin Hood! Thank you, brave Princess! I am heading right back to Sherwood Campfire Den!"'
+            },
+            three_bears: {
+                itemName: 'Porridge Bowl',
+                emoji: '🥣',
+                confused: 'The 3 Bears: "Oh my! That grumpy Beast scared us out of our woods! We are Papa, Mama, and Baby, and our tummies are rumbling for a warm breakfast. Have you seen our Porridge Bowl?"',
+                remembered: 'The 3 Bears: "Our warm Porridge Bowl! Now we remember everything! Thank you, Princess! We are walking right back home to Three Bears Cottage!"'
+            },
+            cinderella: {
+                itemName: 'Glass Slipper',
+                emoji: '👠',
+                confused: 'Cinderella: "Goodness! The Beast roared so loudly I ran right away from my village! I love to sweep, sing with bluebirds, and dance at the ball, but I lost my sparkling Glass Slipper!"',
+                remembered: 'Cinderella: "My sparkling Glass Slipper! It fits! Now I remember I am Cinderella! Thank you, Princess! I will hurry right back to Sunny Village House!"'
+            },
+            baby_bunting: {
+                itemName: 'Lullaby Rattle',
+                emoji: '🍼',
+                confused: 'Baby Bunting: "Waaah! That big furry Beast made a huge splash and floated my bassinet away! I forgot my cozy riverbend. Do you have my Lullaby Rattle to help me feel safe?"',
+                remembered: 'Baby Bunting: "Goo-goo! Shake, shake! My Lullaby Rattle! Now I remember my bubbly Whispering Riverbend! Bye-bye, Princess!"'
+            }
+        };
+
+        const QUEST_CHAR_IDS = ['jack_jill', 'robin_hood', 'three_bears', 'cinderella', 'baby_bunting'];
+        const SIX_HOME_KEYS = ['5,1', '2,7', '1,4', '7,5', '6,9', '9,1'];
+
         const EGG_PALETTES = [
             { base: '#f472b6', stripe: '#fde047', dot: '#ffffff', name: 'Pink & Gold Egg' },
             { base: '#38bdf8', stripe: '#f472b6', dot: '#fef08a', name: 'Sky Rainbow Egg' },
@@ -548,6 +692,144 @@
             state.eggs = [];
         }
 
+        // Storybook Multi-Page Dialogue Queue (Grade 1-3 Reading Pace)
+        const storyDialogBackdrop = document.getElementById('story-dialog-backdrop');
+        const storyDialogIcon = document.getElementById('story-dialog-icon');
+        const storyDialogSpeaker = document.getElementById('story-dialog-speaker');
+        const storyDialogText = document.getElementById('story-dialog-text');
+        const storyDialogNext = document.getElementById('story-dialog-next');
+        let storyDialogQueue = [];
+        let storyDialogOnDone = null;
+
+        function openStoryDialog(pages, onDone = null) {
+            charSpeechEl.classList.add('hidden');
+            storyDialogQueue = [...pages];
+            storyDialogOnDone = onDone;
+            showNextStoryPage();
+        }
+
+        function showNextStoryPage() {
+            if (storyDialogQueue.length === 0) {
+                storyDialogBackdrop.classList.add('hidden');
+                const cb = storyDialogOnDone;
+                storyDialogOnDone = null;
+                if (cb) cb();
+                return;
+            }
+            const page = storyDialogQueue.shift();
+            storyDialogIcon.textContent = page.icon || '🧚';
+            storyDialogSpeaker.textContent = page.speaker || 'Storybook';
+            storyDialogText.textContent = page.text || '';
+            storyDialogNext.textContent = page.btnText || (storyDialogQueue.length > 0 ? 'Next →' : 'Okay! ✨');
+            if (page.onShow) page.onShow();
+            storyDialogBackdrop.classList.remove('hidden');
+        }
+
+        storyDialogNext.addEventListener('click', () => {
+            playUiPop(540);
+            showNextStoryPage();
+        });
+
+        function setupStoryQuestMode() {
+            // 1. Derange the 5 characters onto the 6 landmark home squares (NEVER their true home!)
+            let assignment = null;
+            for (let tries = 0; tries < 300; tries++) {
+                const pool = [...SIX_HOME_KEYS];
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+                let ok = true;
+                const map = {};
+                for (let i = 0; i < QUEST_CHAR_IDS.length; i++) {
+                    const cid = QUEST_CHAR_IDS[i];
+                    if (pool[i] === CHARACTERS[cid].home) { ok = false; break; }
+                    map[cid] = pool[i];
+                }
+                if (ok) { assignment = map; break; }
+            }
+            if (!assignment) {
+                assignment = {
+                    jack_jill: '9,1', robin_hood: '5,1', three_bears: '7,5', cinderella: '6,9', baby_bunting: '1,4'
+                };
+            }
+
+            // 2. Place the 5 key items randomly across the 11x11 board (never on castle 5,5, never overlapping)
+            const used = new Set([`${CENTER},${CENTER}`]);
+            const items = [];
+            QUEST_CHAR_IDS.forEach(cid => {
+                let ix = 0, iy = 0;
+                for (let t = 0; t < 200; t++) {
+                    ix = Math.floor(Math.random() * GRID_SIZE);
+                    iy = Math.floor(Math.random() * GRID_SIZE);
+                    const k = `${ix},${iy}`;
+                    if (!used.has(k)) {
+                        used.add(k);
+                        break;
+                    }
+                }
+                const qd = QUEST_CHARACTER_DATA[cid];
+                items.push({
+                    charId: cid,
+                    itemName: qd.itemName,
+                    emoji: qd.emoji,
+                    x: ix,
+                    y: iy,
+                    collected: false,
+                    returned: false,
+                    hitBox: null
+                });
+            });
+
+            state.quest = {
+                shuffledHomes: assignment,
+                items,
+                movesSinceBeast: 0, // Start with 3-move cooldown after opening roar!
+                beastHere: false,
+                princeHere: false,
+                godmotherHere: true,
+                godmotherHitBox: null,
+                beastHitBox: null,
+                finaleReady: false,
+                finalePlayed: false
+            };
+            state.eggs = [];
+            state.scavengerItems = [];
+        }
+
+        function displacePrincessRandomly() {
+            const whirl = document.getElementById('whirl-overlay');
+            whirl.classList.remove('hidden', 'whirl-active');
+            void whirl.offsetWidth;
+            whirl.classList.add('whirl-active');
+            playBeastRoar();
+
+            setTimeout(() => {
+                // Pick a random square that isn't the Castle (5,5) and isn't her current square
+                let nx = state.x, ny = state.y;
+                for (let t = 0; t < 100; t++) {
+                    nx = Math.floor(Math.random() * GRID_SIZE);
+                    ny = Math.floor(Math.random() * GRID_SIZE);
+                    if (!(nx === CENTER && ny === CENTER) && !(nx === state.x && ny === state.y)) break;
+                }
+                state.x = nx;
+                state.y = ny;
+                state.visited.add(`${nx},${ny}`);
+                state.quest.movesSinceBeast = 0;
+                state.quest.beastHere = false;
+                resolveCharactersForTile(nx, ny, true); // suppress immediate beast re-roll
+                updateLocationRibbon();
+                updateDirectionButtons();
+                renderMiniCompass();
+            }, 420);
+
+            setTimeout(() => {
+                whirl.classList.add('hidden');
+                whirl.classList.remove('whirl-active');
+                onArrivedAtNewTile();
+            }, 880);
+        }
+
         function startNewGameMode(mode) {
             state.gameMode = mode;
             state.x = CENTER;
@@ -560,17 +842,21 @@
             state.visited = new Set([`${CENTER},${CENTER}`]);
             state.metCharacters = new Set();
             particles = [];
+            storyDialogBackdrop.classList.add('hidden');
+            document.getElementById('credits-modal').classList.add('hidden');
 
             if (mode === 'easter_egg') {
                 setupEasterEggMode();
             } else if (mode === 'scavenger') {
                 setupScavengerMode();
+            } else if (mode === 'quest') {
+                setupStoryQuestMode();
             } else {
                 state.eggs = [];
                 state.scavengerItems = [];
             }
 
-            resolveCharactersForTile(state.x, state.y);
+            resolveCharactersForTile(state.x, state.y, true);
             updateLocationRibbon();
             updateModeHUD();
             updateDirectionButtons();
@@ -580,11 +866,89 @@
                 showCharacterSpeech('🥚 Find 4 giant hidden Easter Eggs! Tap 🥚 0/4 anytime for a hint!', 3800);
             } else if (mode === 'scavenger') {
                 showCharacterSpeech('🔎 Find the 6 lost items near each friend\'s home & return them!', 4000);
+            } else if (mode === 'quest') {
+                // Opening Sequence: Fairy Godmother explains -> Beast roars & displaces Princess!
+                state.quest.godmotherHere = true;
+                state.quest.beastHere = false;
+                openStoryDialog([
+                    {
+                        icon: '🧚',
+                        speaker: 'Fairy Godmother',
+                        text: 'Oh dear, Princess! A grumpy Beast has been roaring and upsetting everyone in the kingdom! They all ran away to the wrong homes and forgot who they are!'
+                    },
+                    {
+                        icon: '✨',
+                        speaker: 'Fairy Godmother',
+                        text: 'Find their 5 lost treasures across the land and give each friend their item to remind them who they are. Once all 5 are home, come back to the Castle to break the spell!'
+                    },
+                    {
+                        icon: '🦁',
+                        speaker: 'The Grumpy Beast',
+                        text: 'ROOOOAR! Stay out of my way, Princess! WHOOSH!!',
+                        btnText: 'Hold On! 🌪️',
+                        onShow: () => {
+                            state.quest.beastHere = true;
+                            playBeastRoar();
+                        }
+                    }
+                ], () => {
+                    displacePrincessRandomly();
+                });
             }
         }
 
-        function resolveCharactersForTile(x, y) {
+        function resolveCharactersForTile(x, y, suppressRandomSpawns = false) {
             const key = `${x},${y}`;
+
+            if (state.gameMode === 'quest') {
+                const found = [];
+                QUEST_CHAR_IDS.forEach(cid => {
+                    const item = state.quest.items.find(it => it.charId === cid);
+                    if (item && item.returned) {
+                        // Once reminded, they made their own way back to their true home square!
+                        if (CHARACTERS[cid].home === key) {
+                            found.push({ charId: cid, mode: 'home', hitBox: null });
+                            state.metCharacters.add(cid);
+                        }
+                    } else {
+                        // Still confused & mixed up at their shuffled landmark square!
+                        if (state.quest.shuffledHomes[cid] === key) {
+                            found.push({ charId: cid, mode: 'confused', hitBox: null });
+                            state.metCharacters.add(cid);
+                        }
+                    }
+                });
+                state.activeTileCharacters = found;
+                state.easterBunny = { present: false, hitBox: null, reactUntil: 0 };
+
+                // Castle Finale Ready?
+                if (state.quest.finaleReady && !state.quest.finalePlayed && key === `${CENTER},${CENTER}`) {
+                    state.quest.godmotherHere = true;
+                    state.quest.beastHere = true;
+                    state.quest.princeHere = false;
+                    return;
+                }
+
+                state.quest.princeHere = false;
+                state.quest.beastHere = false;
+                state.quest.godmotherHere = false;
+
+                if (!suppressRandomSpawns) {
+                    state.quest.movesSinceBeast += 1;
+
+                    // 1-in-13 chance Beast appears (strictly respecting 3-move cooldown, never at Castle)
+                    if (!state.quest.finaleReady && key !== `${CENTER},${CENTER}` && state.quest.movesSinceBeast >= 3 && Math.random() < (1 / 13)) {
+                        state.quest.beastHere = true;
+                        state.quest.movesSinceBeast = 0;
+                    } else if (Math.random() < 0.20) {
+                        // 1-in-5 chance Fairy Godmother appears to give a helpful reading hint!
+                        state.quest.godmotherHere = true;
+                    }
+                }
+                return;
+            }
+
+            // Standard Explore / Easter Egg / Scavenger logic
             const found = [];
             Object.values(CHARACTERS).forEach(ch => {
                 if (ch.home === key) {
@@ -676,6 +1040,13 @@
             playTone(pitch, pitch * 1.6, 0.08, 'sine', 0.16, 0);
         }
 
+        function playBeastRoar() {
+            // Playful cartoon low rumble roar (fun, not scary!)
+            playTone(180, 95, 0.28, 'sawtooth', 0.16, 0);
+            playTone(145, 75, 0.34, 'triangle', 0.20, 0.10);
+            playTone(220, 110, 0.22, 'sawtooth', 0.12, 0.22);
+        }
+
         // ==========================================
         // 5. SPEECH BUBBLE, MODE HUD & VICTORY
         // ==========================================
@@ -712,6 +1083,19 @@
                 modeProgressText.textContent = `${retCount} / ${state.scavengerItems.length}`;
 
                 const carrying = state.scavengerItems.filter(it => it.collected && !it.returned);
+                if (carrying.length > 0) {
+                    satchelBar.classList.remove('hidden');
+                    satchelItemsEl.innerHTML = carrying.map(it => `<span title="${it.itemName}">${it.emoji}</span>`).join('');
+                } else {
+                    satchelBar.classList.add('hidden');
+                }
+            } else if (state.gameMode === 'quest') {
+                const retCount = state.quest.items.filter(it => it.returned).length;
+                modeProgressBtn.classList.remove('hidden');
+                modeProgressIcon.textContent = '📜';
+                modeProgressText.textContent = state.quest.finaleReady ? 'To Castle! 🏰' : `${retCount} / 5`;
+
+                const carrying = state.quest.items.filter(it => it.collected && !it.returned);
                 if (carrying.length > 0) {
                     satchelBar.classList.remove('hidden');
                     satchelItemsEl.innerHTML = carrying.map(it => `<span title="${it.itemName}">${it.emoji}</span>`).join('');
@@ -765,7 +1149,56 @@
                 } else {
                     showCharacterSpeech(`🔎 Hint: ${ch.name}'s ${nearest.itemName} ${nearest.emoji} is ${describeDir(nearest.x, nearest.y)}!`, 3800);
                 }
+            } else if (state.gameMode === 'quest') {
+                openStoryDialog([{
+                    icon: '🧚',
+                    speaker: 'Fairy Godmother Hint',
+                    text: getQuestGodmotherHint()
+                }]);
             }
+        }
+
+        function getQuestGodmotherHint() {
+            const describeDir = (tx, ty) => {
+                const dirs = [];
+                if (ty < state.y) dirs.push('North');
+                if (ty > state.y) dirs.push('South');
+                if (tx < state.x) dirs.push('West');
+                if (tx > state.x) dirs.push('East');
+                return dirs.join(' and ');
+            };
+
+            if (state.quest.finaleReady) {
+                if (state.x === CENTER && state.y === CENTER) {
+                    return 'We are at the Royal Castle! Let us break the Beast\'s spell together!';
+                }
+                return `All 5 fairytale friends are safely home! Walk ${describeDir(CENTER, CENTER)} back to the Royal Castle in the center of the kingdom to break the Beast's spell!`;
+            }
+
+            // If carrying an item, tell her which landmark the mixed-up friend is hiding at!
+            const carrying = state.quest.items.find(it => it.collected && !it.returned);
+            if (carrying) {
+                const ch = CHARACTERS[carrying.charId];
+                const [cx, cy] = state.quest.shuffledHomes[carrying.charId].split(',').map(Number);
+                const loc = getTileInfo(cx, cy);
+                if (cx === state.x && cy === state.y) {
+                    return `${ch.name} is right here! Tap them to give back the ${carrying.itemName}!`;
+                }
+                return `You have the ${carrying.itemName}! I saw a very mixed-up ${ch.name} to the ${describeDir(cx, cy)} over at ${loc.name}!`;
+            }
+
+            // Otherwise give a reading clue for the nearest uncollected item!
+            const unfound = state.quest.items.filter(it => !it.collected);
+            if (unfound.length > 0) {
+                unfound.sort((a, b) => Math.hypot(a.x - state.x, a.y - state.y) - Math.hypot(b.x - state.x, b.y - state.y));
+                const nearest = unfound[0];
+                const loc = getTileInfo(nearest.x, nearest.y);
+                if (nearest.x === state.x && nearest.y === state.y) {
+                    return `Look closely! The sparkling ${nearest.itemName} is right here on this square!`;
+                }
+                return `My crystal wand sees a sparkling ${nearest.itemName} to the ${describeDir(nearest.x, nearest.y)} in the ${loc.name}!`;
+            }
+            return 'Keep exploring the magical kingdom, Princess!';
         }
 
         function triggerVictory(emoji, title, body) {
@@ -1082,7 +1515,307 @@
                         item.hitBox = null;
                     }
                 });
+            } else if (state.gameMode === 'quest') {
+                state.quest.items.forEach(item => {
+                    if (!item.collected && item.x === state.x && item.y === state.y) {
+                        drawScavengerItem(ctx, item, w, h, t);
+                    } else {
+                        item.hitBox = null;
+                    }
+                });
+                if (state.quest.godmotherHere) {
+                    state.quest.godmotherHitBox = drawFairyGodmother(ctx, w, h, 'home', t, 0);
+                } else {
+                    state.quest.godmotherHitBox = null;
+                }
+                if (state.quest.beastHere) {
+                    state.quest.beastHitBox = drawGrumpyBeast(ctx, w, h, t);
+                } else {
+                    state.quest.beastHitBox = null;
+                }
+                if (state.quest.princeHere) {
+                    drawHandsomePrince(ctx, w, h, t);
+                }
             }
+        }
+
+        function drawGrumpyBeast(ctx, w, h, t) {
+            const bx = w * 0.72;
+            const stomp = Math.abs(Math.sin(t * 5)) * -6;
+            const by = h * 0.68 + stomp;
+
+            ctx.save();
+            ctx.translate(bx, by);
+
+            // Ground shadow
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(0, 12 - stomp, 38, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Royal tattered purple cape
+            ctx.fillStyle = '#581c87';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-26, -48);
+            ctx.lineTo(26, -48);
+            ctx.lineTo(38, 6);
+            ctx.lineTo(-38, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Big Fluffy Brown Beast Body
+            ctx.fillStyle = '#78350f';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, -24, 30, 32, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Fluffy Mane
+            ctx.fillStyle = '#451a03';
+            ctx.beginPath();
+            ctx.arc(0, -56, 26, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Curved Horns
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-14, -74);
+            ctx.quadraticCurveTo(-28, -90, -16, -94);
+            ctx.moveTo(14, -74);
+            ctx.quadraticCurveTo(28, -90, 16, -94);
+            ctx.stroke();
+
+            // Beast Face
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.arc(0, -56, 19, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Grumpy Eyebrows & Eyes
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(-7, -59, 4, 0, Math.PI * 2);
+            ctx.arc(7, -59, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1e1b4b';
+            ctx.beginPath();
+            ctx.arc(-7, -59, 2, 0, Math.PI * 2);
+            ctx.arc(7, -59, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#1e1b4b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-13, -66); ctx.lineTo(-3, -62);
+            ctx.moveTo(13, -66);  ctx.lineTo(3, -62);
+            ctx.stroke();
+
+            // Snout & Cute Little Tusks
+            ctx.fillStyle = '#fde6c8';
+            ctx.beginPath();
+            ctx.ellipse(0, -48, 12, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1e1b4b';
+            ctx.beginPath();
+            ctx.ellipse(0, -52, 5, 3.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Little tusks
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(-7, -45); ctx.lineTo(-5, -51); ctx.lineTo(-3, -45);
+            ctx.moveTo(7, -45);  ctx.lineTo(5, -51);  ctx.lineTo(3, -45);
+            ctx.fill();
+
+            ctx.restore();
+            return { x: bx, y: by - 36, r: 62 };
+        }
+
+        function drawHandsomePrince(ctx, w, h, t) {
+            const px = w * 0.72;
+            const bob = Math.sin(t * 3) * -4;
+            const py = h * 0.68 + bob;
+
+            ctx.save();
+            ctx.translate(px, py);
+
+            // Golden sparkle aura
+            const aura = ctx.createRadialGradient(0, -40, 8, 0, -40, 56);
+            aura.addColorStop(0, 'rgba(253, 224, 71, 0.7)');
+            aura.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(0, -40, 56, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Shadow
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+            ctx.beginPath();
+            ctx.ellipse(0, 8 - bob, 24, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Royal Red Cape
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(-14, -44);
+            ctx.lineTo(14, -44);
+            ctx.lineTo(24, 2);
+            ctx.lineTo(-24, 2);
+            ctx.closePath();
+            ctx.fill();
+
+            // Royal Blue Tunic & Gold Epaulettes
+            ctx.fillStyle = '#1d4ed8';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(-15, -44, 30, 44, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-15, -22, 30, 5);
+            ctx.beginPath();
+            ctx.arc(-15, -42, 5.5, 0, Math.PI * 2);
+            ctx.arc(15, -42, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Head & Hair
+            ctx.fillStyle = '#fde6c8';
+            ctx.beginPath();
+            ctx.arc(0, -58, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.arc(0, -61, 15.5, Math.PI * 1.05, Math.PI * 1.95);
+            ctx.fill();
+
+            // Happy Eyes & Big Smile
+            ctx.fillStyle = '#1e1b4b';
+            ctx.beginPath();
+            ctx.arc(-5, -58, 2.4, 0, Math.PI * 2);
+            ctx.arc(5, -58, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#be123c';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, -53, 5, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            // Prince's Crown
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-10, -72);
+            ctx.lineTo(-8, -84);
+            ctx.lineTo(-2, -77);
+            ctx.lineTo(0, -86);
+            ctx.lineTo(2, -77);
+            ctx.lineTo(8, -84);
+            ctx.lineTo(10, -72);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('✨', -34, -56 + Math.sin(t * 4) * 5);
+            ctx.fillText('💖', 34, -52 + Math.cos(t * 4) * 5);
+            ctx.restore();
+        }
+
+        function startCastleFinale() {
+            state.quest.finalePlayed = true;
+            const dpr = window.devicePixelRatio || 1;
+            const w = worldCanvas.width / dpr;
+            const h = worldCanvas.height / dpr;
+
+            openStoryDialog([
+                {
+                    icon: '🧚',
+                    speaker: 'Fairy Godmother',
+                    text: 'You did it, Princess! All five fairytale friends remembered who they are and are safely back in their homes!'
+                },
+                {
+                    icon: '🦁',
+                    speaker: 'The Beast',
+                    text: 'Grrr... wait a minute! Why do I feel so warm and sparkly inside? Everyone in the kingdom is smiling again!'
+                },
+                {
+                    icon: '✨',
+                    speaker: 'Fairy Godmother',
+                    text: 'Bibbidi-bobbidi-boo! Kindness and bravery break the spell! Watch closely, Princess!',
+                    btnText: 'Break the Spell! ✨',
+                    onShow: () => {
+                        playVictoryFanfare();
+                        spawnSparkles(w * 0.72, h * 0.60, ['✨', '⭐', '💖', '👑', '🎉'], 42);
+                    }
+                },
+                {
+                    icon: '🤴',
+                    speaker: 'The Prince',
+                    text: 'Hooray! Thank you, brave Princess! You turned me back into a Prince and saved our whole storybook kingdom!',
+                    btnText: 'Roll Credits! 🎬',
+                    onShow: () => {
+                        state.quest.beastHere = false;
+                        state.quest.princeHere = true;
+                        playMagicChime();
+                        spawnSparkles(w * 0.72, h * 0.56, ['👑', '💖', '🎉', '⭐'], 36);
+                    }
+                }
+            ], () => {
+                // Launch the Daddy End Credits Roll!
+                const creditsModal = document.getElementById('credits-modal');
+                const track = document.getElementById('credits-track');
+                track.classList.remove('credits-roll');
+                void track.offsetWidth;
+                track.classList.add('credits-roll');
+                creditsModal.classList.remove('hidden');
+                playVictoryFanfare();
+            });
+        }
+
+        function tryDeliverQuestItemTo(charId, fxX, fxY) {
+            if (state.gameMode !== 'quest') return false;
+            const item = state.quest.items.find(it => it.charId === charId && it.collected && !it.returned);
+            if (!item) return false;
+
+            item.returned = true;
+            const ch = CHARACTERS[charId];
+            const qd = QUEST_CHARACTER_DATA[charId];
+            playMagicChime();
+            spawnSparkles(fxX, fxY, [item.emoji, '🎉', '⭐', '💖'], 28);
+            updateModeHUD();
+
+            const allSorted = state.quest.items.every(it => it.returned);
+            const pages = [
+                {
+                    icon: ch.icon,
+                    speaker: ch.name,
+                    text: qd.remembered
+                }
+            ];
+            if (allSorted) {
+                state.quest.finaleReady = true;
+                updateModeHUD();
+                pages.push({
+                    icon: '🧚',
+                    speaker: 'Fairy Godmother',
+                    text: 'Hooray! Every single friend is heading back home! Now hurry back to the Royal Castle in the middle of the kingdom so we can break the Beast\'s spell!'
+                });
+            }
+
+            openStoryDialog(pages, () => {
+                // Character makes their own way home — refresh current tile so they leave the mixed-up square!
+                resolveCharactersForTile(state.x, state.y, true);
+            });
+            return true;
         }
 
         function tryDeliverScavengerItemTo(charId, fxX, fxY) {
@@ -1881,13 +2614,36 @@
                 const reactBoost = reactActive ? Math.abs(Math.sin(t * 16)) * -14 : 0;
 
                 let hit = null;
-                if (entry.charId === 'jack_jill')    hit = drawJackAndJill(ctx, w, h, entry.mode, t, reactBoost);
-                if (entry.charId === 'robin_hood')   hit = drawRobinHood(ctx, w, h, entry.mode, t, reactBoost);
-                if (entry.charId === 'three_bears')  hit = drawThreeBears(ctx, w, h, entry.mode, t, reactBoost);
-                if (entry.charId === 'cinderella')   hit = drawCinderella(ctx, w, h, entry.mode, t, reactBoost);
-                if (entry.charId === 'baby_bunting') hit = drawBabyBunting(ctx, w, h, entry.mode, t, reactBoost);
-                if (entry.charId === 'fairy_godmother') hit = drawFairyGodmother(ctx, w, h, entry.mode, t, reactBoost);
+                const renderMode = entry.mode === 'confused' ? 'away' : entry.mode;
+                if (entry.charId === 'jack_jill')    hit = drawJackAndJill(ctx, w, h, renderMode, t, reactBoost);
+                if (entry.charId === 'robin_hood')   hit = drawRobinHood(ctx, w, h, renderMode, t, reactBoost);
+                if (entry.charId === 'three_bears')  hit = drawThreeBears(ctx, w, h, renderMode, t, reactBoost);
+                if (entry.charId === 'cinderella')   hit = drawCinderella(ctx, w, h, renderMode, t, reactBoost);
+                if (entry.charId === 'baby_bunting') hit = drawBabyBunting(ctx, w, h, renderMode, t, reactBoost);
+                if (entry.charId === 'fairy_godmother') hit = drawFairyGodmother(ctx, w, h, renderMode, t, reactBoost);
                 entry.hitBox = hit;
+
+                // In Story Quest mode, show a confused '?' or glowing item bubble above mixed-up characters!
+                if (state.gameMode === 'quest' && entry.mode === 'confused' && hit) {
+                    const qItem = state.quest.items.find(it => it.charId === entry.charId);
+                    if (qItem && !qItem.returned) {
+                        const bx = hit.x;
+                        const by = hit.y - 46 + Math.sin(t * 4) * 3;
+                        ctx.save();
+                        ctx.fillStyle = qItem.collected ? '#fef08a' : 'rgba(255,255,255,0.92)';
+                        ctx.strokeStyle = qItem.collected ? '#f59e0b' : '#c084fc';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.arc(bx, by, 18, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.font = '18px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(qItem.collected ? qItem.emoji : '❓', bx, by + 1);
+                        ctx.restore();
+                    }
+                }
 
                 // In Scavenger Hunt mode, show a subtle floating thought bubble above a character who still needs their item!
                 if (state.gameMode === 'scavenger' && hit) {
@@ -2354,7 +3110,7 @@
         }
 
         function walkInDirection(dir) {
-            if (state.phase !== 'idle') return;
+            if (state.phase !== 'idle' || !storyDialogBackdrop.classList.contains('hidden')) return;
             if (dir === 'north' && state.y <= 0) return;
             if (dir === 'south' && state.y >= GRID_SIZE - 1) return;
             if (dir === 'west'  && state.x <= 0) return;
@@ -2371,6 +3127,73 @@
         }
 
         function onArrivedAtNewTile() {
+            // 0. STORY QUEST ARRIVAL EVENTS
+            if (state.gameMode === 'quest') {
+                // Castle Finale!
+                if (state.quest.finaleReady && !state.quest.finalePlayed && state.x === CENTER && state.y === CENTER) {
+                    startCastleFinale();
+                    return;
+                }
+                // Beast Encounter (1-in-13 with 3-move cooldown)!
+                if (state.quest.beastHere) {
+                    playBeastRoar();
+                    openStoryDialog([{
+                        icon: '🦁',
+                        speaker: 'The Grumpy Beast',
+                        text: 'ROOOOAR! The grumpy Beast jumped out and blew a giant gust of wind! Hold onto your crown, Princess!',
+                        btnText: 'Whoosh! 🌪️'
+                    }], () => {
+                        displacePrincessRandomly();
+                    });
+                    return;
+                }
+                // Delivering a carried Quest item to a confused character here!
+                for (const entry of state.activeTileCharacters) {
+                    if (entry.mode === 'confused') {
+                        const carrying = state.quest.items.find(it => it.charId === entry.charId && it.collected && !it.returned);
+                        if (carrying) {
+                            const dpr = window.devicePixelRatio || 1;
+                            tryDeliverQuestItemTo(entry.charId, (worldCanvas.width / dpr) * 0.5, (worldCanvas.height / dpr) * 0.55);
+                            return;
+                        }
+                    }
+                }
+                // Uncollected Quest item on this square!
+                const qItemHere = state.quest.items.find(it => !it.collected && it.x === state.x && it.y === state.y);
+                if (qItemHere) {
+                    playMagicChime();
+                    showCharacterSpeech(`✨ Ooh! A sparkling ${qItemHere.itemName} ${qItemHere.emoji}! Tap it to put it in your bag!`, 3600);
+                    return;
+                }
+                // Fairy Godmother random hint visit (1-in-5)!
+                if (state.quest.godmotherHere) {
+                    playCharacterSound('fairy_godmother');
+                    openStoryDialog([{
+                        icon: '🧚',
+                        speaker: 'Fairy Godmother',
+                        text: getQuestGodmotherHint()
+                    }]);
+                    return;
+                }
+                // Confused mixed-up character on this square!
+                if (state.activeTileCharacters.length > 0) {
+                    const first = state.activeTileCharacters[0];
+                    const ch = CHARACTERS[first.charId];
+                    playCharacterSound(ch.id);
+                    if (first.mode === 'confused') {
+                        openStoryDialog([{
+                            icon: ch.icon,
+                            speaker: ch.name + ' (Mixed Up!)',
+                            text: QUEST_CHARACTER_DATA[ch.id].confused
+                        }]);
+                    } else {
+                        showCharacterSpeech(ch.homeLine, 3800);
+                    }
+                    return;
+                }
+                return;
+            }
+
             // 1. Check if we are carrying a Scavenger item for a character on this square!
             if (state.gameMode === 'scavenger') {
                 for (const entry of state.activeTileCharacters) {
@@ -2558,6 +3381,57 @@
                 }
             }
 
+            // 1B. Story Quest Taps (Lost Item, Fairy Godmother, or Confused Character)
+            if (state.gameMode === 'quest') {
+                // Tap a lost key item
+                for (const item of state.quest.items) {
+                    if (!item.collected && item.hitBox && Math.hypot(tx - item.hitBox.x, ty - item.hitBox.y) <= item.hitBox.r) {
+                        item.collected = true;
+                        playMagicChime();
+                        spawnSparkles(item.hitBox.x, item.hitBox.y, [item.emoji, '✨', '⭐'], 24);
+                        updateModeHUD();
+                        openStoryDialog([{
+                            icon: item.emoji,
+                            speaker: 'Treasure Found!',
+                            text: `You found the ${item.itemName}! Who in the kingdom could this belong to? Bring it to the right friend to remind them who they are!`
+                        }]);
+                        return;
+                    }
+                }
+                // Tap Fairy Godmother for hint
+                if (state.quest.godmotherHere && state.quest.godmotherHitBox) {
+                    const g = state.quest.godmotherHitBox;
+                    if (Math.hypot(tx - g.x, ty - g.y) <= g.r) {
+                        playCharacterSound('fairy_godmother');
+                        spawnSparkles(g.x, g.y, ['🧚', '✨', '⭐'], 18);
+                        openStoryDialog([{
+                            icon: '🧚',
+                            speaker: 'Fairy Godmother',
+                            text: getQuestGodmotherHint()
+                        }]);
+                        return;
+                    }
+                }
+                // Tap a mixed-up or returned character
+                for (const entry of state.activeTileCharacters) {
+                    if (!entry.hitBox) continue;
+                    if (Math.hypot(tx - entry.hitBox.x, ty - entry.hitBox.y) <= entry.hitBox.r) {
+                        if (entry.mode === 'confused') {
+                            if (tryDeliverQuestItemTo(entry.charId, entry.hitBox.x, entry.hitBox.y)) return;
+                            const ch = CHARACTERS[entry.charId];
+                            playCharacterSound(ch.id);
+                            spawnSparkles(entry.hitBox.x, entry.hitBox.y, ['❓', '✨'], 12);
+                            openStoryDialog([{
+                                icon: ch.icon,
+                                speaker: ch.name + ' (Mixed Up!)',
+                                text: QUEST_CHARACTER_DATA[ch.id].confused
+                            }]);
+                            return;
+                        }
+                    }
+                }
+            }
+
             // 2. Tap a Lost Scavenger Hunt Item!
             if (state.gameMode === 'scavenger') {
                 for (const item of state.scavengerItems) {
@@ -2677,6 +3551,14 @@
                     .join(' ');
                 const r = state.scavengerItems.filter(it => it.returned).length;
                 mapStatusBar.textContent = `🔎 Returned (${r}/6): ${icons}`;
+            } else if (state.gameMode === 'quest') {
+                const icons = state.quest.items
+                    .map(it => it.returned ? '✅' : (it.collected ? it.emoji : '❓'))
+                    .join(' ');
+                const r = state.quest.items.filter(it => it.returned).length;
+                mapStatusBar.textContent = state.quest.finaleReady
+                    ? '🏰 All 5 Home! Return to the Royal Castle!'
+                    : `📜 Friends Helped (${r}/5): ${icons}`;
             } else {
                 const icons = Object.values(CHARACTERS)
                     .map(c => state.metCharacters.has(c.id) ? c.icon : '❓')
@@ -2760,6 +3642,8 @@
             state.gameRunning = false;
             stopFootsteps();
             charSpeechEl.classList.add('hidden');
+            storyDialogBackdrop.classList.add('hidden');
+            document.getElementById('credits-modal').classList.add('hidden');
             victoryModal.classList.add('hidden');
             document.getElementById('game-shell').classList.add('hidden');
             menuStepPrincess.classList.add('hidden');
@@ -2769,6 +3653,15 @@
 
         document.getElementById('btn-home-menu').addEventListener('click', returnToModeMenu);
         document.getElementById('btn-victory-menu').addEventListener('click', returnToModeMenu);
+        document.getElementById('btn-credits-menu').addEventListener('click', () => {
+            document.getElementById('credits-modal').classList.add('hidden');
+            returnToModeMenu();
+        });
+        document.getElementById('btn-credits-again').addEventListener('click', () => {
+            playMagicChime();
+            document.getElementById('credits-modal').classList.add('hidden');
+            startNewGameMode('quest');
+        });
 
         document.getElementById('btn-play-again').addEventListener('click', () => {
             playMagicChime();

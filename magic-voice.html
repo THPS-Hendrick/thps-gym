@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Magic Voice! 🎤 Silly Sound Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: 'Fredoka', sans-serif;
+            background: radial-gradient(circle at top, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+            color: #ffffff;
+        }
+
+        .squish-btn {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+        }
+        .squish-btn:active {
+            transform: scale(0.88);
+        }
+
+        .rainbow-ring {
+            background: conic-gradient(
+                #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c084fc, #ff85a2, #ff6b6b
+            );
+            animation: spinSlow 5s linear infinite;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 18px rgba(244, 63, 94, 0); }
+        }
+        .recording-pulse {
+            animation: pulseGlow 1.1s ease-in-out infinite;
+        }
+
+        @keyframes floatBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .float-bob {
+            animation: floatBob 2.8s ease-in-out infinite;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tray-scroll {
+            touch-action: pan-x;
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+<body class="relative w-full h-[100dvh] flex flex-col justify-between overflow-hidden">
+
+    <!-- Confetti / Sparkle Canvas -->
+    <canvas id="fx-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+    <!-- 1. TOP HUD BAR -->
+    <header class="relative z-20 p-3 sm:p-4 flex items-start justify-between">
+        <div class="flex items-center gap-2">
+            <a href="index.html" aria-label="Back to Menu" class="squish-btn w-11 h-11 rounded-full bg-white/15 backdrop-blur-md border-2 border-white/30 flex items-center justify-center text-xl font-bold text-white shadow-lg">
+                ←
+            </a>
+            <div class="flex flex-col">
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight drop-shadow">
+                    Magic Voice! 🎤
+                </h1>
+                <div class="inline-flex items-center gap-1.5 bg-slate-900/55 text-white/85 text-[11px] font-medium px-2.5 py-0.5 rounded-full w-fit mt-0.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>0 MB Saved • Pretend Studio</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Mimic Mode Toggle + Replay Button -->
+        <div class="flex items-center gap-2">
+            <button id="mimic-toggle-btn" class="squish-btn h-11 px-3 rounded-full bg-white/90 text-purple-800 font-bold text-xs sm:text-sm border-4 border-fuchsia-300 shadow-lg flex items-center gap-1.5">
+                <span class="text-lg leading-none">🎭</span>
+                <span>Mimic</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 1B. MIMIC / IMPOSTER STUDIO BANNER (Shown when Mimic filter or button is active) -->
+    <section id="mimic-panel" class="hidden relative z-20 mx-auto w-[92%] max-w-md bg-white/15 backdrop-blur-md border-2 border-fuchsia-300/70 rounded-3xl p-3 shadow-2xl">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-purple-600 border-2 border-white flex items-center justify-center text-2xl shadow">
+                    🕵️‍♀️
+                </div>
+                <div class="leading-tight">
+                    <div class="text-sm font-bold text-fuchsia-200">Imposter / Mimic Mode!</div>
+                    <div id="mimic-profile-status" class="text-xs text-white/90">
+                        Record Mum or Dad first to copy their voice!
+                    </div>
+                </div>
+            </div>
+            <button id="mimic-sample-btn" class="squish-btn flex-shrink-0 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-xs sm:text-sm border-2 border-white shadow-lg">
+                🎙️ Sample
+            </button>
+        </div>
+    </section>
+
+    <!-- 2. CENTER STAGE: ANIMATED CHARACTER + LIVE WAVEFORM -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 gap-3 min-h-0">
+
+        <!-- Active Filter Pill -->
+        <div id="active-filter-pill" class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md px-4 py-1.5 rounded-full border-2 border-white/30 shadow-lg">
+            <span id="stage-filter-emoji" class="text-2xl leading-none">🐿️</span>
+            <span id="stage-filter-name" class="text-lg font-bold text-yellow-200">Chipmunk</span>
+        </div>
+
+        <!-- Animated Voice Character Stage -->
+        <div class="relative flex flex-col items-center justify-center">
+            <!-- Bouncy Character Circle -->
+            <div id="character-orb" class="float-bob relative w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-pink-400 via-purple-500 to-indigo-500 border-[6px] border-white shadow-2xl flex flex-col items-center justify-center overflow-hidden">
+                <!-- Cute Eyes -->
+                <div class="flex items-center gap-7 sm:gap-9 mb-2">
+                    <div class="w-5 h-6 sm:w-6 sm:h-7 rounded-full bg-indigo-950 relative flex items-center justify-center">
+                        <div class="w-2 h-2 rounded-full bg-white absolute top-1 left-1"></div>
+                    </div>
+                    <div class="w-5 h-6 sm:w-6 sm:h-7 rounded-full bg-indigo-950 relative flex items-center justify-center">
+                        <div class="w-2 h-2 rounded-full bg-white absolute top-1 left-1"></div>
+                    </div>
+                </div>
+                <!-- Rosy Cheeks -->
+                <div class="flex items-center justify-between w-28 sm:w-32 -mt-2 mb-1 px-1">
+                    <div class="w-5 h-3 rounded-full bg-pink-300/70"></div>
+                    <div class="w-5 h-3 rounded-full bg-pink-300/70"></div>
+                </div>
+                <!-- Dynamic Talking Mouth (opens with live audio amplitude!) -->
+                <div id="character-mouth" class="w-12 h-3 bg-rose-950 rounded-full border-2 border-white/80 transition-all duration-75 flex items-end justify-center overflow-hidden">
+                    <div class="w-7 h-3 bg-rose-400 rounded-t-full"></div>
+                </div>
+                <!-- Floating Filter Badge on Character -->
+                <span id="character-hat" class="absolute top-2 text-2xl sm:text-3xl drop-shadow">🐿️</span>
+            </div>
+        </div>
+
+        <!-- Live Soundwave Bars Canvas -->
+        <canvas id="wave-canvas" class="w-full max-w-xs h-12 sm:h-14"></canvas>
+
+        <!-- Friendly Status Prompt -->
+        <p id="status-text" class="text-center text-base sm:text-lg font-bold text-sky-100 drop-shadow min-h-[28px]">
+            Tap the big microphone &amp; say something silly! 🎤
+        </p>
+    </main>
+
+    <!-- 3. BOTTOM CONTROLS DOCK -->
+    <footer class="relative z-20 pb-4 pt-2 px-3 flex flex-col items-center gap-3 bg-gradient-to-t from-slate-950/85 via-indigo-950/60 to-transparent">
+
+        <!-- Sideways-Scrolling Voice Filters Tray -->
+        <div id="filter-tray" class="tray-scroll flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar w-full max-w-xl px-2 py-1">
+            <!-- Filter buttons injected by JS -->
+        </div>
+
+        <!-- Main Action Row: Replay | GIANT MIC BUTTON | Random Filter -->
+        <div class="flex items-center justify-center gap-6 sm:gap-10 w-full max-w-md pt-1">
+
+            <!-- Replay Last Recording Button -->
+            <button id="replay-btn" disabled class="squish-btn flex flex-col items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-500 border-4 border-white shadow-xl text-white disabled:opacity-40">
+                <span class="text-2xl leading-none">▶️</span>
+                <span class="text-[10px] font-bold tracking-wide mt-0.5">Replay</span>
+            </button>
+
+            <!-- GIANT SQUISHY RAINBOW MICROPHONE BUTTON -->
+            <button id="record-btn" aria-label="Record Voice" class="squish-btn relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-2 shadow-2xl flex items-center justify-center">
+                <div id="record-ring" class="rainbow-ring absolute inset-0 rounded-full"></div>
+                <div id="record-inner" class="relative w-full h-full rounded-full bg-gradient-to-b from-white to-pink-100 border-4 border-white shadow-inner flex flex-col items-center justify-center">
+                    <span id="record-icon" class="text-4xl sm:text-5xl drop-shadow-sm leading-none">🎤</span>
+                    <span id="record-timer" class="hidden text-xs font-bold text-rose-600 mt-0.5">0.0s</span>
+                </div>
+            </button>
+
+            <!-- Surprise Me / Random Filter Button -->
+            <button id="surprise-btn" class="squish-btn flex flex-col items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 border-4 border-white shadow-xl text-white">
+                <span class="text-2xl leading-none">🎲</span>
+                <span class="text-[10px] font-bold tracking-wide mt-0.5">Crazy!</span>
+            </button>
+
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * MAGIC VOICE! — Toddler-Friendly Zero-Storage Voice Filter & Mimic Studio
+         * - 100% browser-based Web Audio API (no external server, no storage written).
+         * - Includes WSOLA-style time-preserving pitch shifting so voices stay natural speed!
+         * - Imposter / Mimic Mode samples another person's pitch (Hz) & vocal brightness,
+         *   then shifts & EQs your daughter's voice to match them!
+         */
+
+        // ==========================================
+        // 1. FILTERS & STATE
+        // ==========================================
+        const VOICE_FILTERS = [
+            { id: 'chipmunk',  name: 'Chipmunk',  emoji: '🐿️', orbGrad: 'from-amber-400 via-orange-400 to-pink-500',   desc: 'Squeaky & high!' },
+            { id: 'monster',   name: 'Monster',   emoji: '🦖', orbGrad: 'from-emerald-500 via-teal-600 to-indigo-700', desc: 'Big booming giant!' },
+            { id: 'robot',     name: 'Robot',     emoji: '🤖', orbGrad: 'from-sky-400 via-blue-500 to-indigo-600',     desc: 'Beep boop metal!' },
+            { id: 'alien',     name: 'Alien',     emoji: '👽', orbGrad: 'from-lime-400 via-emerald-500 to-cyan-600',   desc: 'Wobbly space voice!' },
+            { id: 'cave',      name: 'Echo Cave', emoji: '🏔️', orbGrad: 'from-indigo-400 via-purple-600 to-slate-700', desc: 'Bouncy canyon echo!' },
+            { id: 'backwards', name: 'Backwards', emoji: '⏪', orbGrad: 'from-rose-400 via-fuchsia-500 to-purple-600', desc: 'Silly reverse talk!' },
+            { id: 'radio',     name: 'Walkie',    emoji: '📻', orbGrad: 'from-yellow-400 via-amber-500 to-stone-600',  desc: 'Over and out!' },
+            { id: 'mimic',     name: 'Mimic!',    emoji: '🎭', orbGrad: 'from-fuchsia-500 via-purple-600 to-pink-500', desc: 'Copy someone\'s voice!' },
+            { id: 'normal',    name: 'Normal',    emoji: '😊', orbGrad: 'from-pink-400 via-purple-500 to-indigo-500',  desc: 'Your real voice!' }
+        ];
+
+        const MAX_RECORD_MS = 12000;
+        let activeFilterId = 'chipmunk';
+        let audioCtx = null;
+        let mediaStream = null;
+        let mediaRecorder = null;
+        let recChunks = [];
+        let isRecording = false;
+        let recordingTarget = 'kid'; // 'kid' | 'mimicSample'
+        let recStartTime = 0;
+        let recAutoStopTimer = null;
+
+        let lastKidBuffer = null;     // AudioBuffer of daughter's last recording
+        let lastKidPitchHz = 280;     // Detected pitch of daughter's recording
+        let activePlaybackNodes = []; // Currently playing AudioNodes
+        let isPlaying = false;
+
+        // Mimic / Imposter target profile
+        let mimicProfile = null; // { pitchHz, brightness, label }
+
+        // Analyser for live mouth & wave animation
+        let analyser = null;
+        let analyserData = null;
+
+        // Confetti particles
+        let particles = [];
+
+        // DOM refs
+        const fxCanvas = document.getElementById('fx-canvas');
+        const fxCtx = fxCanvas.getContext('2d');
+        const waveCanvas = document.getElementById('wave-canvas');
+        const waveCtx = waveCanvas.getContext('2d');
+        const filterTray = document.getElementById('filter-tray');
+        const recordBtn = document.getElementById('record-btn');
+        const recordRing = document.getElementById('record-ring');
+        const recordInner = document.getElementById('record-inner');
+        const recordIcon = document.getElementById('record-icon');
+        const recordTimer = document.getElementById('record-timer');
+        const replayBtn = document.getElementById('replay-btn');
+        const surpriseBtn = document.getElementById('surprise-btn');
+        const statusText = document.getElementById('status-text');
+        const stageFilterEmoji = document.getElementById('stage-filter-emoji');
+        const stageFilterName = document.getElementById('stage-filter-name');
+        const characterOrb = document.getElementById('character-orb');
+        const characterHat = document.getElementById('character-hat');
+        const characterMouth = document.getElementById('character-mouth');
+        const mimicToggleBtn = document.getElementById('mimic-toggle-btn');
+        const mimicPanel = document.getElementById('mimic-panel');
+        const mimicSampleBtn = document.getElementById('mimic-sample-btn');
+        const mimicProfileStatus = document.getElementById('mimic-profile-status');
+
+        // ==========================================
+        // 2. AUDIO CONTEXT & UI SOUNDS
+        // ==========================================
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            if (!analyser) {
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 256;
+                analyserData = new Uint8Array(analyser.frequencyBinCount);
+            }
+        }
+
+        function playUiPop(freq = 520) {
+            ensureAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.8, now + 0.08);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.1);
+        }
+
+        function playMagicChime() {
+            ensureAudio();
+            const now = audioCtx.currentTime;
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const t = now + i * 0.06;
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, t);
+                gain.gain.setValueAtTime(0.18, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + 0.3);
+            });
+        }
+
+        // ==========================================
+        // 3. PITCH & VOICE ANALYSIS (FOR MIMIC MODE)
+        // ==========================================
+        // Autocorrelation pitch detector on a single frame
+        function detectFramePitch(samples, sampleRate) {
+            let rms = 0;
+            for (let i = 0; i < samples.length; i++) rms += samples[i] * samples[i];
+            rms = Math.sqrt(rms / samples.length);
+            if (rms < 0.015) return -1; // Silence / noise
+
+            const minLag = Math.floor(sampleRate / 520); // ~520 Hz max (young child)
+            const maxLag = Math.floor(sampleRate / 70);  // ~70 Hz min (deep adult male)
+            if (maxLag >= samples.length) return -1;
+
+            let bestLag = -1;
+            let bestCorr = 0;
+            let energy0 = 0;
+            for (let i = 0; i < samples.length - maxLag; i++) {
+                energy0 += samples[i] * samples[i];
+            }
+            if (energy0 < 1e-6) return -1;
+
+            for (let lag = minLag; lag <= maxLag; lag++) {
+                let sum = 0;
+                for (let i = 0; i < samples.length - maxLag; i++) {
+                    sum += samples[i] * samples[i + lag];
+                }
+                const normCorr = sum / energy0;
+                if (normCorr > bestCorr) {
+                    bestCorr = normCorr;
+                    bestLag = lag;
+                }
+            }
+
+            if (bestCorr > 0.42 && bestLag > 0) {
+                return sampleRate / bestLag;
+            }
+            return -1;
+        }
+
+        // Analyze an entire AudioBuffer for median fundamental pitch (Hz) & brightness
+        function analyzeVoiceBuffer(audioBuffer) {
+            const data = audioBuffer.getChannelData(0);
+            const sr = audioBuffer.sampleRate;
+            const frameSize = 2048;
+            const hop = 1024;
+            const pitches = [];
+            let zcrSum = 0;
+            let voicedFrames = 0;
+
+            for (let start = 0; start + frameSize < data.length; start += hop) {
+                const slice = data.subarray(start, start + frameSize);
+                const f0 = detectFramePitch(slice, sr);
+                if (f0 > 70 && f0 < 520) {
+                    pitches.push(f0);
+                    // Zero-crossing rate as a fast proxy for vocal brightness
+                    let zc = 0;
+                    for (let i = 1; i < slice.length; i++) {
+                        if ((slice[i - 1] >= 0 && slice[i] < 0) || (slice[i - 1] < 0 && slice[i] >= 0)) zc++;
+                    }
+                    zcrSum += zc / slice.length;
+                    voicedFrames++;
+                }
+            }
+
+            pitches.sort((a, b) => a - b);
+            const medianPitch = pitches.length > 0
+                ? pitches[Math.floor(pitches.length / 2)]
+                : 150;
+            const brightness = voicedFrames > 0 ? zcrSum / voicedFrames : 0.08;
+
+            return { pitchHz: Math.round(medianPitch), brightness };
+        }
+
+        // ==========================================
+        // 4. TIME-PRESERVING PITCH SHIFTER (OLA)
+        // ==========================================
+        // Time-scales a mono Float32Array by factor `alpha` without changing pitch.
+        // Then playing it at playbackRate = alpha restores original speed with pitch * alpha!
+        function timeScaleAudioBuffer(buffer, alpha) {
+            const sr = buffer.sampleRate;
+            const input = buffer.getChannelData(0);
+            const winSize = Math.floor(sr * 0.042); // ~42ms window
+            const halfWin = Math.floor(winSize / 2);
+            const outLen = Math.max(winSize, Math.floor(input.length * alpha));
+            const output = new Float32Array(outLen);
+            const norm = new Float32Array(outLen);
+
+            // Precompute Hann window
+            const hann = new Float32Array(winSize);
+            for (let i = 0; i < winSize; i++) {
+                hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (winSize - 1)));
+            }
+
+            const outHop = Math.floor(winSize * 0.25); // 75% overlap for smooth audio
+            const inHop = outHop / alpha;
+            const searchRadius = Math.floor(sr * 0.008); // ±8ms waveform alignment
+
+            let outPos = 0;
+            let inPosFloat = 0;
+
+            while (outPos + winSize < outLen) {
+                let inPos = Math.round(inPosFloat);
+                if (inPos + winSize >= input.length) break;
+
+                // WSOLA-lite: nudge inPos slightly to align waveform phase with existing output
+                if (outPos > 0 && inPos > searchRadius && inPos + winSize + searchRadius < input.length) {
+                    let bestOffset = 0;
+                    let bestScore = -Infinity;
+                    const checkLen = Math.min(256, outHop);
+                    for (let off = -searchRadius; off <= searchRadius; off += 4) {
+                        let score = 0;
+                        for (let k = 0; k < checkLen; k += 2) {
+                            score += output[outPos + k] * input[inPos + off + k];
+                        }
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestOffset = off;
+                        }
+                    }
+                    inPos += bestOffset;
+                }
+
+                for (let i = 0; i < winSize; i++) {
+                    const w = hann[i];
+                    output[outPos + i] += input[inPos + i] * w;
+                    norm[outPos + i] += w;
+                }
+
+                outPos += outHop;
+                inPosFloat += inHop;
+            }
+
+            for (let i = 0; i < outLen; i++) {
+                if (norm[i] > 1e-4) output[i] /= norm[i];
+            }
+
+            const outBuf = audioCtx.createBuffer(1, outLen, sr);
+            outBuf.getChannelData(0).set(output);
+            return outBuf;
+        }
+
+        function reverseAudioBuffer(buffer) {
+            const outBuf = audioCtx.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+            for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+                const src = buffer.getChannelData(ch);
+                const dst = outBuf.getChannelData(ch);
+                for (let i = 0, j = src.length - 1; i < src.length; i++, j--) {
+                    dst[i] = src[j];
+                }
+            }
+            return outBuf;
+        }
+
+        function makeDistortionCurve(amount = 40) {
+            const n = 44100;
+            const curve = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+                const x = (i * 2) / n - 1;
+                curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+            }
+            return curve;
+        }
+
+        // ==========================================
+        // 5. PLAYBACK ENGINE WITH VOICE FILTERS
+        // ==========================================
+        function stopPlayback() {
+            activePlaybackNodes.forEach(node => {
+                try { if (node.stop) node.stop(); } catch {}
+                try { node.disconnect(); } catch {}
+            });
+            activePlaybackNodes = [];
+            isPlaying = false;
+        }
+
+        function playWithFilter(filterId) {
+            if (!lastKidBuffer) return;
+            ensureAudio();
+            stopPlayback();
+
+            const masterGain = audioCtx.createGain();
+            masterGain.gain.value = 1.25;
+            masterGain.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            activePlaybackNodes.push(masterGain);
+
+            let playBuf = lastKidBuffer;
+            let rate = 1.0;
+
+            if (filterId === 'chipmunk') {
+                // High pitch, slightly brisk & super cute
+                playBuf = timeScaleAudioBuffer(lastKidBuffer, 1.48);
+                rate = 1.62;
+            } else if (filterId === 'monster') {
+                // Deep booming giant at normal-ish speed
+                playBuf = timeScaleAudioBuffer(lastKidBuffer, 0.62);
+                rate = 0.58;
+            } else if (filterId === 'backwards') {
+                playBuf = reverseAudioBuffer(lastKidBuffer);
+                rate = 1.0;
+            } else if (filterId === 'mimic') {
+                if (mimicProfile) {
+                    const targetHz = mimicProfile.pitchHz;
+                    const kidHz = Math.max(120, lastKidPitchHz || 280);
+                    const ratio = Math.max(0.45, Math.min(1.85, targetHz / kidHz));
+                    playBuf = timeScaleAudioBuffer(lastKidBuffer, ratio);
+                    rate = ratio;
+                } else {
+                    statusText.textContent = 'Tap 🎙️ Sample above to record someone\'s voice first! 🎭';
+                    return;
+                }
+            }
+
+            const src = audioCtx.createBufferSource();
+            src.buffer = playBuf;
+            src.playbackRate.value = rate;
+            activePlaybackNodes.push(src);
+
+            let tail = src;
+
+            // Filter-specific Web Audio FX chains
+            if (filterId === 'chipmunk') {
+                const highBoost = audioCtx.createBiquadFilter();
+                highBoost.type = 'highshelf';
+                highBoost.frequency.value = 1800;
+                highBoost.gain.value = 6;
+                tail.connect(highBoost);
+                tail = highBoost;
+                activePlaybackNodes.push(highBoost);
+            } else if (filterId === 'monster') {
+                const bass = audioCtx.createBiquadFilter();
+                bass.type = 'lowshelf';
+                bass.frequency.value = 320;
+                bass.gain.value = 10;
+                tail.connect(bass);
+                tail = bass;
+                activePlaybackNodes.push(bass);
+            } else if (filterId === 'robot') {
+                // Ring modulator (carrier osc * voice amplitude)
+                const ringGain = audioCtx.createGain();
+                ringGain.gain.value = 0.0;
+                const carrier = audioCtx.createOscillator();
+                carrier.type = 'sawtooth';
+                carrier.frequency.value = 62;
+                const carrierDepth = audioCtx.createGain();
+                carrierDepth.gain.value = 0.85;
+
+                carrier.connect(carrierDepth);
+                carrierDepth.connect(ringGain.gain);
+                carrier.start();
+
+                const bp = audioCtx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.value = 1200;
+                bp.Q.value = 1.2;
+
+                tail.connect(ringGain);
+                ringGain.connect(bp);
+                tail = bp;
+                activePlaybackNodes.push(ringGain, carrier, carrierDepth, bp);
+            } else if (filterId === 'alien') {
+                // Wobbly vibrato LFO on playbackRate + resonant bandpass
+                const lfo = audioCtx.createOscillator();
+                lfo.type = 'sine';
+                lfo.frequency.value = 9.5;
+                const lfoGain = audioCtx.createGain();
+                lfoGain.gain.value = 0.22;
+                lfo.connect(lfoGain);
+                lfoGain.connect(src.playbackRate);
+                lfo.start();
+
+                const peak = audioCtx.createBiquadFilter();
+                peak.type = 'peaking';
+                peak.frequency.value = 1500;
+                peak.Q.value = 4;
+                peak.gain.value = 8;
+
+                tail.connect(peak);
+                tail = peak;
+                activePlaybackNodes.push(lfo, lfoGain, peak);
+            } else if (filterId === 'cave') {
+                // Multi-tap echoing cave delay
+                const delay = audioCtx.createDelay(1.0);
+                delay.delayTime.value = 0.26;
+                const feedback = audioCtx.createGain();
+                feedback.gain.value = 0.48;
+                const damp = audioCtx.createBiquadFilter();
+                damp.type = 'lowpass';
+                damp.frequency.value = 2400;
+
+                tail.connect(masterGain); // Dry voice
+                tail.connect(delay);
+                delay.connect(damp);
+                damp.connect(feedback);
+                feedback.connect(delay);
+                damp.connect(masterGain);
+
+                activePlaybackNodes.push(delay, feedback, damp);
+                tail = null;
+            } else if (filterId === 'radio') {
+                // Walkie-talkie bandpass + crunch
+                const bp = audioCtx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.value = 1350;
+                bp.Q.value = 1.8;
+
+                const shaper = audioCtx.createWaveShaper();
+                shaper.curve = makeDistortionCurve(35);
+
+                tail.connect(bp);
+                bp.connect(shaper);
+                tail = shaper;
+                activePlaybackNodes.push(bp, shaper);
+            } else if (filterId === 'mimic' && mimicProfile) {
+                // Warmth / brightness EQ tilt to match the sampled person's vocal tone
+                const isDeeper = mimicProfile.pitchHz < 165;
+                const warmth = audioCtx.createBiquadFilter();
+                warmth.type = 'lowshelf';
+                warmth.frequency.value = 300;
+                warmth.gain.value = isDeeper ? 7 : -2;
+
+                const air = audioCtx.createBiquadFilter();
+                air.type = 'highshelf';
+                air.frequency.value = 2600;
+                air.gain.value = mimicProfile.brightness > 0.09 ? 4 : -4;
+
+                tail.connect(warmth);
+                warmth.connect(air);
+                tail = air;
+                activePlaybackNodes.push(warmth, air);
+            }
+
+            if (tail) tail.connect(masterGain);
+
+            isPlaying = true;
+            const fObj = VOICE_FILTERS.find(f => f.id === filterId) || VOICE_FILTERS[0];
+            statusText.textContent = `Playing ${fObj.name} voice! ${fObj.emoji}`;
+
+            src.onended = () => {
+                // Give cave echo a moment to fade out
+                setTimeout(() => {
+                    isPlaying = false;
+                    if (!isRecording) {
+                        statusText.textContent = 'Tap another filter or record again! ✨';
+                    }
+                }, filterId === 'cave' ? 900 : 120);
+            };
+
+            src.start(0);
+        }
+
+        // ==========================================
+        // 6. MICROPHONE RECORDING
+        // ==========================================
+        async function startRecording(target = 'kid') {
+            ensureAudio();
+            stopPlayback();
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusText.textContent = 'Microphone not available in this browser.';
+                return;
+            }
+
+            try {
+                if (!mediaStream) {
+                    mediaStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true
+                        }
+                    });
+                }
+
+                // Hook live mic into analyser for mouth animation
+                const micSrc = audioCtx.createMediaStreamSource(mediaStream);
+                micSrc.connect(analyser);
+
+                const mimeTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', ''];
+                const chosenMime = mimeTypes.find(m => !m || (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)));
+
+                recChunks = [];
+                recordingTarget = target;
+                mediaRecorder = chosenMime
+                    ? new MediaRecorder(mediaStream, { mimeType: chosenMime })
+                    : new MediaRecorder(mediaStream);
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) recChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    try { micSrc.disconnect(); } catch {}
+                    const blob = new Blob(recChunks, { type: chosenMime || 'audio/webm' });
+                    recChunks = [];
+                    if (blob.size < 200) {
+                        statusText.textContent = 'Too short! Tap the mic and talk a bit longer! 🎤';
+                        return;
+                    }
+
+                    try {
+                        const arrBuf = await blob.arrayBuffer();
+                        const decoded = await audioCtx.decodeAudioData(arrBuf);
+
+                        if (recordingTarget === 'mimicSample') {
+                            mimicProfile = analyzeVoiceBuffer(decoded);
+                            const voiceDesc = mimicProfile.pitchHz < 155
+                                ? 'Deep voice'
+                                : mimicProfile.pitchHz < 225 ? 'Medium voice' : 'Bright voice';
+                            mimicProfileStatus.textContent = `Locked on! (${voiceDesc} • ~${mimicProfile.pitchHz} Hz) ✨`;
+                            statusText.textContent = 'Voice copied! Now tap the big mic & talk like them! 🎭';
+                            playMagicChime();
+                            spawnConfetti(window.innerWidth / 2, window.innerHeight * 0.3, 30);
+                        } else {
+                            lastKidBuffer = decoded;
+                            const analysis = analyzeVoiceBuffer(decoded);
+                            lastKidPitchHz = analysis.pitchHz;
+                            replayBtn.disabled = false;
+                            spawnConfetti(window.innerWidth / 2, window.innerHeight * 0.5, 22);
+                            playWithFilter(activeFilterId);
+                        }
+                    } catch (decodeErr) {
+                        console.error('Decode failed:', decodeErr);
+                        statusText.textContent = 'Oops, try tapping the mic again! 🎤';
+                    }
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                recStartTime = performance.now();
+                updateRecordButtonUI(true);
+
+                if (target === 'mimicSample') {
+                    statusText.textContent = 'Listening to target voice… Tap ⏹️ when done! 🕵️‍♀️';
+                } else {
+                    statusText.textContent = 'Listening… Say something silly! Tap ⏹️ when done!';
+                }
+
+                clearTimeout(recAutoStopTimer);
+                recAutoStopTimer = setTimeout(() => {
+                    if (isRecording) stopRecording();
+                }, target === 'mimicSample' ? 6000 : MAX_RECORD_MS);
+
+            } catch (err) {
+                console.error('Mic error:', err);
+                statusText.textContent = 'Please allow microphone access to play! 🎤';
+            }
+        }
+
+        function stopRecording() {
+            clearTimeout(recAutoStopTimer);
+            isRecording = false;
+            updateRecordButtonUI(false);
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                try { mediaRecorder.stop(); } catch {}
+            }
+        }
+
+        function updateRecordButtonUI(recording) {
+            if (recording) {
+                recordBtn.classList.add('recording-pulse');
+                recordInner.className = 'relative w-full h-full rounded-full bg-gradient-to-b from-rose-500 to-red-600 border-4 border-white shadow-inner flex flex-col items-center justify-center';
+                recordIcon.textContent = '⏹️';
+                recordIcon.className = 'text-3xl sm:text-4xl leading-none';
+                recordTimer.classList.remove('hidden');
+                recordTimer.className = 'text-xs font-bold text-white mt-0.5';
+                mimicSampleBtn.textContent = recordingTarget === 'mimicSample' ? '⏹️ Stop' : '🎙️ Sample';
+            } else {
+                recordBtn.classList.remove('recording-pulse');
+                recordInner.className = 'relative w-full h-full rounded-full bg-gradient-to-b from-white to-pink-100 border-4 border-white shadow-inner flex flex-col items-center justify-center';
+                recordIcon.textContent = '🎤';
+                recordIcon.className = 'text-4xl sm:text-5xl drop-shadow-sm leading-none';
+                recordTimer.classList.add('hidden');
+                mimicSampleBtn.textContent = mimicProfile ? '🔄 Re-Sample' : '🎙️ Sample';
+            }
+        }
+
+        // ==========================================
+        // 7. FILTER SELECTION & MIMIC PANEL
+        // ==========================================
+        function selectFilter(filterId, autoReplay = true) {
+            activeFilterId = filterId;
+            const f = VOICE_FILTERS.find(x => x.id === filterId) || VOICE_FILTERS[0];
+
+            stageFilterEmoji.textContent = f.emoji;
+            stageFilterName.textContent = f.name;
+            characterHat.textContent = f.emoji;
+            characterOrb.className = `float-bob relative w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br ${f.orbGrad} border-[6px] border-white shadow-2xl flex flex-col items-center justify-center overflow-hidden`;
+
+            // Show Mimic panel when Mimic filter is chosen
+            const showMimic = filterId === 'mimic';
+            mimicPanel.classList.toggle('hidden', !showMimic);
+            mimicToggleBtn.className = showMimic
+                ? 'squish-btn h-11 px-3 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white font-bold text-xs sm:text-sm border-4 border-white shadow-lg flex items-center gap-1.5'
+                : 'squish-btn h-11 px-3 rounded-full bg-white/90 text-purple-800 font-bold text-xs sm:text-sm border-4 border-fuchsia-300 shadow-lg flex items-center gap-1.5';
+
+            renderFilterTray();
+
+            if (autoReplay && lastKidBuffer && !isRecording) {
+                playWithFilter(filterId);
+            } else if (!isRecording) {
+                statusText.textContent = showMimic && !mimicProfile
+                    ? 'Tap 🎙️ Sample to record Mum or Dad first! 🎭'
+                    : `${f.desc} Tap the mic to talk! 🎤`;
+            }
+        }
+
+        function renderFilterTray() {
+            filterTray.innerHTML = '';
+            VOICE_FILTERS.forEach(f => {
+                const isActive = f.id === activeFilterId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isActive
+                    ? 'squish-btn flex-shrink-0 flex flex-col items-center justify-center w-[70px] h-[70px] rounded-2xl bg-white text-purple-900 border-4 border-yellow-300 shadow-xl scale-105'
+                    : 'squish-btn flex-shrink-0 flex flex-col items-center justify-center w-[66px] h-[66px] rounded-2xl bg-white/15 text-white border-2 border-white/30 shadow';
+                btn.innerHTML = `
+                    <span class="text-2xl leading-none">${f.emoji}</span>
+                    <span class="text-[11px] font-bold mt-1 leading-none">${f.name}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    playUiPop(540);
+                    selectFilter(f.id, true);
+                });
+                filterTray.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // 8. VISUALIZER, MOUTH ANIMATION & CONFETTI
+        // ==========================================
+        function resizeCanvases() {
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+            waveCanvas.width = waveCanvas.clientWidth * (window.devicePixelRatio || 1);
+            waveCanvas.height = waveCanvas.clientHeight * (window.devicePixelRatio || 1);
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        function spawnConfetti(x, y, count = 24) {
+            const emojis = ['⭐', '🎵', '🎶', '✨', '💖', '🎉', '🦄'];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                const speed = 4 + Math.random() * 9;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 5,
+                    gravity: 0.24,
+                    size: 18 + Math.random() * 16,
+                    emoji: emojis[i % emojis.length],
+                    life: 1.0,
+                    decay: 0.015 + Math.random() * 0.012
+                });
+            }
+        }
+
+        function animateLoop() {
+            // 1. Update Recording Timer
+            if (isRecording) {
+                const sec = (performance.now() - recStartTime) / 1000;
+                recordTimer.textContent = `${sec.toFixed(1)}s`;
+            }
+
+            // 2. Live Audio Level -> Mouth & Soundwave Bars
+            let level = 0;
+            if (analyser && analyserData && (isRecording || isPlaying)) {
+                analyser.getByteFrequencyData(analyserData);
+                let sum = 0;
+                for (let i = 0; i < 40; i++) sum += analyserData[i];
+                level = Math.min(1, (sum / (40 * 255)) * 2.2);
+            }
+
+            // Animate cute mouth height from 10px (smile) up to 44px (wide open talking!)
+            const mouthH = Math.round(10 + level * 34);
+            const mouthW = Math.round(44 + level * 18);
+            characterMouth.style.height = `${mouthH}px`;
+            characterMouth.style.width = `${mouthW}px`;
+
+            // Draw Soundwave Bars
+            const dpr = window.devicePixelRatio || 1;
+            const ww = waveCanvas.width / dpr;
+            const wh = waveCanvas.height / dpr;
+            waveCtx.save();
+            waveCtx.scale(dpr, dpr);
+            waveCtx.clearRect(0, 0, ww, wh);
+
+            const bars = 24;
+            const barW = (ww - (bars - 1) * 4) / bars;
+            for (let i = 0; i < bars; i++) {
+                const binVal = (analyserData && (isRecording || isPlaying))
+                    ? analyserData[i + 2] / 255
+                    : 0.08 + 0.04 * Math.sin(performance.now() * 0.004 + i * 0.4);
+                const bh = Math.max(6, binVal * wh * 0.9);
+                const x = i * (barW + 4);
+                const y = (wh - bh) / 2;
+                waveCtx.fillStyle = isRecording
+                    ? '#fb7185'
+                    : isPlaying ? '#fde047' : 'rgba(255, 255, 255, 0.35)';
+                waveCtx.beginPath();
+                waveCtx.roundRect(x, y, barW, bh, 999);
+                waveCtx.fill();
+            }
+            waveCtx.restore();
+
+            // 3. Draw Confetti Particles
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.life -= p.decay;
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                fxCtx.save();
+                fxCtx.globalAlpha = Math.max(0, p.life);
+                fxCtx.font = `${p.size}px sans-serif`;
+                fxCtx.textAlign = 'center';
+                fxCtx.textBaseline = 'middle';
+                fxCtx.fillText(p.emoji, p.x, p.y);
+                fxCtx.restore();
+            }
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        // ==========================================
+        // 9. EVENT LISTENERS
+        // ==========================================
+        recordBtn.addEventListener('click', () => {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startRecording('kid');
+            }
+        });
+
+        mimicToggleBtn.addEventListener('click', () => {
+            playUiPop(580);
+            if (activeFilterId === 'mimic') {
+                selectFilter('chipmunk', false);
+            } else {
+                selectFilter('mimic', false);
+            }
+        });
+
+        mimicSampleBtn.addEventListener('click', () => {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startRecording('mimicSample');
+            }
+        });
+
+        replayBtn.addEventListener('click', () => {
+            if (!lastKidBuffer || isRecording) return;
+            playWithFilter(activeFilterId);
+        });
+
+        surpriseBtn.addEventListener('click', () => {
+            playUiPop(640);
+            const sillyFilters = VOICE_FILTERS.filter(f => f.id !== 'normal' && f.id !== 'mimic' && f.id !== activeFilterId);
+            const pick = sillyFilters[Math.floor(Math.random() * sillyFilters.length)];
+            selectFilter(pick.id, true);
+        });
+
+        // Boot
+        selectFilter('chipmunk', false);
+        animateLoop();
+    </script>
+</body>
+</html>

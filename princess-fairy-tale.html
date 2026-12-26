@@ -274,6 +274,17 @@
         <button id="dir-east" data-dir="east" aria-label="Walk East" class="dir-btn fixed right-3 top-1/2 -translate-y-1/2 z-30 w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">
             ➡️
         </button>
+
+        <!-- Enter Landmark / Step Outside Interior Buttons -->
+        <button id="btn-enter-interior" type="button" class="hidden squish-btn fixed bottom-4 right-4 z-30 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-1.5">
+            <span>🚪</span>
+            <span id="enter-interior-label">Go Inside</span>
+        </button>
+
+        <button id="btn-exit-interior" type="button" class="hidden squish-btn fixed bottom-4 left-1/2 -translate-x-1/2 z-30 px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-2">
+            <span>🚪</span>
+            <span>Step Outside</span>
+        </button>
     </div>
 
     <!-- ========================================== -->
@@ -487,6 +498,74 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- 2I. OUTFIT UPGRADE FOUND MODAL (WEAR NOW OR SEND TO CASTLE) -->
+    <!-- ========================================== -->
+    <div id="outfit-found-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-amber-50 rounded-[2rem] border-4 border-amber-400 shadow-2xl p-5 max-w-md w-full text-center flex flex-col items-center gap-3">
+            <div id="outfit-found-emoji" class="text-6xl float-gentle">🧥</div>
+            <div>
+                <span id="outfit-found-slot" class="inline-block px-3 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold text-xs uppercase tracking-wide">Body Outfit</span>
+                <h3 id="outfit-found-name" class="text-xl sm:text-2xl font-bold text-purple-950 mt-1">Peter Rabbit's Blue Coat</h3>
+            </div>
+            <p id="outfit-found-desc" class="text-xs sm:text-sm font-semibold text-amber-900">
+                Would you like to wear this right now, or send it to your Royal Castle mirror?
+            </p>
+            <div class="flex items-center gap-2.5 w-full mt-1">
+                <button id="btn-outfit-wear" type="button" class="squish-btn flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-sm sm:text-base border-2 border-white shadow-lg">
+                    ✨ Wear Now!
+                </button>
+                <button id="btn-outfit-send" type="button" class="squish-btn flex-1 py-2.5 px-3 rounded-2xl bg-purple-100 text-purple-900 font-bold text-sm sm:text-base border-2 border-purple-300">
+                    🏰 Send to Castle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2J. ROYAL MIRROR WARDROBE MODAL (HEAD / BODY / FEET) -->
+    <!-- ========================================== -->
+    <div id="mirror-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gradient-to-b from-purple-50 to-amber-50 rounded-3xl border-4 border-amber-300 shadow-2xl p-4 max-w-2xl w-full max-h-[90dvh] flex flex-col gap-3">
+            <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🪞</span>
+                    <span class="text-base sm:text-lg font-bold text-purple-950">Royal Dressing Mirror</span>
+                </div>
+                <button id="btn-mirror-close" type="button" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 flex-1 min-h-0 overflow-y-auto">
+                <!-- Live Princess Mirror Preview -->
+                <div class="flex flex-col items-center gap-2 flex-shrink-0 bg-white/90 rounded-3xl border-4 border-amber-200 p-3 shadow-inner">
+                    <canvas id="mirror-preview-canvas" width="150" height="160" class="w-32 h-36 sm:w-36 sm:h-40"></canvas>
+                    <div class="flex items-center gap-1.5">
+                        <button id="mirror-color-blue" type="button" class="squish-btn px-2.5 py-1 rounded-full bg-sky-100 text-blue-900 text-xs font-bold border-2 border-sky-300">💙 Blue</button>
+                        <button id="mirror-color-pink" type="button" class="squish-btn px-2.5 py-1 rounded-full bg-pink-100 text-rose-900 text-xs font-bold border-2 border-pink-300">💖 Pink</button>
+                    </div>
+                </div>
+
+                <!-- Head / Body / Feet Selectors -->
+                <div class="flex-1 w-full flex flex-col gap-2.5 text-left">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-purple-700 mb-1">👑 Head</div>
+                        <div id="mirror-head-list" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-purple-700 mb-1">👗 Body</div>
+                        <div id="mirror-body-list" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-purple-700 mb-1">👠 Feet</div>
+                        <div id="mirror-feet-list" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- 3. GRAND CELEBRATION VICTORY MODAL -->
     <!-- ========================================== -->
     <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -562,6 +641,20 @@
 
             // Fairy Godmother 3 Wishes (per game)
             wishesLeft: 3,
+
+            // Interior & Customizable Outfit System (Head, Body, Feet)
+            interior: null,           // null | 'castle' | 'ancient_tree' | 'bear_cottage' | 'cindy_house' | 'well_hill' | 'spooky_cave' | 'sand_castle' | 'giant_snowman' | 'robin_den'
+            interiorHitZones: [],     // [{ id, x, y, r, type, data }]
+            outfit: {
+                head: 'default',      // 'default' | 'goldilocks' | 'bucket' | 'snowman'
+                body: 'default',      // 'default' | 'peter_coat' | 'dragon_dress'
+                feet: 'default'       // 'default' | 'glass_slippers' | 'mermaid_fin' | 'robin_boots'
+            },
+            unlockedOutfits: {
+                head: new Set(['default']),
+                body: new Set(['default']),
+                feet: new Set(['default'])
+            },
 
             // 50 Collectable Public-Domain Book Pages (loaded from book-pages.json)
             bookCatalog: [],          // [{ id, book, author, quote }]
@@ -719,6 +812,42 @@
 
         const QUEST_CHAR_IDS = ['jack_jill', 'robin_hood', 'three_bears', 'cinderella', 'baby_bunting'];
         const SIX_HOME_KEYS = ['5,1', '2,7', '1,4', '7,5', '6,9', '9,1'];
+
+        const OUTFIT_CATALOG = {
+            head: [
+                { id: 'default',    name: 'Royal Crown',  emoji: '👑' },
+                { id: 'goldilocks', name: 'Goldilocks',   emoji: '👱‍♀️', home: 'bear_cottage',  desc: 'Bouncy golden curls from the Three Bears Cottage!' },
+                { id: 'bucket',     name: 'Well Bucket',  emoji: '🪣',   home: 'well_hill',     desc: 'A silly wooden bucket hat from the Wishing Well!' },
+                { id: 'snowman',    name: 'Snowman Head', emoji: '⛄',   home: 'giant_snowman', desc: 'A cheerful snowman head with a carrot nose & top hat!' }
+            ],
+            body: [
+                { id: 'default',      name: 'Royal Gown',     emoji: '👗' },
+                { id: 'peter_coat',   name: "Peter's Coat",   emoji: '🧥', home: 'ancient_tree', desc: "Peter Rabbit's cozy blue jacket with brass buttons!" },
+                { id: 'dragon_dress', name: 'Dragon Dress',   emoji: '🐉', home: 'spooky_cave',  desc: 'Sparkling emerald scale dress with magical dragon wings!' }
+            ],
+            feet: [
+                { id: 'default',        name: 'Royal Shoes',    emoji: '🥿' },
+                { id: 'glass_slippers', name: 'Glass Slippers', emoji: '👠', home: 'cindy_house', desc: "Cinderella's shimmering crystal glass slippers!" },
+                { id: 'mermaid_fin',    name: 'Mermaid Fin',    emoji: '🧜‍♀️', home: 'sand_castle', desc: 'A sparkling turquoise mermaid tail fin!' },
+                { id: 'robin_boots',    name: 'Forest Boots',   emoji: '🥾', home: 'robin_den',   desc: "Robin Hood's green tights and sturdy black boots!" }
+            ]
+        };
+
+        const INTERIORS = {
+            castle:        { name: "Princess's Bedroom",     icon: '🛏️', outfitSlot: null,   outfitId: null },
+            ancient_tree:  { name: "Peter Rabbit's Burrow",  icon: '🐰', outfitSlot: 'body', outfitId: 'peter_coat' },
+            bear_cottage:  { name: "Three Bears' Cottage",   icon: '🥣', outfitSlot: 'head', outfitId: 'goldilocks' },
+            cindy_house:   { name: "Cinderella's Kitchen",   icon: '🔥', outfitSlot: 'feet', outfitId: 'glass_slippers' },
+            well_hill:     { name: "Down the Wishing Well",  icon: '💧', outfitSlot: 'head', outfitId: 'bucket' },
+            spooky_cave:   { name: "Firefly Crystal Cavern", icon: '💎', outfitSlot: 'body', outfitId: 'dragon_dress' },
+            sand_castle:   { name: "Mermaid's Shell Hall",   icon: '🐚', outfitSlot: 'feet', outfitId: 'mermaid_fin' },
+            giant_snowman: { name: "Igloo Cocoa Bar",        icon: '☕', outfitSlot: 'head', outfitId: 'snowman' },
+            robin_den:     { name: "Robin's Treehouse",      icon: '🎯', outfitSlot: 'feet', outfitId: 'robin_boots' }
+        };
+
+        function getOutfitItem(slot, id) {
+            return (OUTFIT_CATALOG[slot] || []).find(o => o.id === id) || OUTFIT_CATALOG[slot][0];
+        }
 
         const EGG_PALETTES = [
             { base: '#f472b6', stripe: '#fde047', dot: '#ffffff', name: 'Pink & Gold Egg' },
@@ -1063,11 +1192,14 @@
             state.visited = new Set([`${CENTER},${CENTER}`]);
             state.metCharacters = new Set();
             state.wishesLeft = 3;
+            state.interior = null;
             particles = [];
             scatterBookPages();
             storyDialogBackdrop.classList.add('hidden');
             wishModal.classList.add('hidden');
             beastBattleModal.classList.add('hidden');
+            outfitFoundModal.classList.add('hidden');
+            mirrorModal.classList.add('hidden');
             pageReaderModal.classList.add('hidden');
             libraryModal.classList.add('hidden');
             document.getElementById('credits-modal').classList.add('hidden');
@@ -2136,8 +2268,9 @@
             }
         };
 
-        function drawPrincess(ctx, cx, cy, scale, colorKey, facing, isWalking, t) {
+        function drawPrincess(ctx, cx, cy, scale, colorKey, facing, isWalking, t, outfitOverride = null) {
             const p = PRINCESS_PALETTES[colorKey] || PRINCESS_PALETTES.blue;
+            const out = outfitOverride || state.outfit || { head: 'default', body: 'default', feet: 'default' };
             const stepCycle = isWalking ? Math.sin(t * 13) : 0;
             const bob = isWalking ? Math.abs(Math.sin(t * 13)) * -6 : Math.sin(t * 2.6) * -2;
             const sway = isWalking ? Math.sin(t * 13) * 0.055 : 0;
@@ -2159,29 +2292,125 @@
             const isBack = facing === 'north';
             ctx.scale(flipX, 1);
 
+            // 0. DRAGON WINGS behind body if wearing dragon_dress!
+            if (out.body === 'dragon_dress') {
+                const flap = Math.sin(t * 7) * 0.14;
+                ctx.save();
+                ctx.translate(-10, -36);
+                ctx.rotate(-0.2 + flap);
+                ctx.fillStyle = '#059669';
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, 0); ctx.lineTo(-32, -22); ctx.lineTo(-26, 6); ctx.lineTo(-10, 2); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.translate(10, -36);
+                ctx.rotate(0.2 - flap);
+                ctx.fillStyle = '#059669';
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, 0); ctx.lineTo(32, -22); ctx.lineTo(26, 6); ctx.lineTo(10, 2); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.restore();
+            }
+
+            // 1. FEET / LEGS OPTION
             const leftFootX = isSide ? stepCycle * 10 : -8;
             const rightFootX = isSide ? -stepCycle * 10 : 8;
             const leftFootY = isSide ? 0 : (isWalking ? Math.max(0, stepCycle) * -5 : 0);
             const rightFootY = isSide ? 0 : (isWalking ? Math.max(0, -stepCycle) * -5 : 0);
 
-            ctx.fillStyle = p.shoes;
-            ctx.beginPath();
-            ctx.ellipse(leftFootX, 2 + leftFootY, 7, 4.5, 0, 0, Math.PI * 2);
-            ctx.ellipse(rightFootX, 2 + rightFootY, 7, 4.5, 0, 0, Math.PI * 2);
-            ctx.fill();
+            if (out.feet === 'mermaid_fin') {
+                // Sparkling Turquoise Mermaid Tail Fin!
+                const tailWag = Math.sin(t * 6) * 4;
+                ctx.fillStyle = '#14b8a6';
+                ctx.strokeStyle = '#99f6e4';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-14, -6);
+                ctx.quadraticCurveTo(0, 12, 14, -6);
+                ctx.lineTo(22 + tailWag, 12);
+                ctx.quadraticCurveTo(0, 4, -22 + tailWag, 12);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (out.feet === 'robin_boots') {
+                // Green Tights & Sturdy Black Boots!
+                ctx.fillStyle = '#16a34a';
+                ctx.fillRect(leftFootX - 4, -8 + leftFootY, 8, 9);
+                ctx.fillRect(rightFootX - 4, -8 + rightFootY, 8, 9);
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(leftFootX, 3 + leftFootY, 8, 5, 0, 0, Math.PI * 2);
+                ctx.ellipse(rightFootX, 3 + rightFootY, 8, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else if (out.feet === 'glass_slippers') {
+                // Sparkling Crystal Glass Slippers!
+                ctx.fillStyle = '#bae6fd';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(leftFootX, 2 + leftFootY, 8, 4.8, 0, 0, Math.PI * 2);
+                ctx.ellipse(rightFootX, 2 + rightFootY, 8, 4.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(leftFootX + 2, 1 + leftFootY, 2, 0, Math.PI * 2);
+                ctx.arc(rightFootX + 2, 1 + rightFootY, 2, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.fillStyle = p.shoes;
+                ctx.beginPath();
+                ctx.ellipse(leftFootX, 2 + leftFootY, 7, 4.5, 0, 0, Math.PI * 2);
+                ctx.ellipse(rightFootX, 2 + rightFootY, 7, 4.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
 
-            ctx.fillStyle = p.hair;
-            ctx.strokeStyle = p.hairDark;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.ellipse(isSide ? -4 : 0, -56, isSide ? 18 : 22, 24, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            // 2. BACK HAIR (Goldilocks has extra-bouncy golden curls; Snowman hides hair)
+            if (out.head !== 'snowman') {
+                const hairMain = out.head === 'goldilocks' ? '#facc15' : p.hair;
+                const hairEdge = out.head === 'goldilocks' ? '#ca8a04' : p.hairDark;
+                ctx.fillStyle = hairMain;
+                ctx.strokeStyle = hairEdge;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(isSide ? -4 : 0, -56, isSide ? 18 : 22, 24, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                if (out.head === 'goldilocks') {
+                    // Fluffy golden side curls!
+                    [[-20, -46], [20, -46], [-18, -36], [18, -36]].forEach(([cx2, cy2]) => {
+                        ctx.beginPath();
+                        ctx.arc(cx2, cy2, 7.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+                }
+            }
 
+            // 3. BODY / DRESS OPTION
             const dressGrad = ctx.createLinearGradient(0, -45, 0, 2);
-            dressGrad.addColorStop(0, p.dressLight);
-            dressGrad.addColorStop(0.45, p.dressMain);
-            dressGrad.addColorStop(1, p.dressDark);
+            if (out.body === 'dragon_dress') {
+                dressGrad.addColorStop(0, '#6ee7b7');
+                dressGrad.addColorStop(0.5, '#10b981');
+                dressGrad.addColorStop(1, '#047857');
+            } else if (out.body === 'peter_coat') {
+                dressGrad.addColorStop(0, '#60a5fa');
+                dressGrad.addColorStop(0.5, '#2563eb');
+                dressGrad.addColorStop(1, '#1d4ed8');
+            } else {
+                dressGrad.addColorStop(0, p.dressLight);
+                dressGrad.addColorStop(0.45, p.dressMain);
+                dressGrad.addColorStop(1, p.dressDark);
+            }
 
             ctx.fillStyle = dressGrad;
             ctx.strokeStyle = '#ffffff';
@@ -2197,23 +2426,45 @@
             ctx.stroke();
 
             if (!isBack) {
-                ctx.fillStyle = p.dressLight;
-                ctx.globalAlpha = 0.7;
-                ctx.beginPath();
-                ctx.moveTo(-5, -36);
-                ctx.lineTo(5, -36);
-                ctx.lineTo(12, 1);
-                ctx.lineTo(-12, 1);
-                ctx.closePath();
-                ctx.fill();
-                ctx.globalAlpha = 1;
+                if (out.body === 'peter_coat') {
+                    // Brass coat buttons & white collar!
+                    ctx.fillStyle = '#fde047';
+                    [-32, -22, -12].forEach(by => {
+                        ctx.beginPath(); ctx.arc(0, by, 3, 0, Math.PI * 2); ctx.fill();
+                    });
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(-10, -44); ctx.lineTo(0, -37); ctx.lineTo(10, -44); ctx.closePath(); ctx.fill();
+                } else if (out.body === 'dragon_dress') {
+                    // Shimmering scale scallops!
+                    ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+                    ctx.lineWidth = 1.8;
+                    for (let r = 0; r < 3; r++) {
+                        for (let c = -1; c <= 1; c++) {
+                            ctx.beginPath();
+                            ctx.arc(c * 9, -26 + r * 9, 4.5, 0, Math.PI);
+                            ctx.stroke();
+                        }
+                    }
+                } else {
+                    ctx.fillStyle = p.dressLight;
+                    ctx.globalAlpha = 0.7;
+                    ctx.beginPath();
+                    ctx.moveTo(-5, -36);
+                    ctx.lineTo(5, -36);
+                    ctx.lineTo(12, 1);
+                    ctx.lineTo(-12, 1);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    ctx.fillStyle = p.trim;
+                    ctx.fillRect(-12, -39, 24, 4);
+                }
             }
 
-            ctx.fillStyle = p.trim;
-            ctx.fillRect(-12, -39, 24, 4);
-
+            // 4. SLEEVES & ARMS
             const armSwing = isWalking ? stepCycle * 7 : 0;
-            ctx.fillStyle = p.dressLight;
+            ctx.fillStyle = out.body === 'peter_coat' ? '#60a5fa' : (out.body === 'dragon_dress' ? '#6ee7b7' : p.dressLight);
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 2;
             if (isSide) {
@@ -2245,95 +2496,125 @@
                 ctx.stroke();
             }
 
-            ctx.fillStyle = p.skin;
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(0, -61, 17, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = p.hair;
-            if (isBack) {
+            // 5. HEAD OPTION
+            if (out.head === 'snowman') {
+                // Cheerful Snowman Head with Carrot Nose & Top Hat!
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 2.2;
                 ctx.beginPath();
                 ctx.arc(0, -61, 18, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.fillStyle = p.dressMain;
-                ctx.beginPath();
-                ctx.ellipse(-7, -45, 7, 4.5, -0.2, 0, Math.PI * 2);
-                ctx.ellipse(7, -45, 7, 4.5, 0.2, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.stroke();
+                if (!isBack) {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.beginPath();
+                    ctx.arc(-6, -64, 2.5, 0, Math.PI * 2);
+                    ctx.arc(6, -64, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Carrot nose
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -61); ctx.lineTo(13, -59); ctx.lineTo(0, -56); ctx.closePath(); ctx.fill();
+                    // Coal smile
+                    ctx.fillStyle = '#1e293b';
+                    [[-6, -53], [-2, -51], [2, -51], [6, -53]].forEach(([sx, sy]) => {
+                        ctx.beginPath(); ctx.arc(sx, sy, 1.5, 0, Math.PI * 2); ctx.fill();
+                    });
+                }
+                // Top hat
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-16, -79, 32, 4);
+                ctx.fillRect(-11, -96, 22, 17);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(-11, -83, 22, 4);
             } else {
+                // Standard Princess Face
+                ctx.fillStyle = p.skin;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(0, -63, 17.5, Math.PI * 1.05, Math.PI * 1.95);
-                ctx.quadraticCurveTo(6, -66, 0, -70);
-                ctx.quadraticCurveTo(-8, -65, -17, -60);
-                ctx.closePath();
+                ctx.arc(0, -61, 17, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.stroke();
 
-                ctx.fillStyle = '#1e1b4b';
-                if (isSide) {
+                const hairMain = out.head === 'goldilocks' ? '#facc15' : p.hair;
+                ctx.fillStyle = hairMain;
+                if (isBack) {
                     ctx.beginPath();
-                    ctx.arc(8, -60, 2.8, 0, Math.PI * 2);
+                    ctx.arc(0, -61, 18, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.fillStyle = '#ffffff';
+                    ctx.fillStyle = p.dressMain;
                     ctx.beginPath();
-                    ctx.arc(9, -61, 1.1, 0, Math.PI * 2);
+                    ctx.ellipse(-7, -45, 7, 4.5, -0.2, 0, Math.PI * 2);
+                    ctx.ellipse(7, -45, 7, 4.5, 0.2, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
-                    ctx.beginPath();
-                    ctx.ellipse(6, -55, 3.5, 2, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#be123c';
-                    ctx.lineWidth = 2;
-                    ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.arc(11, -55, 3.5, 0.2 * Math.PI, 0.85 * Math.PI);
-                    ctx.stroke();
                 } else {
                     ctx.beginPath();
-                    ctx.arc(-6, -60, 2.8, 0, Math.PI * 2);
-                    ctx.arc(6, -60, 2.8, 0, Math.PI * 2);
+                    ctx.arc(0, -63, 17.5, Math.PI * 1.05, Math.PI * 1.95);
+                    ctx.quadraticCurveTo(6, -66, 0, -70);
+                    ctx.quadraticCurveTo(-8, -65, -17, -60);
+                    ctx.closePath();
                     ctx.fill();
-                    ctx.fillStyle = '#ffffff';
-                    ctx.beginPath();
-                    ctx.arc(-5, -61, 1.1, 0, Math.PI * 2);
-                    ctx.arc(7, -61, 1.1, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
-                    ctx.beginPath();
-                    ctx.ellipse(-10, -56, 3.5, 2, 0, 0, Math.PI * 2);
-                    ctx.ellipse(10, -56, 3.5, 2, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#be123c';
+
+                    ctx.fillStyle = '#1e1b4b';
+                    if (isSide) {
+                        ctx.beginPath(); ctx.arc(8, -60, 2.8, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath(); ctx.arc(9, -61, 1.1, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+                        ctx.beginPath(); ctx.ellipse(6, -55, 3.5, 2, 0, 0, Math.PI * 2); ctx.fill();
+                        ctx.strokeStyle = '#be123c'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+                        ctx.beginPath(); ctx.arc(11, -55, 3.5, 0.2 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+                    } else {
+                        ctx.beginPath(); ctx.arc(-6, -60, 2.8, 0, Math.PI * 2); ctx.arc(6, -60, 2.8, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath(); ctx.arc(-5, -61, 1.1, 0, Math.PI * 2); ctx.arc(7, -61, 1.1, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+                        ctx.beginPath(); ctx.ellipse(-10, -56, 3.5, 2, 0, 0, Math.PI * 2); ctx.ellipse(10, -56, 3.5, 2, 0, 0, Math.PI * 2); ctx.fill();
+                        ctx.strokeStyle = '#be123c'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+                        ctx.beginPath(); ctx.arc(0, -56, 4.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+                    }
+                }
+
+                // Hat / Crown on top of head
+                if (out.head === 'bucket') {
+                    // Silly Wooden Bucket on head!
+                    ctx.fillStyle = '#b45309';
+                    ctx.strokeStyle = '#78350f';
                     ctx.lineWidth = 2.2;
-                    ctx.lineCap = 'round';
                     ctx.beginPath();
-                    ctx.arc(0, -56, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+                    ctx.moveTo(-16, -72);
+                    ctx.lineTo(-11, -94);
+                    ctx.lineTo(11, -94);
+                    ctx.lineTo(16, -72);
+                    ctx.closePath();
+                    ctx.fill();
                     ctx.stroke();
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(-14, -80); ctx.lineTo(14, -80); ctx.stroke();
+                } else {
+                    // Golden Crown (Default & Goldilocks)
+                    ctx.fillStyle = '#facc15';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.8;
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(-11, -76);
+                    ctx.lineTo(-9, -89);
+                    ctx.lineTo(-3, -82);
+                    ctx.lineTo(0, -92);
+                    ctx.lineTo(3, -82);
+                    ctx.lineTo(9, -89);
+                    ctx.lineTo(11, -76);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = p.dressMain;
+                    ctx.beginPath(); ctx.arc(0, -81, 2.4, 0, Math.PI * 2); ctx.fill();
                 }
             }
-
-            ctx.fillStyle = '#facc15';
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.8;
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-11, -76);
-            ctx.lineTo(-9, -89);
-            ctx.lineTo(-3, -82);
-            ctx.lineTo(0, -92);
-            ctx.lineTo(3, -82);
-            ctx.lineTo(9, -89);
-            ctx.lineTo(11, -76);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = p.dressMain;
-            ctx.beginPath();
-            ctx.arc(0, -81, 2.4, 0, Math.PI * 2);
-            ctx.fill();
 
             ctx.restore();
         }
@@ -3775,14 +4056,31 @@
                 west:  state.x > 0,
                 east:  state.x < GRID_SIZE - 1
             };
+            const inRoom = Boolean(state.interior);
             Object.keys(dirButtons).forEach(dir => {
                 const btn = dirButtons[dir];
-                if (!can[dir]) btn.classList.add('hidden');
+                if (inRoom || !can[dir]) btn.classList.add('hidden');
                 else {
                     btn.classList.remove('hidden');
                     btn.classList.toggle('disabled-walk', walking);
                 }
             });
+
+            const btnEnter = document.getElementById('btn-enter-interior');
+            const btnExit = document.getElementById('btn-exit-interior');
+            const tile = getTileInfo(state.x, state.y);
+            if (inRoom) {
+                btnEnter.classList.add('hidden');
+                btnExit.classList.remove('hidden');
+            } else {
+                btnExit.classList.add('hidden');
+                if (!walking && INTERIORS[tile.id]) {
+                    document.getElementById('enter-interior-label').textContent = `Enter ${INTERIORS[tile.id].icon}`;
+                    btnEnter.classList.remove('hidden');
+                } else {
+                    btnEnter.classList.add('hidden');
+                }
+            }
         }
 
         function updateLocationRibbon() {
@@ -4021,21 +4319,36 @@
 
                 worldCtx.save();
                 worldCtx.scale(dpr, dpr);
-                drawStorybookScene(worldCtx, w, h, state.x, state.y, state.animTime);
-                drawActiveCharacters(worldCtx, w, h, state.animTime);
-                drawModeCollectibles(worldCtx, w, h, state.animTime);
+                if (state.interior) {
+                    drawInteriorScene(worldCtx, w, h, state.interior, state.animTime);
+                    const baseScale = Math.min(w, h) / 360;
+                    drawPrincess(
+                        worldCtx,
+                        w * 0.50,
+                        h * 0.78,
+                        baseScale * 1.15,
+                        state.princessColor,
+                        'front',
+                        false,
+                        state.animTime
+                    );
+                } else {
+                    drawStorybookScene(worldCtx, w, h, state.x, state.y, state.animTime);
+                    drawActiveCharacters(worldCtx, w, h, state.animTime);
+                    drawModeCollectibles(worldCtx, w, h, state.animTime);
 
-                const baseScale = Math.min(w, h) / 360;
-                drawPrincess(
-                    worldCtx,
-                    state.posX * w,
-                    state.posY * h,
-                    baseScale * state.scale,
-                    state.princessColor,
-                    state.facing,
-                    state.phase !== 'idle',
-                    state.animTime
-                );
+                    const baseScale = Math.min(w, h) / 360;
+                    drawPrincess(
+                        worldCtx,
+                        state.posX * w,
+                        state.posY * h,
+                        baseScale * state.scale,
+                        state.princessColor,
+                        state.facing,
+                        state.phase !== 'idle',
+                        state.animTime
+                    );
+                }
 
                 updateAndDrawParticles(worldCtx);
                 worldCtx.restore();
@@ -4064,6 +4377,17 @@
             const rect = worldCanvas.getBoundingClientRect();
             const tx = e.clientX - rect.left;
             const ty = e.clientY - rect.top;
+
+            // Inside an interior room? Check interior hit zones!
+            if (state.interior) {
+                for (const hz of state.interiorHitZones) {
+                    if (Math.hypot(tx - hz.x, ty - hz.y) <= hz.r) {
+                        handleInteriorTap(hz);
+                        return;
+                    }
+                }
+                return;
+            }
 
             // 0. Tap a Floating Collectable Book Page (works in EVERY mode!)
             for (const page of state.boardPages) {
@@ -4376,6 +4700,7 @@
         function returnToModeMenu() {
             playUiPop(420);
             state.gameRunning = false;
+            state.interior = null;
             stopFootsteps();
             charSpeechEl.classList.add('hidden');
             storyDialogBackdrop.classList.add('hidden');
@@ -4640,6 +4965,329 @@
                 beastBattleFeedback.classList.remove('hidden');
                 beastWordInput.select();
             }
+        });
+
+        // ==========================================
+        // 15. ENTERABLE INTERIORS, 5x10 BOOKSHELF & ROYAL MIRROR WARDROBE
+        // ==========================================
+        const outfitFoundModal = document.getElementById('outfit-found-modal');
+        const mirrorModal = document.getElementById('mirror-modal');
+        let pendingOutfitUnlock = null;
+
+        function enterInterior(interiorId) {
+            if (!INTERIORS[interiorId]) return;
+            playMagicChime();
+            charSpeechEl.classList.add('hidden');
+            sceneFade.style.opacity = '1';
+            setTimeout(() => {
+                state.interior = interiorId;
+                const info = INTERIORS[interiorId];
+                locIcon.textContent = info.icon;
+                locName.textContent = info.name;
+                updateDirectionButtons();
+                sceneFade.style.opacity = '0';
+                if (interiorId === 'castle') {
+                    showCharacterSpeech('🛏️ Welcome to your Royal Bedroom! Tap the Bookshelf 📚 or Mirror 🪞!', 3600);
+                } else {
+                    const slot = info.outfitSlot, oid = info.outfitId;
+                    const item = getOutfitItem(slot, oid);
+                    showCharacterSpeech(`✨ Look! Tap the glowing ${item.name} ${item.emoji} to try it on or send it to your Castle!`, 3800);
+                }
+            }, 260);
+        }
+
+        function exitInterior() {
+            if (!state.interior) return;
+            playUiPop(440);
+            charSpeechEl.classList.add('hidden');
+            sceneFade.style.opacity = '1';
+            setTimeout(() => {
+                state.interior = null;
+                state.interiorHitZones = [];
+                updateLocationRibbon();
+                updateDirectionButtons();
+                sceneFade.style.opacity = '0';
+            }, 260);
+        }
+
+        document.getElementById('btn-enter-interior').addEventListener('click', () => {
+            const tile = getTileInfo(state.x, state.y);
+            if (INTERIORS[tile.id]) enterInterior(tile.id);
+        });
+        document.getElementById('btn-exit-interior').addEventListener('click', exitInterior);
+
+        function drawOutfitPedestal(ctx, x, y, slot, outfitId, t) {
+            const item = getOutfitItem(slot, outfitId);
+            const bob = Math.sin(t * 4) * 5;
+            ctx.save();
+            ctx.translate(x, y);
+            // Velvet cushion pedestal
+            ctx.fillStyle = '#9333ea';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-28, 6, 56, 20, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            // Golden glow
+            const grad = ctx.createRadialGradient(0, -14 + bob, 4, 0, -14 + bob, 36);
+            grad.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+            grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, -14 + bob, 36, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = '34px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.emoji, 0, -14 + bob);
+            ctx.font = '14px sans-serif';
+            ctx.fillText('✨', 22, -32 + Math.cos(t * 5) * 4);
+            ctx.restore();
+
+            state.interiorHitZones.push({ id: 'outfit_pickup', x, y: y - 10, r: 46, type: 'outfit', data: { slot, outfitId } });
+        }
+
+        function drawInteriorScene(ctx, w, h, roomId, t) {
+            state.interiorHitZones = [];
+            const floorY = h * 0.64;
+
+            // Room Wall & Floor Theme
+            const themes = {
+                castle:        { wall1: '#fdf2f8', wall2: '#fbcfe8', floor: '#a855f7', rug: '#f472b6' },
+                ancient_tree:  { wall1: '#78350f', wall2: '#92400e', floor: '#b45309', rug: '#22c55e' },
+                bear_cottage:  { wall1: '#fef3c7', wall2: '#fde68a', floor: '#92400e', rug: '#dc2626' },
+                cindy_house:   { wall1: '#e0e7ff', wall2: '#c7d2fe', floor: '#78350f', rug: '#38bdf8' },
+                well_hill:     { wall1: '#1e3a5f', wall2: '#0f172a', floor: '#0284c7', rug: '#38bdf8' },
+                spooky_cave:   { wall1: '#1e1b4b', wall2: '#312e81', floor: '#1e293b', rug: '#7c3aed' },
+                sand_castle:   { wall1: '#fef08a', wall2: '#fde047', floor: '#eab308', rug: '#14b8a6' },
+                giant_snowman: { wall1: '#dbeafe', wall2: '#bfdbfe', floor: '#f8fafc', rug: '#ef4444' },
+                robin_den:     { wall1: '#14532d', wall2: '#166534', floor: '#78350f', rug: '#15803d' }
+            };
+            const th = themes[roomId] || themes.castle;
+
+            const wGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+            wGrad.addColorStop(0, th.wall1);
+            wGrad.addColorStop(1, th.wall2);
+            ctx.fillStyle = wGrad;
+            ctx.fillRect(0, 0, w, floorY);
+
+            ctx.fillStyle = th.floor;
+            ctx.fillRect(0, floorY, w, h - floorY);
+
+            // Cozy floor rug
+            ctx.fillStyle = th.rug;
+            ctx.globalAlpha = 0.55;
+            ctx.beginPath();
+            ctx.ellipse(w * 0.5, h * 0.78, w * 0.28, h * 0.11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            if (roomId === 'castle') {
+                // 1. 5x10 ROYAL BOOKSHELF (Fills up as player collects the 50 book pages!)
+                const bx = w * 0.12, by = h * 0.16, bw = Math.min(230, w * 0.30), bh = h * 0.48;
+                ctx.fillStyle = '#78350f';
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const shelfColors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899'];
+                const shelfH = (bh - 14) / 5;
+                const bookW = (bw - 18) / 10;
+                for (let row = 0; row < 5; row++) {
+                    const sy = by + 7 + row * shelfH;
+                    // Shelf plank
+                    ctx.fillStyle = '#451a03';
+                    ctx.fillRect(bx + 6, sy + shelfH - 4, bw - 12, 4);
+                    for (let col = 0; col < 10; col++) {
+                        const pageIdx = row * 10 + col;
+                        const page = state.boardPages[pageIdx];
+                        if (page && page.collected) {
+                            ctx.fillStyle = shelfColors[(pageIdx) % shelfColors.length];
+                            ctx.fillRect(bx + 9 + col * bookW, sy + 4, bookW - 2.5, shelfH - 9);
+                        } else {
+                            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                            ctx.fillRect(bx + 9 + col * bookW, sy + 8, bookW - 2.5, shelfH - 13);
+                        }
+                    }
+                }
+                state.interiorHitZones.push({ id: 'castle_bookshelf', x: bx + bw / 2, y: by + bh / 2, r: Math.max(bw, bh) * 0.55, type: 'bookshelf' });
+
+                // 2. ROYAL VANITY MIRROR right next to the bookshelf!
+                const mx = w * 0.78, my = h * 0.42;
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.ellipse(mx, my, 42, 62, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#bae6fd';
+                ctx.beginPath();
+                ctx.ellipse(mx, my, 33, 52, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // Mirror shimmer
+                ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(mx - 14, my - 26); ctx.lineTo(mx + 6, my - 6);
+                ctx.moveTo(mx - 10, my - 6);  ctx.lineTo(mx + 12, my + 16);
+                ctx.stroke();
+                ctx.font = '22px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🪞', mx, my + 74);
+                state.interiorHitZones.push({ id: 'castle_mirror', x: mx, y: my, r: 64, type: 'mirror' });
+
+                // Canopy bed accent in center background
+                ctx.font = '46px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🛏️', w * 0.52, floorY - 12);
+                return;
+            }
+
+            // Other 8 Interiors: Cozy Storybook Scene + Glowing Outfit Upgrade Pedestal!
+            const info = INTERIORS[roomId];
+            ctx.textAlign = 'center';
+            if (roomId === 'ancient_tree') {
+                // Peter Rabbit, Mrs. Rabbit, Flopsy, Mopsy & Cotton-tail!
+                ctx.font = '42px sans-serif';
+                ctx.fillText('🐰', w * 0.22, floorY - 6);
+                ctx.font = '28px sans-serif';
+                ctx.fillText('🐇 🐇 🐇', w * 0.34, floorY + 2);
+                ctx.font = '26px sans-serif';
+                ctx.fillText('🥕 🫖', w * 0.28, floorY + 30);
+            } else if (roomId === 'bear_cottage') {
+                ctx.font = '38px sans-serif';
+                ctx.fillText('🥣  🥣  🥣', w * 0.28, floorY - 8);
+                ctx.font = '34px sans-serif';
+                ctx.fillText('🪑  👧🏼  🪑', w * 0.28, floorY + 26);
+            } else if (roomId === 'cindy_house') {
+                ctx.font = '44px sans-serif';
+                ctx.fillText('🔥', w * 0.24, floorY - 6);
+                ctx.font = '28px sans-serif';
+                ctx.fillText('🐭 🐭', w * 0.34, floorY + 22);
+            } else if (roomId === 'well_hill') {
+                ctx.font = '38px sans-serif';
+                ctx.fillText('💧 ✨ 🪙 ✨ 💧', w * 0.28, floorY + 12);
+            } else if (roomId === 'spooky_cave') {
+                ctx.font = '34px sans-serif';
+                ctx.fillText('💎  🦇  💎', w * 0.26, h * 0.28);
+                ctx.font = '44px sans-serif';
+                ctx.fillText('🐉', w * 0.26, floorY + 10);
+            } else if (roomId === 'sand_castle') {
+                ctx.font = '40px sans-serif';
+                ctx.fillText('🧜‍♀️', w * 0.25, floorY - 4);
+                ctx.font = '26px sans-serif';
+                ctx.fillText('🦀 🐚 🦀', w * 0.28, floorY + 28);
+            } else if (roomId === 'giant_snowman') {
+                ctx.font = '40px sans-serif';
+                ctx.fillText('🐧 ☕ 🐧', w * 0.28, floorY + 6);
+            } else if (roomId === 'robin_den') {
+                ctx.font = '40px sans-serif';
+                ctx.fillText('🎯  🗺️  🔭', w * 0.28, floorY - 8);
+            }
+
+            if (info && info.outfitSlot && info.outfitId) {
+                drawOutfitPedestal(ctx, w * 0.76, floorY + 10, info.outfitSlot, info.outfitId, t);
+            }
+        }
+
+        function handleInteriorTap(hz) {
+            if (hz.type === 'bookshelf') {
+                openLibraryModal();
+            } else if (hz.type === 'mirror') {
+                openMirrorModal();
+            } else if (hz.type === 'outfit') {
+                const { slot, outfitId } = hz.data;
+                const item = getOutfitItem(slot, outfitId);
+                pendingOutfitUnlock = { slot, outfitId };
+                playMagicChime();
+                document.getElementById('outfit-found-emoji').textContent = item.emoji;
+                document.getElementById('outfit-found-slot').textContent = `${slot.toUpperCase()} OPTION`;
+                document.getElementById('outfit-found-name').textContent = item.name;
+                document.getElementById('outfit-found-desc').textContent = item.desc || 'Wear it now or send it to your Castle mirror!';
+                outfitFoundModal.classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('btn-outfit-wear').addEventListener('click', () => {
+            if (!pendingOutfitUnlock) return;
+            const { slot, outfitId } = pendingOutfitUnlock;
+            state.unlockedOutfits[slot].add(outfitId);
+            state.outfit[slot] = outfitId;
+            outfitFoundModal.classList.add('hidden');
+            playVictoryFanfare();
+            const dpr = window.devicePixelRatio || 1;
+            spawnSparkles((worldCanvas.width / dpr) * 0.5, (worldCanvas.height / dpr) * 0.65, ['✨', '💖', '⭐', getOutfitItem(slot, outfitId).emoji], 26);
+            showCharacterSpeech(`✨ Looking fabulous in your ${getOutfitItem(slot, outfitId).name}!`, 3200);
+        });
+
+        document.getElementById('btn-outfit-send').addEventListener('click', () => {
+            if (!pendingOutfitUnlock) return;
+            const { slot, outfitId } = pendingOutfitUnlock;
+            state.unlockedOutfits[slot].add(outfitId);
+            outfitFoundModal.classList.add('hidden');
+            playMagicChime();
+            showCharacterSpeech(`🏰 Sent ${getOutfitItem(slot, outfitId).name} to your Castle Bedroom Mirror!`, 3400);
+        });
+
+        function renderMirrorPreview() {
+            const c = document.getElementById('mirror-preview-canvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, c.width, c.height);
+            drawPrincess(ctx, 75, 138, 1.25, state.princessColor, 'front', false, 0);
+        }
+
+        function openMirrorModal() {
+            playUiPop(540);
+            ['head', 'body', 'feet'].forEach(slot => {
+                const container = document.getElementById(`mirror-${slot}-list`);
+                container.innerHTML = '';
+                OUTFIT_CATALOG[slot].forEach(item => {
+                    const unlocked = state.unlockedOutfits[slot].has(item.id);
+                    const equipped = state.outfit[slot] === item.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.disabled = !unlocked;
+                    btn.className = equipped
+                        ? 'squish-btn px-2.5 py-1.5 rounded-xl bg-amber-300 border-2 border-amber-600 text-amber-950 font-bold text-xs shadow flex items-center gap-1'
+                        : unlocked
+                            ? 'squish-btn px-2.5 py-1.5 rounded-xl bg-white border-2 border-purple-200 text-purple-900 font-bold text-xs flex items-center gap-1'
+                            : 'px-2.5 py-1.5 rounded-xl bg-slate-100 border-2 border-slate-200 text-slate-400 font-bold text-xs flex items-center gap-1 opacity-65 cursor-not-allowed';
+                    btn.innerHTML = `<span>${unlocked ? item.emoji : '🔒'}</span><span>${unlocked ? item.name : '???'}</span>`;
+                    if (unlocked) {
+                        btn.addEventListener('click', () => {
+                            playUiPop(600);
+                            state.outfit[slot] = item.id;
+                            openMirrorModal();
+                        });
+                    }
+                    container.appendChild(btn);
+                });
+            });
+            renderMirrorPreview();
+            mirrorModal.classList.remove('hidden');
+        }
+
+        document.getElementById('mirror-color-blue').addEventListener('click', () => {
+            playUiPop(540);
+            state.princessColor = 'blue';
+            renderMirrorPreview();
+        });
+        document.getElementById('mirror-color-pink').addEventListener('click', () => {
+            playUiPop(620);
+            state.princessColor = 'pink';
+            renderMirrorPreview();
+        });
+        document.getElementById('btn-mirror-close').addEventListener('click', () => {
+            playUiPop(420);
+            mirrorModal.classList.add('hidden');
         });
 
         // Boot

@@ -334,6 +334,18 @@
             <span>🚪</span>
             <span>Step Outside</span>
         </button>
+
+        <!-- Toilet Training Button (Appears after 15 steps in all modes!) -->
+        <button id="btn-go-toilet" type="button" class="hidden squish-btn fixed top-16 right-3 z-30 px-4 py-2.5 rounded-full bg-gradient-to-r from-sky-400 to-teal-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-1.5 float-gentle">
+            <span class="text-xl leading-none">🚽</span>
+            <span id="toilet-btn-label">Go Toilet!</span>
+        </button>
+
+        <!-- Clean Dress Button (Appears in Castle Bedroom if dress is in the wash) -->
+        <button id="btn-clean-dress" type="button" class="hidden squish-btn fixed bottom-16 right-4 z-30 px-4 py-2.5 rounded-full bg-gradient-to-r from-pink-400 to-purple-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-1.5 float-gentle">
+            <span class="text-xl leading-none">👗</span>
+            <span>Get Clean Dress!</span>
+        </button>
     </div>
 
     <!-- ========================================== -->
@@ -638,6 +650,53 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- 2L. MEET FRIENDS: MATHS STEPS QUIZ MODAL -->
+    <!-- ========================================== -->
+    <div id="maths-quiz-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-amber-50 rounded-[2rem] border-4 border-emerald-400 shadow-2xl p-4 sm:p-5 max-w-lg w-full max-h-[92dvh] overflow-y-auto text-center flex flex-col items-center gap-2.5">
+            <div class="w-full flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span id="maths-friend-icon" class="text-2xl">🧚‍♀️</span>
+                    <span id="maths-progress-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-950 font-bold text-xs">Question 1 / 3</span>
+                </div>
+                <button id="btn-maths-close" type="button" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <h3 id="maths-question-title" class="text-base sm:text-lg font-bold text-purple-950 leading-snug">
+                How far from HERE to the Royal Castle?
+            </h3>
+
+            <!-- Visual Red (North/South) & Blue (West/East) Square Shape Canvas -->
+            <div class="w-full bg-white rounded-2xl border-2 border-amber-300 p-2 shadow-inner flex items-center justify-center">
+                <canvas id="maths-shape-canvas" width="320" height="150" class="w-full max-w-[320px] h-[130px] sm:h-[150px]"></canvas>
+            </div>
+
+            <!-- Answer Blanks: [ _ ] North/South, [ _ ] East/West -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-base sm:text-lg font-bold text-purple-950">
+                <div class="flex items-center gap-1.5">
+                    <button id="maths-slot-ns" type="button" class="squish-btn w-12 h-12 rounded-xl bg-red-50 border-3 border-dashed border-red-400 text-red-700 font-bold text-xl flex items-center justify-center shadow-sm">
+                        _
+                    </button>
+                    <span id="maths-label-ns" class="text-red-600">North,</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="maths-slot-ew" type="button" class="squish-btn w-12 h-12 rounded-xl bg-blue-50 border-3 border-dashed border-blue-400 text-blue-700 font-bold text-xl flex items-center justify-center shadow-sm">
+                        _
+                    </button>
+                    <span id="maths-label-ew" class="text-blue-600">East</span>
+                </div>
+            </div>
+
+            <div id="maths-feedback" class="hidden text-xs sm:text-sm font-bold text-rose-600"></div>
+
+            <!-- Clickable Numbers Pool (with decoy numbers) -->
+            <div id="maths-number-pool" class="w-full flex flex-wrap items-center justify-center gap-2 bg-purple-100/70 rounded-2xl p-2.5 border-2 border-purple-200"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- 3. GRAND CELEBRATION VICTORY MODAL -->
     <!-- ========================================== -->
     <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -722,6 +781,15 @@
             princessTrail: [],            // Orthogonal breadcrumb trail [{ x, y }]
             animalPositions: {},          // animalId -> { x, y }
             screentimeLocked: false,
+
+            // Toilet Training State (Active in all modes)
+            toilet: {
+                stepsSinceToilet: 0,
+                needType: null,       // null | 'wee' | 'poo'
+                stepsOverdue: 0,      // 0..3 allowed; 4th step = accident!
+                plainClothes: false,  // true when dress is in the wash
+                sadUntil: 0
+            },
 
             // 50 Collectable Public-Domain Book Pages (loaded from book-pages.json)
             bookCatalog: [],          // [{ id, book, author, quote }]
@@ -1258,6 +1326,7 @@
             beastBattleModal.classList.add('hidden');
             animalFoundModal.classList.add('hidden');
             castlePetsModal.classList.add('hidden');
+            mathsQuizModal.classList.add('hidden');
             pageReaderModal.classList.add('hidden');
             libraryModal.classList.add('hidden');
             document.getElementById('credits-modal').classList.add('hidden');
@@ -1383,7 +1452,13 @@
             // Easter Bunny: 1-in-4 chance on any tile in Easter Egg Hunt mode (when eggs remain)
             const hasRemainingEggs = state.eggs.some(e => !e.found);
             const bunnyAppears = state.gameMode === 'easter_egg' && hasRemainingEggs && Math.random() < 0.25;
-            state.easterBunny = { present: bunnyAppears, hitBox: null, reactUntil: 0 };
+            state.easterBunny = {
+                present: bunnyAppears,
+                hitBox: null,
+                reactUntil: 0,
+                light: 'red',
+                nextSwitchMs: performance.now() + 5000 + Math.random() * 2000
+            };
         }
 
         // ==========================================
@@ -1911,11 +1986,37 @@
             ctx.arc(0, -33, 3.5, 0.1 * Math.PI, 0.9 * Math.PI);
             ctx.stroke();
 
-            // Little Bowtie + Held Carrot
+            // Little Bowtie + Held Red STOP / Green GO Traffic Sign!
             ctx.font = '16px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText('🎀', 0, -20);
-            ctx.fillText('🥕', 18, -14);
+
+            const isGo = state.easterBunny && state.easterBunny.light === 'green';
+            // Wooden sign pole
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(24, 6);
+            ctx.lineTo(24, -44);
+            ctx.stroke();
+
+            // Sign head
+            ctx.save();
+            ctx.translate(24, -52);
+            ctx.fillStyle = isGo ? '#16a34a' : '#dc2626';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px Fredoka, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isGo ? 'GO!' : 'STOP', 0, 1);
+            ctx.restore();
+
             ctx.restore();
 
             state.easterBunny.hitBox = { x: bx, y: by - 26, r: 52 };
@@ -2421,10 +2522,18 @@
             ctx.fill();
             ctx.stroke();
 
+            const isPlain = Boolean(state.toilet && state.toilet.plainClothes && state.gameRunning);
+            const isSad = Boolean(state.toilet && state.toilet.sadUntil > performance.now());
             const dressGrad = ctx.createLinearGradient(0, -45, 0, 2);
-            dressGrad.addColorStop(0, p.dressLight);
-            dressGrad.addColorStop(0.45, p.dressMain);
-            dressGrad.addColorStop(1, p.dressDark);
+            if (isPlain) {
+                dressGrad.addColorStop(0, '#e2e8f0');
+                dressGrad.addColorStop(0.5, '#cbd5e1');
+                dressGrad.addColorStop(1, '#94a3b8');
+            } else {
+                dressGrad.addColorStop(0, p.dressLight);
+                dressGrad.addColorStop(0.45, p.dressMain);
+                dressGrad.addColorStop(1, p.dressDark);
+            }
 
             ctx.fillStyle = dressGrad;
             ctx.strokeStyle = '#ffffff';
@@ -2552,7 +2661,11 @@
                     ctx.lineWidth = 2.2;
                     ctx.lineCap = 'round';
                     ctx.beginPath();
-                    ctx.arc(0, -56, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+                    if (isSad) {
+                        ctx.arc(0, -50, 4.5, 1.15 * Math.PI, 1.85 * Math.PI);
+                    } else {
+                        ctx.arc(0, -56, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+                    }
                     ctx.stroke();
                 }
             }
@@ -4031,11 +4144,14 @@
             const btnEnter = document.getElementById('btn-enter-interior');
             const btnExit = document.getElementById('btn-exit-interior');
             const tile = getTileInfo(state.x, state.y);
+            const btnClean = document.getElementById('btn-clean-dress');
             if (inRoom) {
                 btnEnter.classList.add('hidden');
                 btnExit.classList.remove('hidden');
+                if (btnClean) btnClean.classList.toggle('hidden', !(state.interior === 'castle' && state.toilet.plainClothes));
             } else {
                 btnExit.classList.add('hidden');
+                if (btnClean) btnClean.classList.add('hidden');
                 if (!walking && INTERIORS[tile.id]) {
                     document.getElementById('enter-interior-label').textContent = `Enter ${INTERIORS[tile.id].icon}`;
                     btnEnter.classList.remove('hidden');
@@ -4061,6 +4177,12 @@
 
         function walkInDirection(dir) {
             if (state.screentimeLocked || state.phase !== 'idle' || !storyDialogBackdrop.classList.contains('hidden')) return;
+            if (state.gameMode === 'easter_egg' && state.easterBunny && state.easterBunny.present && state.easterBunny.light === 'red') {
+                state.easterBunny.reactUntil = performance.now() + 700;
+                playUiPop(300);
+                showCharacterSpeech('Easter Bunny: "Wait till the sign turns green! 🛑"', 2200);
+                return;
+            }
             if (dir === 'north' && state.y <= 0) return;
             if (dir === 'south' && state.y >= GRID_SIZE - 1) return;
             if (dir === 'west'  && state.x <= 0) return;
@@ -4078,6 +4200,8 @@
         }
 
         function onArrivedAtNewTile() {
+            // Toilet Training step tracker (all modes)
+            if (handleToiletStep()) return;
             // 0. STORY QUEST ARRIVAL EVENTS
             if (state.gameMode === 'quest') {
                 // Castle Finale!
@@ -4198,7 +4322,11 @@
                         return;
                     }
                 }
-                showCharacterSpeech(getCharacterLine(ch, first.mode), 4000);
+                if (state.gameMode === 'explore') {
+                    showCharacterSpeech(`${getCharacterLine(ch, first.mode)} (Tap ${ch.name} for a Maths Quiz! 🔢)`, 4200);
+                } else {
+                    showCharacterSpeech(getCharacterLine(ch, first.mode), 4000);
+                }
             }
         }
 
@@ -4278,6 +4406,16 @@
                 if (!state.screentimeLocked) {
                     updateWalkMotion(now);
                     updateFollowingAnimals();
+                    if (state.gameMode === 'easter_egg' && state.easterBunny && state.easterBunny.present && now >= state.easterBunny.nextSwitchMs) {
+                        if (state.easterBunny.light === 'red') {
+                            state.easterBunny.light = 'green';
+                            state.easterBunny.nextSwitchMs = now + 3000; // 3 seconds GO
+                            playUiPop(660);
+                        } else {
+                            state.easterBunny.light = 'red';
+                            state.easterBunny.nextSwitchMs = now + 5000 + Math.random() * 2000; // 5-7 seconds STOP
+                        }
+                    }
                 }
 
                 const dpr = window.devicePixelRatio || 1;
@@ -4494,6 +4632,10 @@
                             showCharacterSpeech(ch.needLine, 4000);
                             return;
                         }
+                    }
+                    if (state.gameMode === 'explore') {
+                        openMathsQuiz(ch);
+                        return;
                     }
                     showCharacterSpeech(getCharacterLine(ch, entry.mode), 4000);
                     return;
@@ -5724,6 +5866,375 @@
                 }
             });
         })();
+
+        // ==========================================
+        // 17. TOILET TRAINING MECHANIC (ALL MODES)
+        // ==========================================
+        const btnGoToilet = document.getElementById('btn-go-toilet');
+        const toiletBtnLabel = document.getElementById('toilet-btn-label');
+        const btnCleanDress = document.getElementById('btn-clean-dress');
+
+        function handleToiletStep() {
+            const tl = state.toilet;
+            tl.stepsSinceToilet += 1;
+
+            if (!tl.needType) {
+                if (tl.stepsSinceToilet >= 15) {
+                    tl.needType = Math.random() < 0.5 ? 'wee' : 'poo';
+                    tl.stepsOverdue = 0;
+                    toiletBtnLabel.textContent = tl.needType === 'wee' ? 'Wee Toilet!' : 'Poo Toilet!';
+                    btnGoToilet.classList.remove('hidden');
+                    playUiPop(620);
+                    showCharacterSpeech(`🚽 Oh! I have a ${tl.needType} feeling! Tap the Toilet button right away!`, 4000);
+                }
+                return false;
+            }
+
+            // Already needed the toilet — count overdue steps!
+            tl.stepsOverdue += 1;
+            if (tl.stepsOverdue >= 4) {
+                // 4th step without stopping -> Accident!
+                tl.needType = null;
+                tl.stepsSinceToilet = 0;
+                tl.stepsOverdue = 0;
+                tl.plainClothes = true;
+                tl.sadUntil = performance.now() + 2600;
+                btnGoToilet.classList.add('hidden');
+                playUiPop(240);
+
+                openStoryDialog([
+                    {
+                        icon: '😢',
+                        speaker: 'Oh No!',
+                        text: 'Oh no! The Princess had an accident! Let us hurry back to the Royal Castle to wash up.',
+                        btnText: 'Back to Castle 🏰'
+                    }
+                ], () => {
+                    sceneFade.style.opacity = '1';
+                    setTimeout(() => {
+                        state.interior = null;
+                        state.x = CENTER;
+                        state.y = CENTER;
+                        state.visited.add(`${CENTER},${CENTER}`);
+                        resolveCharactersForTile(CENTER, CENTER, true);
+                        updateLocationRibbon();
+                        updateDirectionButtons();
+                        renderMiniCompass();
+                        sceneFade.style.opacity = '0';
+                        openStoryDialog([{
+                            icon: '🧺',
+                            speaker: 'Royal Castle',
+                            text: 'Your dress is in the wash. When you have to go toilet, stop and go right away.',
+                            btnText: 'Okay! 🚽'
+                        }]);
+                    }, 260);
+                });
+                return true;
+            } else {
+                const left = 4 - tl.stepsOverdue;
+                showCharacterSpeech(`🚽 I really need a ${tl.needType}! Stop and tap Toilet! (${left} ${left === 1 ? 'step' : 'steps'} left!)`, 3200);
+                return false;
+            }
+        }
+
+        btnGoToilet.addEventListener('click', () => {
+            if (state.screentimeLocked) return;
+            const tl = state.toilet;
+            const wasPlain = tl.plainClothes;
+            tl.needType = null;
+            tl.stepsSinceToilet = 0;
+            tl.stepsOverdue = 0;
+            tl.plainClothes = false;
+            btnGoToilet.classList.add('hidden');
+            if (btnCleanDress) btnCleanDress.classList.add('hidden');
+            playVictoryFanfare();
+            const dpr = window.devicePixelRatio || 1;
+            spawnSparkles((worldCanvas.width / dpr) * 0.5, (worldCanvas.height / dpr) * 0.65, ['🚽', '✨', '⭐', '💖'], 22);
+            showCharacterSpeech(wasPlain
+                ? '🚽 Hooray! Great job stopping for the toilet! Your clean princess dress is back! 👗✨'
+                : '🚽 Hooray! Great job stopping to go to the toilet right away! ✨', 3800);
+        });
+
+        if (btnCleanDress) {
+            btnCleanDress.addEventListener('click', () => {
+                state.toilet.plainClothes = false;
+                btnCleanDress.classList.add('hidden');
+                playVictoryFanfare();
+                const dpr = window.devicePixelRatio || 1;
+                spawnSparkles((worldCanvas.width / dpr) * 0.5, (worldCanvas.height / dpr) * 0.65, ['👗', '✨', '💖', '⭐'], 24);
+                showCharacterSpeech('👗 Yay! Your clean sparkly princess dress is back on! ✨', 3400);
+            });
+        }
+
+        // ==========================================
+        // 18. MEET FRIENDS: MATHS STEPS QUIZ (3 QUESTIONS)
+        // ==========================================
+        const mathsQuizModal = document.getElementById('maths-quiz-modal');
+        const mathsFriendIcon = document.getElementById('maths-friend-icon');
+        const mathsProgressPill = document.getElementById('maths-progress-pill');
+        const mathsQuestionTitle = document.getElementById('maths-question-title');
+        const mathsSlotNS = document.getElementById('maths-slot-ns');
+        const mathsSlotEW = document.getElementById('maths-slot-ew');
+        const mathsLabelNS = document.getElementById('maths-label-ns');
+        const mathsLabelEW = document.getElementById('maths-label-ew');
+        const mathsFeedback = document.getElementById('maths-feedback');
+        const mathsNumberPool = document.getElementById('maths-number-pool');
+
+        let mathsState = {
+            friend: null,
+            questions: [],
+            qIdx: 0,
+            selectedNum: null,
+            placedNS: null,
+            placedEW: null,
+            poolNumbers: [],
+            locked: false
+        };
+
+        function buildMathsQuestions() {
+            const allLandmarks = [
+                ...Object.entries(LANDMARKS).map(([k, v]) => {
+                    const [lx, ly] = k.split(',').map(Number);
+                    return { x: lx, y: ly, name: v.name, icon: v.icon };
+                }),
+                ...Object.entries(SEASONAL_LANDMARKS).map(([k, v]) => {
+                    const [lx, ly] = k.split(',').map(Number);
+                    return { x: lx, y: ly, name: v.name, icon: v.icon };
+                })
+            ].filter(lm => !(lm.x === state.x && lm.y === state.y));
+
+            for (let i = allLandmarks.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allLandmarks[i], allLandmarks[j]] = [allLandmarks[j], allLandmarks[i]];
+            }
+
+            return allLandmarks.slice(0, 3).map(lm => {
+                const dy = lm.y - state.y;
+                const dx = lm.x - state.x;
+                const nsDir = dy <= 0 ? 'North' : 'South';
+                const ewDir = dx >= 0 ? 'East' : 'West';
+                return {
+                    target: lm,
+                    nsCount: Math.abs(dy),
+                    ewCount: Math.abs(dx),
+                    nsDir,
+                    ewDir
+                };
+            });
+        }
+
+        function drawMathsShape(q) {
+            const c = document.getElementById('maths-shape-canvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, c.width, c.height);
+
+            const ns = q.nsCount;
+            const ew = q.ewCount;
+            const cols = Math.max(1, ew + 1);
+            const rows = Math.max(1, ns + 1);
+            const pad = 26;
+            const cell = Math.min(24, Math.floor((c.width - pad * 2) / cols), Math.floor((c.height - pad * 2) / rows));
+
+            const totalW = cols * cell;
+            const totalH = rows * cell;
+            const ox = Math.floor((c.width - totalW) / 2);
+            const oy = Math.floor((c.height - totalH) / 2);
+
+            // Start square coordinates in local shape grid
+            const startCol = q.ewDir === 'East' ? 0 : ew;
+            const startRow = q.nsDir === 'North' ? ns : 0;
+            const stepR = q.nsDir === 'North' ? -1 : 1;
+            const stepC = q.ewDir === 'East' ? 1 : -1;
+
+            // Draw Red squares for North/South steps
+            for (let i = 1; i <= ns; i++) {
+                const r = startRow + stepR * i;
+                const x = ox + startCol * cell;
+                const y = oy + r * cell;
+                ctx.fillStyle = '#ef4444';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(x + 1, y + 1, cell - 2, cell - 2, 4);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Draw Blue squares for East/West steps
+            const turnRow = startRow + stepR * ns;
+            for (let j = 1; j <= ew; j++) {
+                const col = startCol + stepC * j;
+                const x = ox + col * cell;
+                const y = oy + turnRow * cell;
+                ctx.fillStyle = '#3b82f6';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(x + 1, y + 1, cell - 2, cell - 2, 4);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Start square (HERE)
+            const sx = ox + startCol * cell;
+            const sy = oy + startRow * cell;
+            ctx.fillStyle = '#fef08a';
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(sx + 1, sy + 1, cell - 2, cell - 2, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = `${Math.max(12, cell - 6)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('👑', sx + cell / 2, sy + cell / 2);
+
+            // End icon on final square
+            const endCol = startCol + stepC * ew;
+            const ex = ox + endCol * cell;
+            const ey = oy + turnRow * cell;
+            ctx.fillText(q.target.icon, ex + cell / 2, ey + cell / 2);
+        }
+
+        function renderMathsQuizUI() {
+            const q = mathsState.questions[mathsState.qIdx];
+            if (!q) return;
+
+            mathsFriendIcon.textContent = mathsState.friend ? mathsState.friend.icon : '🧚‍♀️';
+            mathsProgressPill.textContent = `Question ${mathsState.qIdx + 1} / ${mathsState.questions.length}`;
+            mathsQuestionTitle.textContent = `How far from HERE to the ${q.target.name}?`;
+            mathsLabelNS.textContent = `${q.nsDir},`;
+            mathsLabelEW.textContent = q.ewDir;
+
+            mathsSlotNS.textContent = mathsState.placedNS !== null ? String(mathsState.placedNS) : '_';
+            mathsSlotNS.className = mathsState.placedNS !== null
+                ? 'squish-btn w-12 h-12 rounded-xl bg-red-500 border-3 border-red-700 text-white font-bold text-xl flex items-center justify-center shadow'
+                : 'squish-btn w-12 h-12 rounded-xl bg-red-50 border-3 border-dashed border-red-400 text-red-700 font-bold text-xl flex items-center justify-center shadow-sm';
+
+            mathsSlotEW.textContent = mathsState.placedEW !== null ? String(mathsState.placedEW) : '_';
+            mathsSlotEW.className = mathsState.placedEW !== null
+                ? 'squish-btn w-12 h-12 rounded-xl bg-blue-500 border-3 border-blue-700 text-white font-bold text-xl flex items-center justify-center shadow'
+                : 'squish-btn w-12 h-12 rounded-xl bg-blue-50 border-3 border-dashed border-blue-400 text-blue-700 font-bold text-xl flex items-center justify-center shadow-sm';
+
+            drawMathsShape(q);
+
+            mathsNumberPool.innerHTML = '';
+            mathsState.poolNumbers.forEach(num => {
+                const selected = mathsState.selectedNum === num;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = selected
+                    ? 'squish-btn w-11 h-11 rounded-xl bg-amber-300 border-3 border-amber-600 text-amber-950 font-bold text-lg shadow-md scale-110 flex items-center justify-center'
+                    : 'squish-btn w-11 h-11 rounded-xl bg-white border-2 border-purple-300 text-purple-950 font-bold text-lg shadow-sm hover:bg-amber-50 flex items-center justify-center';
+                btn.textContent = String(num);
+                btn.addEventListener('click', () => {
+                    if (mathsState.locked) return;
+                    playUiPop(540);
+                    mathsState.selectedNum = num;
+                    mathsFeedback.classList.add('hidden');
+                    renderMathsQuizUI();
+                });
+                mathsNumberPool.appendChild(btn);
+            });
+        }
+
+        function loadMathsQuestion(idx) {
+            mathsState.qIdx = idx;
+            mathsState.selectedNum = null;
+            mathsState.placedNS = null;
+            mathsState.placedEW = null;
+            mathsState.locked = false;
+            mathsFeedback.classList.add('hidden');
+
+            const q = mathsState.questions[idx];
+            const nums = new Set([q.nsCount, q.ewCount]);
+            // Add decoy numbers (including 0 sometimes) until we have 6 choices
+            const candidates = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+            for (let i = candidates.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+            }
+            for (const c of candidates) {
+                if (nums.size >= 6) break;
+                nums.add(c);
+            }
+            mathsState.poolNumbers = Array.from(nums).sort((a, b) => a - b);
+            renderMathsQuizUI();
+        }
+
+        function checkMathsAnswer() {
+            if (mathsState.placedNS === null || mathsState.placedEW === null) return;
+            const q = mathsState.questions[mathsState.qIdx];
+            if (mathsState.placedNS === q.nsCount && mathsState.placedEW === q.ewCount) {
+                mathsState.locked = true;
+                playVictoryFanfare();
+                mathsFeedback.textContent = '🎉 Correct! Awesome counting!';
+                mathsFeedback.className = 'text-xs sm:text-sm font-bold text-emerald-600';
+                mathsFeedback.classList.remove('hidden');
+
+                setTimeout(() => {
+                    if (mathsState.qIdx + 1 < mathsState.questions.length) {
+                        loadMathsQuestion(mathsState.qIdx + 1);
+                    } else {
+                        mathsQuizModal.classList.add('hidden');
+                        const dpr = window.devicePixelRatio || 1;
+                        spawnSparkles((worldCanvas.width / dpr) * 0.5, (worldCanvas.height / dpr) * 0.55, ['🔢', '⭐', '🎉', '💖'], 26);
+                        showCharacterSpeech(`🎉 Hooray! You solved all 3 of ${mathsState.friend.name}'s maths puzzles!`, 3800);
+                    }
+                }, 900);
+            } else {
+                playUiPop(300);
+                mathsFeedback.textContent = 'Almost! Count the red and blue squares again!';
+                mathsFeedback.className = 'text-xs sm:text-sm font-bold text-rose-600';
+                mathsFeedback.classList.remove('hidden');
+            }
+        }
+
+        mathsSlotNS.addEventListener('click', () => {
+            if (mathsState.locked) return;
+            if (mathsState.selectedNum !== null) {
+                playUiPop(600);
+                mathsState.placedNS = mathsState.selectedNum;
+                mathsState.selectedNum = null;
+                renderMathsQuizUI();
+                checkMathsAnswer();
+            } else if (mathsState.placedNS !== null) {
+                playUiPop(420);
+                mathsState.placedNS = null;
+                mathsFeedback.classList.add('hidden');
+                renderMathsQuizUI();
+            }
+        });
+
+        mathsSlotEW.addEventListener('click', () => {
+            if (mathsState.locked) return;
+            if (mathsState.selectedNum !== null) {
+                playUiPop(600);
+                mathsState.placedEW = mathsState.selectedNum;
+                mathsState.selectedNum = null;
+                renderMathsQuizUI();
+                checkMathsAnswer();
+            } else if (mathsState.placedEW !== null) {
+                playUiPop(420);
+                mathsState.placedEW = null;
+                mathsFeedback.classList.add('hidden');
+                renderMathsQuizUI();
+            }
+        });
+
+        function openMathsQuiz(friend) {
+            mathsState.friend = friend;
+            mathsState.questions = buildMathsQuestions();
+            loadMathsQuestion(0);
+            mathsQuizModal.classList.remove('hidden');
+        }
+
+        document.getElementById('btn-maths-close').addEventListener('click', () => {
+            playUiPop(400);
+            mathsQuizModal.classList.add('hidden');
+        });
 
         // Boot
         loadBookCatalog();

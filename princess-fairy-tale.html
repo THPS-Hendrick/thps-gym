@@ -163,19 +163,26 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 w-full max-w-md my-1">
-                <button id="pick-blue" type="button" class="princess-card selected rounded-3xl bg-gradient-to-b from-sky-100 to-blue-200 border-4 border-sky-400 p-2.5 flex flex-col items-center gap-1 cursor-pointer">
-                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-lg my-1">
+                <button id="pick-blue" type="button" class="princess-card selected rounded-3xl bg-gradient-to-b from-sky-100 to-blue-200 border-4 border-sky-400 p-2 flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-18 h-18 sm:w-22 sm:h-22 flex items-center justify-center">
                         <canvas id="preview-blue" width="120" height="120" class="w-full h-full"></canvas>
                     </div>
-                    <span class="text-sm sm:text-base font-bold text-blue-900">Blue Princess 💙</span>
+                    <span class="text-xs sm:text-sm font-bold text-blue-900 leading-tight">Blue 💙</span>
                 </button>
 
-                <button id="pick-pink" type="button" class="princess-card rounded-3xl bg-gradient-to-b from-pink-100 to-rose-200 border-4 border-pink-300 p-2.5 flex flex-col items-center gap-1 cursor-pointer">
-                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                <button id="pick-pink" type="button" class="princess-card rounded-3xl bg-gradient-to-b from-pink-100 to-rose-200 border-4 border-pink-300 p-2 flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-18 h-18 sm:w-22 sm:h-22 flex items-center justify-center">
                         <canvas id="preview-pink" width="120" height="120" class="w-full h-full"></canvas>
                     </div>
-                    <span class="text-sm sm:text-base font-bold text-rose-900">Pink Princess 💖</span>
+                    <span class="text-xs sm:text-sm font-bold text-rose-900 leading-tight">Pink 💖</span>
+                </button>
+
+                <button id="pick-custom" type="button" class="princess-card rounded-3xl bg-gradient-to-b from-purple-100 via-amber-100 to-pink-100 border-4 border-purple-300 p-2 flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-18 h-18 sm:w-22 sm:h-22 flex items-center justify-center">
+                        <canvas id="preview-custom" width="120" height="120" class="w-full h-full"></canvas>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-purple-900 leading-tight">Design 🎨</span>
                 </button>
             </div>
 
@@ -506,6 +513,10 @@
     <!-- 2H. BEAST BATTLE: CLICKABLE SCRAMBLED LETTER SPELLING CHALLENGE -->
     <!-- ========================================== -->
     <div id="beast-battle-modal" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-indigo-950/92 via-purple-950/92 to-slate-950/95 backdrop-blur-md flex items-center justify-center p-3 overflow-hidden">
+        <!-- Out-of-the-way compact Give Up button in the top-right corner -->
+        <button id="btn-beast-surrender" type="button" class="squish-btn fixed top-3 right-3 z-30 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm text-purple-100 font-bold text-xs border border-white/25 shadow">
+            🌪️ Give up
+        </button>
         <!-- Live Animated Grumpy Beast in the bottom-right corner away from the text -->
         <canvas id="beast-battle-canvas" width="220" height="220" class="pointer-events-none fixed bottom-1 right-1 sm:bottom-4 sm:right-6 w-28 h-28 sm:w-44 sm:h-44 z-10 drop-shadow-2xl"></canvas>
         <div class="relative z-20 bg-amber-50 rounded-[2rem] border-4 border-purple-400 shadow-2xl p-4 sm:p-5 max-w-lg w-full text-center flex flex-col items-center gap-3">
@@ -523,12 +534,9 @@
             <div id="beast-letter-pool" class="w-full flex flex-wrap items-center justify-center gap-1.5 min-h-[44px] bg-purple-100/70 rounded-2xl p-2.5 border-2 border-purple-200"></div>
             <div id="beast-hint-text" class="hidden text-xs sm:text-sm font-bold text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full border border-indigo-200"></div>
             <div id="beast-battle-feedback" class="hidden text-xs font-bold text-rose-600"></div>
-            <div class="w-full flex items-center justify-between gap-2 pt-0.5">
-                <button id="btn-beast-hint" type="button" class="squish-btn flex-1 py-2 rounded-2xl bg-sky-100 text-sky-900 font-bold text-xs sm:text-sm border-2 border-sky-300">
+            <div class="w-full flex items-center justify-center pt-0.5">
+                <button id="btn-beast-hint" type="button" class="squish-btn px-6 py-2 rounded-2xl bg-sky-100 text-sky-900 font-bold text-xs sm:text-sm border-2 border-sky-300">
                     💡 Hint (1st Letter)
-                </button>
-                <button id="btn-beast-surrender" type="button" class="squish-btn flex-1 py-2 rounded-2xl bg-purple-100 text-purple-800 font-bold text-xs sm:text-sm border-2 border-purple-200">
-                    🌪️ Let Him Whoosh Me
                 </button>
             </div>
         </div>
@@ -580,7 +588,52 @@
                 <span class="text-xs font-bold text-purple-800">Princess Dress:</span>
                 <button id="mirror-color-blue" type="button" class="squish-btn px-3 py-1 rounded-full bg-sky-100 text-blue-900 text-xs font-bold border-2 border-sky-300">💙 Blue</button>
                 <button id="mirror-color-pink" type="button" class="squish-btn px-3 py-1 rounded-full bg-pink-100 text-rose-900 text-xs font-bold border-2 border-pink-300">💖 Pink</button>
+                <button id="mirror-color-custom" type="button" class="squish-btn px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-bold border-2 border-purple-300">🎨 Design</button>
             </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2K. CUSTOM PRINCESS COLOUR DESIGNER MODAL -->
+    <!-- ========================================== -->
+    <div id="custom-designer-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gradient-to-b from-purple-50 to-amber-50 rounded-[2rem] border-4 border-amber-300 shadow-2xl p-4 max-w-xl w-full max-h-[90dvh] flex flex-col gap-3">
+            <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🎨</span>
+                    <span class="text-base sm:text-lg font-bold text-purple-950">Design Your Princess!</span>
+                </div>
+                <button id="btn-custom-close" type="button" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 flex-1 min-h-0 overflow-y-auto">
+                <!-- Live Princess Preview -->
+                <div class="flex flex-col items-center gap-2 flex-shrink-0 bg-white/90 rounded-3xl border-4 border-amber-200 p-2.5 shadow-inner">
+                    <canvas id="custom-designer-canvas" width="140" height="150" class="w-28 h-32 sm:w-36 sm:h-40"></canvas>
+                </div>
+
+                <!-- Colour Swatches for Hair, Dress, and Shoes -->
+                <div class="flex-1 w-full flex flex-col gap-2.5 text-left">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-purple-700 mb-1">💇‍♀️ Hair Colour</div>
+                        <div id="custom-hair-swatches" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-purple-700 mb-1">👗 Dress Colour</div>
+                        <div id="custom-dress-swatches" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-purple-700 mb-1">👠 Shoes Colour</div>
+                        <div id="custom-shoes-swatches" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btn-custom-done" type="button" class="squish-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600 text-white font-bold text-base border-2 border-white shadow-lg">
+                ✨ Save My Princess!
+            </button>
         </div>
     </div>
 
@@ -2262,6 +2315,41 @@
         // ==========================================
         // 7. PRINCESS & 6 CHARACTER RENDERERS
         // ==========================================
+        const CUSTOM_DRESS_SWATCHES = [
+            { name: 'Sky Blue',     main: '#38bdf8', light: '#bae6fd', dark: '#0284c7' },
+            { name: 'Rose Pink',    main: '#f472b6', light: '#fbcfe8', dark: '#db2777' },
+            { name: 'Royal Purple', main: '#a855f7', light: '#e9d5ff', dark: '#7e22ce' },
+            { name: 'Emerald',      main: '#10b981', light: '#a7f3d0', dark: '#047857' },
+            { name: 'Sunny Yellow', main: '#facc15', light: '#fef08a', dark: '#ca8a04' },
+            { name: 'Coral Orange', main: '#fb923c', light: '#fed7aa', dark: '#ea580c' },
+            { name: 'Ruby Red',     main: '#ef4444', light: '#fecaca', dark: '#b91c1c' },
+            { name: 'Turquoise',    main: '#14b8a6', light: '#99f6e4', dark: '#0f766e' },
+            { name: 'Lavender',     main: '#818cf8', light: '#e0e7ff', dark: '#4338ca' },
+            { name: 'Midnight',     main: '#3b82f6', light: '#bfdbfe', dark: '#1d4ed8' }
+        ];
+
+        const CUSTOM_HAIR_SWATCHES = [
+            { name: 'Golden',      main: '#f59e0b', dark: '#b45309' },
+            { name: 'Warm Brown',  main: '#78350f', dark: '#451a03' },
+            { name: 'Raven Black', main: '#1e293b', dark: '#0f172a' },
+            { name: 'Ginger Red',  main: '#ea580c', dark: '#9a3412' },
+            { name: 'Sunny Blonde',main: '#fde047', dark: '#ca8a04' },
+            { name: 'Chestnut',    main: '#92400e', dark: '#451a03' },
+            { name: 'Magic Pink',  main: '#ec4899', dark: '#9d174d' },
+            { name: 'Star Purple', main: '#9333ea', dark: '#581c87' }
+        ];
+
+        const CUSTOM_SHOE_SWATCHES = [
+            { name: 'Gold',     col: '#eab308' },
+            { name: 'Ruby',     col: '#dc2626' },
+            { name: 'Sky Blue', col: '#0284c7' },
+            { name: 'Hot Pink', col: '#db2777' },
+            { name: 'Purple',   col: '#7c3aed' },
+            { name: 'Emerald',  col: '#059669' },
+            { name: 'Silver',   col: '#94a3b8' },
+            { name: 'Midnight', col: '#0f172a' }
+        ];
+
         const PRINCESS_PALETTES = {
             blue: {
                 dressMain: '#38bdf8', dressLight: '#bae6fd', dressDark: '#0284c7',
@@ -2270,8 +2358,26 @@
             pink: {
                 dressMain: '#f472b6', dressLight: '#fbcfe8', dressDark: '#db2777',
                 trim: '#fde047', hair: '#78350f', hairDark: '#451a03', skin: '#fde6c8', shoes: '#be185d'
+            },
+            custom: {
+                dressMain: '#a855f7', dressLight: '#e9d5ff', dressDark: '#7e22ce',
+                trim: '#fde047', hair: '#f59e0b', hairDark: '#b45309', skin: '#fde6c8', shoes: '#db2777'
             }
         };
+
+        // Load saved custom princess colours from localStorage if available
+        try {
+            const saved = JSON.parse(localStorage.getItem('princessFairyTale_customPalette') || 'null');
+            if (saved && saved.dressMain && saved.hair && saved.shoes) {
+                Object.assign(PRINCESS_PALETTES.custom, saved);
+            }
+        } catch {}
+
+        function saveCustomPalette() {
+            try {
+                localStorage.setItem('princessFairyTale_customPalette', JSON.stringify(PRINCESS_PALETTES.custom));
+            } catch {}
+        }
 
         function drawPrincess(ctx, cx, cy, scale, colorKey, facing, isWalking, t) {
             const p = PRINCESS_PALETTES[colorKey] || PRINCESS_PALETTES.blue;
@@ -2476,7 +2582,7 @@
         }
 
         function renderMenuPreviews() {
-            ['blue', 'pink'].forEach(col => {
+            ['blue', 'pink', 'custom'].forEach(col => {
                 const c = document.getElementById(`preview-${col}`);
                 if (!c) return;
                 const ctx = c.getContext('2d');
@@ -4514,27 +4620,125 @@
         const chosenPrincessPill = document.getElementById('chosen-princess-pill');
         const pickBlue = document.getElementById('pick-blue');
         const pickPink = document.getElementById('pick-pink');
+        const pickCustom = document.getElementById('pick-custom');
+        const customDesignerModal = document.getElementById('custom-designer-modal');
+
+        function selectPrincessCard(col) {
+            state.princessColor = col;
+            pickBlue.classList.toggle('selected', col === 'blue');
+            pickPink.classList.toggle('selected', col === 'pink');
+            pickCustom.classList.toggle('selected', col === 'custom');
+        }
 
         pickBlue.addEventListener('click', () => {
             playUiPop(540);
-            state.princessColor = 'blue';
-            pickBlue.classList.add('selected');
-            pickPink.classList.remove('selected');
+            selectPrincessCard('blue');
         });
         pickPink.addEventListener('click', () => {
             playUiPop(620);
-            state.princessColor = 'pink';
-            pickPink.classList.add('selected');
-            pickBlue.classList.remove('selected');
+            selectPrincessCard('pink');
+        });
+        pickCustom.addEventListener('click', () => {
+            playUiPop(680);
+            selectPrincessCard('custom');
+            openCustomDesignerModal();
+        });
+
+        function renderCustomDesignerPreview() {
+            const c = document.getElementById('custom-designer-canvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, c.width, c.height);
+            drawPrincess(ctx, 70, 130, 1.2, 'custom', 'front', false, 0);
+            renderMenuPreviews();
+        }
+
+        function openCustomDesignerModal() {
+            const cur = PRINCESS_PALETTES.custom;
+
+            const hairWrap = document.getElementById('custom-hair-swatches');
+            hairWrap.innerHTML = '';
+            CUSTOM_HAIR_SWATCHES.forEach(sw => {
+                const active = cur.hair === sw.main;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.title = sw.name;
+                b.className = `squish-btn w-8 h-8 rounded-full border-3 shadow-sm ${active ? 'border-amber-400 scale-110 ring-2 ring-purple-600' : 'border-white'}`;
+                b.style.background = sw.main;
+                b.addEventListener('click', () => {
+                    playUiPop(560);
+                    cur.hair = sw.main;
+                    cur.hairDark = sw.dark;
+                    saveCustomPalette();
+                    openCustomDesignerModal();
+                });
+                hairWrap.appendChild(b);
+            });
+
+            const dressWrap = document.getElementById('custom-dress-swatches');
+            dressWrap.innerHTML = '';
+            CUSTOM_DRESS_SWATCHES.forEach(sw => {
+                const active = cur.dressMain === sw.main;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.title = sw.name;
+                b.className = `squish-btn w-8 h-8 rounded-full border-3 shadow-sm ${active ? 'border-amber-400 scale-110 ring-2 ring-purple-600' : 'border-white'}`;
+                b.style.background = sw.main;
+                b.addEventListener('click', () => {
+                    playUiPop(600);
+                    cur.dressMain = sw.main;
+                    cur.dressLight = sw.light;
+                    cur.dressDark = sw.dark;
+                    saveCustomPalette();
+                    openCustomDesignerModal();
+                });
+                dressWrap.appendChild(b);
+            });
+
+            const shoeWrap = document.getElementById('custom-shoes-swatches');
+            shoeWrap.innerHTML = '';
+            CUSTOM_SHOE_SWATCHES.forEach(sw => {
+                const active = cur.shoes === sw.col;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.title = sw.name;
+                b.className = `squish-btn w-8 h-8 rounded-full border-3 shadow-sm ${active ? 'border-amber-400 scale-110 ring-2 ring-purple-600' : 'border-white'}`;
+                b.style.background = sw.col;
+                b.addEventListener('click', () => {
+                    playUiPop(640);
+                    cur.shoes = sw.col;
+                    saveCustomPalette();
+                    openCustomDesignerModal();
+                });
+                shoeWrap.appendChild(b);
+            });
+
+            renderCustomDesignerPreview();
+            customDesignerModal.classList.remove('hidden');
+        }
+
+        document.getElementById('btn-custom-close').addEventListener('click', () => {
+            playUiPop(420);
+            customDesignerModal.classList.add('hidden');
+        });
+        document.getElementById('btn-custom-done').addEventListener('click', () => {
+            playMagicChime();
+            customDesignerModal.classList.add('hidden');
         });
 
         document.getElementById('btn-next-modes').addEventListener('click', () => {
             ensureAudio();
             playUiPop(640);
-            chosenPrincessPill.textContent = state.princessColor === 'blue' ? '💙 Blue Princess' : '💖 Pink Princess';
-            chosenPrincessPill.className = state.princessColor === 'blue'
-                ? 'px-3 py-1 rounded-full bg-sky-100 text-blue-900 font-bold text-xs border-2 border-sky-300'
-                : 'px-3 py-1 rounded-full bg-pink-100 text-rose-900 font-bold text-xs border-2 border-pink-300';
+            if (state.princessColor === 'blue') {
+                chosenPrincessPill.textContent = '💙 Blue Princess';
+                chosenPrincessPill.className = 'px-3 py-1 rounded-full bg-sky-100 text-blue-900 font-bold text-xs border-2 border-sky-300';
+            } else if (state.princessColor === 'pink') {
+                chosenPrincessPill.textContent = '💖 Pink Princess';
+                chosenPrincessPill.className = 'px-3 py-1 rounded-full bg-pink-100 text-rose-900 font-bold text-xs border-2 border-pink-300';
+            } else {
+                chosenPrincessPill.textContent = '🎨 Custom Princess';
+                chosenPrincessPill.className = 'px-3 py-1 rounded-full bg-purple-100 text-purple-900 font-bold text-xs border-2 border-purple-300';
+            }
             menuStepPrincess.classList.add('hidden');
             menuStepModes.classList.remove('hidden');
         });
@@ -4954,10 +5158,19 @@
             if (dir === 'south') { sx = 0.5; sy = 0.50; dx = 0;  dy = -0.005; }
             if (dir === 'west')  { sx = 0.96; sy = 0.72; dx = 0.005; dy = 0; }
             if (dir === 'east')  { sx = 0.04; sy = 0.72; dx = -0.005; dy = 0; }
+            // Immediately sync princess position to the entry edge so updateFollowingAnimals
+            // never records the previous tile's exit coordinate onto the new trail!
+            state.posX = sx;
+            state.posY = sy;
             for (let i = 0; i <= 180; i++) {
                 pts.push({ x: sx + dx * i, y: sy + dy * i });
             }
             state.princessTrail = pts;
+            // Place every following animal right behind the princess along the entry path!
+            state.followingAnimals.forEach((aid, idx) => {
+                const pt = sampleOrthogonalTrail((idx + 1) * 0.062);
+                state.animalPositions[aid] = { x: pt.x, y: pt.y };
+            });
         }
 
         function sampleOrthogonalTrail(dist) {
@@ -5034,14 +5247,16 @@
                 const hop = Math.abs(Math.sin(t * (state.phase !== 'idle' ? 11 : 4.2) + idx * 0.9)) * -6;
                 ctx.save();
                 ctx.translate(ax, ay);
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.20)';
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
                 ctx.beginPath();
                 ctx.ellipse(0, 4, 14, 4.5, 0, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.font = '26px sans-serif';
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = '#000000';
+                ctx.font = '28px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(animal.emoji, 0, -10 + hop);
+                ctx.fillText(animal.emoji, 0, -11 + hop);
                 ctx.restore();
             });
         }
@@ -5111,6 +5326,8 @@
             ctx.arc(0, -12 + hop, 36, 0, Math.PI * 2);
             ctx.fill();
 
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#000000';
             ctx.font = '34px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -5351,6 +5568,12 @@
         document.getElementById('mirror-color-pink').addEventListener('click', () => {
             playUiPop(620);
             state.princessColor = 'pink';
+        });
+        document.getElementById('mirror-color-custom').addEventListener('click', () => {
+            playUiPop(660);
+            state.princessColor = 'custom';
+            castlePetsModal.classList.add('hidden');
+            openCustomDesignerModal();
         });
         document.getElementById('btn-castle-pets-close').addEventListener('click', () => {
             playUiPop(420);

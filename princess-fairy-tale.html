@@ -95,6 +95,12 @@
 </head>
 <body class="relative w-full h-[100dvh] overflow-hidden">
 
+    <!-- Subtle Floating Draggable Screentime Timer Pill (Always on top across all modes) -->
+    <div id="global-screentime-pill" title="Drag to move" class="fixed top-2.5 left-1/2 -translate-x-1/2 z-[9999] px-2.5 py-1 rounded-full bg-slate-900/45 hover:bg-slate-900/65 backdrop-blur-sm border border-white/25 text-white/90 text-[11px] font-semibold tracking-wide shadow-sm cursor-grab active:cursor-grabbing flex items-center gap-1 select-none" style="touch-action: none;">
+        <span class="opacity-80 text-[10px] leading-none">⏱️</span>
+        <span id="global-screentime-text" class="tabular-nums leading-none">00:00</span>
+    </div>
+
     <!-- ========================================== -->
     <!-- 0. HOLDING MAIN MENU (STEP 1: PRINCESS -> STEP 2: GAME MODE) -->
     <!-- ========================================== -->
@@ -5289,6 +5295,78 @@
             playUiPop(420);
             mirrorModal.classList.add('hidden');
         });
+
+        // ==========================================
+        // 16. GLOBAL FLOATING SCREENTIME TIMER (DRAGGABLE)
+        // ==========================================
+        (function initGlobalScreentimeTimer() {
+            const pill = document.getElementById('global-screentime-pill');
+            const textEl = document.getElementById('global-screentime-text');
+            if (!pill || !textEl) return;
+
+            const appOpenedAt = Date.now();
+            function updateTimer() {
+                const totalSec = Math.max(0, Math.floor((Date.now() - appOpenedAt) / 1000));
+                const hrs = Math.floor(totalSec / 3600);
+                const mins = Math.floor((totalSec % 3600) / 60);
+                const secs = totalSec % 60;
+                const mm = String(mins).padStart(2, '0');
+                const ss = String(secs).padStart(2, '0');
+                textEl.textContent = hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+            }
+            updateTimer();
+            setInterval(updateTimer, 1000);
+
+            // Dragging support (mouse & touch via Pointer Events)
+            let dragging = false;
+            let offsetX = 0, offsetY = 0;
+
+            pill.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                const rect = pill.getBoundingClientRect();
+                // Switch from centered transform to explicit pixel coordinates on first drag
+                pill.style.transform = 'none';
+                pill.style.left = `${rect.left}px`;
+                pill.style.top = `${rect.top}px`;
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                if (pill.setPointerCapture) pill.setPointerCapture(e.pointerId);
+                e.stopPropagation();
+            });
+
+            pill.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                const rect = pill.getBoundingClientRect();
+                const maxX = Math.max(0, window.innerWidth - rect.width - 4);
+                const maxY = Math.max(0, window.innerHeight - rect.height - 4);
+                const nx = Math.max(4, Math.min(maxX, e.clientX - offsetX));
+                const ny = Math.max(4, Math.min(maxY, e.clientY - offsetY));
+                pill.style.left = `${nx}px`;
+                pill.style.top = `${ny}px`;
+                e.stopPropagation();
+            });
+
+            const endDrag = (e) => {
+                if (!dragging) return;
+                dragging = false;
+                if (pill.releasePointerCapture) {
+                    try { pill.releasePointerCapture(e.pointerId); } catch {}
+                }
+            };
+            pill.addEventListener('pointerup', endDrag);
+            pill.addEventListener('pointercancel', endDrag);
+
+            // Keep pill inside viewport if screen rotates or resizes
+            window.addEventListener('resize', () => {
+                if (pill.style.transform === 'none') {
+                    const rect = pill.getBoundingClientRect();
+                    const maxX = Math.max(4, window.innerWidth - rect.width - 4);
+                    const maxY = Math.max(4, window.innerHeight - rect.height - 4);
+                    pill.style.left = `${Math.max(4, Math.min(maxX, rect.left))}px`;
+                    pill.style.top = `${Math.max(4, Math.min(maxY, rect.top))}px`;
+                }
+            });
+        })();
 
         // Boot
         loadBookCatalog();

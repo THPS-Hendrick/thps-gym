@@ -1,20 +1,40 @@
 module.exports = async function handler(req, res) {
+  // Quick browser health-check: visit https://thps-gym.vercel.app/api/identify-snap
+  if (req.method === 'GET') {
+    return res.status(200).json({
+      ok: true,
+      hasApiKey: Boolean(process.env.GEMINI_API_KEY),
+      keyPrefix: process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.slice(0, 6) + '...' : null,
+      nodeVersion: process.version
+    });
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
+    console.error('GEMINI_API_KEY is missing in process.env');
     return res.status(500).json({ error: 'GEMINI_API_KEY is not configured in Vercel Environment Variables.' });
   }
 
   try {
-    const { imageBase64, targetColor = '' } = req.body || {};
+    let body = req.body;
+    if (typeof body === 'string') {
+      body = JSON.parse(body);
+    } else if (!body) {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+    }
+
+    const { imageBase64, targetColor = '' } = body || {};
     if (!imageBase64 || typeof imageBase64 !== 'string') {
+      console.error('Missing imageBase64 in request body');
       return res.status(400).json({ error: 'Missing imageBase64 parameter.' });
     }
 
-    // Strip data URL prefix if present
     const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
 
     const promptText = targetColor
@@ -66,18 +86,21 @@ module.exports = async function handler(req, res) {
 
     if (!geminiRes.ok) {
       const errText = await geminiRes.text();
+      console.error('Gemini API HTTP error:', geminiRes.status, errText);
       return res.status(geminiRes.status).json({ error: 'Gemini API error', details: errText.slice(0, 300) });
     }
 
     const json = await geminiRes.json();
     const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) {
+      console.error('Empty Gemini response:', JSON.stringify(json));
       return res.status(502).json({ error: 'Empty response from Gemini.' });
     }
 
     const parsed = JSON.parse(rawText);
     return res.status(200).json(parsed);
   } catch (err) {
+    console.error('identify-snap handler error:', err);
     return res.status(500).json({ error: err.message || 'Internal server error' });
   }
 };

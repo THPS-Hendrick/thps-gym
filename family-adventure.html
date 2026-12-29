@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ali &amp; Zana's Family Adventure 🌍 English &amp; Srpski</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: 'Fredoka', sans-serif;
+            background: #1e1b4b;
+        }
+        .squish-btn {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, box-shadow 0.14s ease;
+        }
+        .squish-btn:active { transform: scale(0.86); }
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-gentle { animation: floatGentle 2.8s ease-in-out infinite; }
+        @keyframes speechPop {
+            0% { transform: translate(-50%, 10px) scale(0.75); opacity: 0; }
+            65% { transform: translate(-50%, -2px) scale(1.04); opacity: 1; }
+            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+        }
+        .speech-pop { animation: speechPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        #scene-fade { transition: opacity 0.26s ease-in-out; }
+        .dir-btn {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(6px);
+            border: 4px solid #ffffff;
+            box-shadow: 0 8px 20px rgba(30, 27, 75, 0.28);
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+        }
+        .dir-btn:active { transform: scale(0.85); }
+        .dir-btn.disabled-walk { opacity: 0; pointer-events: none; }
+        .char-card {
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+        }
+        .char-card.selected {
+            transform: scale(1.04);
+            box-shadow: 0 0 0 4px #fde047, 0 12px 28px rgba(30, 27, 75, 0.25);
+        }
+        .lang-word {
+            cursor: pointer;
+            border-radius: 5px;
+            padding: 0 2px;
+            transition: background-color 0.14s ease;
+        }
+        .lang-word:hover, .lang-word:active {
+            background-color: rgba(251, 191, 36, 0.35);
+        }
+    </style>
+</head>
+<body class="relative w-full h-[100dvh] overflow-hidden">
+
+    <!-- ========================================== -->
+    <!-- 0. START SCREEN: CHOOSE ALI OR ZANA + CUSTOMIZE -->
+    <!-- ========================================== -->
+    <div id="start-screen" class="fixed inset-0 z-40 flex flex-col items-center justify-center p-3 sm:p-4 bg-gradient-to-b from-sky-800 via-indigo-800 to-purple-800 overflow-hidden">
+        <div class="fixed inset-0 pointer-events-none opacity-45">
+            <div class="absolute top-6 left-10 text-3xl float-gentle">✈️</div>
+            <div class="absolute top-12 right-16 text-3xl float-gentle" style="animation-delay: 0.6s;">🏡</div>
+            <div class="absolute bottom-14 left-16 text-3xl float-gentle" style="animation-delay: 1.1s;">🚌</div>
+            <div class="absolute bottom-10 right-16 text-3xl float-gentle" style="animation-delay: 0.4s;">🇷🇸</div>
+        </div>
+
+        <a href="index.html" class="squish-btn absolute top-3 left-3 h-10 px-3.5 rounded-full bg-white/90 border-2 border-purple-200 shadow-md flex items-center gap-1.5 text-sm font-bold text-purple-800 z-10">
+            ← Menu
+        </a>
+
+        <div class="relative z-10 bg-white/95 backdrop-blur-md rounded-[2.2rem] border-4 border-amber-200 shadow-2xl px-5 py-5 sm:px-8 sm:py-6 max-w-lg w-full text-center flex flex-col items-center gap-3.5">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-purple-900 tracking-tight leading-tight">
+                    🌍 Ali &amp; Zana's Family World
+                </h1>
+                <p class="text-xs sm:text-sm text-emerald-700 font-bold mt-0.5">
+                    English &amp; Srpski • Porodična Avantura 🇦🇺 🇸🇪 🇷🇸
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5 w-full max-w-sm my-1">
+                <!-- Ali -->
+                <div id="card-ali" class="char-card selected rounded-3xl bg-gradient-to-b from-sky-100 to-blue-200 border-4 border-sky-400 p-3 flex flex-col items-center gap-1.5 cursor-pointer">
+                    <canvas id="preview-ali" width="120" height="120" class="w-24 h-24"></canvas>
+                    <span class="text-base font-bold text-blue-950 leading-tight">Ali 💙</span>
+                    <button id="btn-edit-ali" type="button" class="squish-btn px-3 py-1 rounded-full bg-white/90 text-blue-900 text-xs font-bold border border-sky-300 shadow-sm">
+                        🎨 Customize
+                    </button>
+                </div>
+
+                <!-- Zana -->
+                <div id="card-zana" class="char-card rounded-3xl bg-gradient-to-b from-pink-100 to-rose-200 border-4 border-pink-300 p-3 flex flex-col items-center gap-1.5 cursor-pointer">
+                    <canvas id="preview-zana" width="120" height="120" class="w-24 h-24"></canvas>
+                    <span class="text-base font-bold text-rose-950 leading-tight">Zana 💖</span>
+                    <button id="btn-edit-zana" type="button" class="squish-btn px-3 py-1 rounded-full bg-white/90 text-rose-900 text-xs font-bold border border-pink-300 shadow-sm">
+                        🎨 Customize
+                    </button>
+                </div>
+            </div>
+
+            <button id="btn-start-game" type="button" class="squish-btn w-full max-w-xs py-3 px-6 rounded-full bg-gradient-to-r from-emerald-400 via-teal-500 to-sky-500 text-white font-bold text-lg sm:text-xl border-4 border-white shadow-xl flex items-center justify-center gap-2">
+                <span>Start Adventure / Kreni!</span>
+                <span>→</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. MAIN GAME VIEWPORT -->
+    <!-- ========================================== -->
+    <div id="game-shell" class="hidden relative w-full h-[100dvh] overflow-hidden">
+        <canvas id="world-canvas" class="block w-full h-full cursor-pointer"></canvas>
+        <div id="scene-fade" class="fixed inset-0 bg-indigo-950 pointer-events-none opacity-0 z-20"></div>
+
+        <!-- Speech Banner (Tappable Words!) -->
+        <div id="char-speech" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-30 max-w-[86vw] bg-white px-4 py-2.5 rounded-3xl border-4 border-amber-400 shadow-2xl text-center pointer-events-auto">
+            <div id="char-speech-text" class="text-sm sm:text-base font-bold text-slate-900"></div>
+            <div id="char-speech-sub" class="hidden text-xs font-semibold text-purple-700 italic mt-0.5 border-t border-amber-200 pt-0.5"></div>
+        </div>
+
+        <!-- Top Controls -->
+        <header class="fixed top-0 left-0 right-0 z-30 px-3 pt-2.5 flex items-center justify-between gap-2 pointer-events-none">
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-home-menu" aria-label="Main Menu" class="squish-btn w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-lg">
+                    🏠
+                </button>
+                <button id="btn-fullscreen" aria-label="Fullscreen" class="squish-btn w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-lg text-purple-800 font-bold">
+                    ⛶
+                </button>
+                <button id="btn-lang-mode" type="button" title="Toggle English / Serbian / Both" class="squish-btn h-10 px-2.5 rounded-full bg-white/95 backdrop-blur-sm border-2 border-amber-300 shadow-md flex items-center gap-1 text-xs font-bold text-purple-900">
+                    <span id="lang-mode-label">🇬🇧+🇷🇸</span>
+                </button>
+            </div>
+
+            <!-- Location Ribbon -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <div id="location-ribbon" class="bg-amber-50/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border-2 border-amber-300 shadow-lg flex items-center gap-1.5">
+                    <span id="loc-icon" class="text-base sm:text-lg leading-none">🏡</span>
+                    <span id="loc-name" class="text-xs sm:text-base font-bold text-amber-950 leading-none">Home (Craigmore)</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-map" aria-label="World Map" title="Open World Map" class="squish-btn w-11 h-11 p-1 rounded-xl bg-amber-100/95 backdrop-blur-sm border-2 border-amber-400 shadow-md grid grid-cols-3 grid-rows-3 gap-[2px]"></button>
+                <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-lg">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- Orthogonal Walking Buttons -->
+        <button id="dir-north" data-dir="north" aria-label="Walk North" class="dir-btn fixed top-14 left-1/2 -translate-x-1/2 z-30 w-14 h-12 sm:w-16 sm:h-13 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">⬆️</button>
+        <button id="dir-south" data-dir="south" aria-label="Walk South" class="dir-btn fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-14 h-12 sm:w-16 sm:h-13 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">⬇️</button>
+        <button id="dir-west"  data-dir="west"  aria-label="Walk West"  class="dir-btn fixed left-3 top-1/2 -translate-y-1/2 z-30 w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">⬅️</button>
+        <button id="dir-east"  data-dir="east"  aria-label="Walk East"  class="dir-btn fixed right-3 top-1/2 -translate-y-1/2 z-30 w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">➡️</button>
+
+        <!-- Action Button (Enter Classroom / Ride Bus / Board Airplane / Step Outside) -->
+        <button id="btn-action" type="button" class="hidden squish-btn fixed bottom-4 right-4 z-30 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-1.5">
+            <span id="action-icon">🚪</span>
+            <span id="action-label">Go Inside</span>
+        </button>
+
+        <button id="btn-exit-interior" type="button" class="hidden squish-btn fixed bottom-4 left-1/2 -translate-x-1/2 z-30 px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-2">
+            <span>🚪</span>
+            <span id="exit-interior-label">Step Outside / Izađi napolje</span>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. WORLD MAP MODAL -->
+    <!-- ========================================== -->
+    <div id="map-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-amber-50 rounded-3xl border-4 border-amber-300 shadow-2xl p-3 sm:p-4 max-w-md w-full flex flex-col items-center gap-2">
+            <div class="w-full flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🗺️</span>
+                    <span class="text-base sm:text-lg font-bold text-amber-950">Family World Map / Mapa Sveta</span>
+                </div>
+                <button id="btn-map-close" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">✕</button>
+            </div>
+            <div id="map-grid" class="grid grid-cols-11 gap-[3px] w-full max-w-[275px] aspect-square bg-amber-200/70 p-1.5 rounded-2xl border-2 border-amber-300"></div>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold text-amber-900">
+                <span>🇸🇪 Sweden (Top-L)</span>
+                <span>🇷🇸 Belgrade (Top-C)</span>
+                <span>🌾 Valjevo (Top-R)</span>
+                <span>🌊 Ocean (Fly ✈️)</span>
+                <span>🏢 City + 🚌/✈️</span>
+                <span>🏫 School</span>
+                <span>🏡 Craigmore</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. TRANSPORT MODAL (BUS = AUSTRALIA, AIRPLANE = OVERSEAS / RETURN) -->
+    <!-- ========================================== -->
+    <div id="transport-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gradient-to-b from-sky-50 to-amber-50 rounded-3xl border-4 border-sky-400 shadow-2xl p-4 max-w-md w-full flex flex-col items-center gap-3 text-center">
+            <div class="w-full flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span id="transport-icon" class="text-2xl">🚌</span>
+                    <span id="transport-title" class="text-base sm:text-lg font-bold text-purple-950">Australia Bus Station</span>
+                </div>
+                <button id="btn-transport-close" type="button" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">✕</button>
+            </div>
+            <p id="transport-sub" class="text-xs sm:text-sm font-semibold text-purple-700"></p>
+            <div id="transport-dest-grid" class="grid grid-cols-2 gap-2 w-full"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 4. CHARACTER CUSTOMIZER MODAL (ALI OR ZANA) -->
+    <!-- ========================================== -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-gradient-to-b from-purple-50 to-amber-50 rounded-[2rem] border-4 border-amber-300 shadow-2xl p-4 max-w-xl w-full max-h-[90dvh] flex flex-col gap-3">
+            <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🎨</span>
+                    <span id="custom-modal-title" class="text-base sm:text-lg font-bold text-purple-950">Customize Ali</span>
+                </div>
+                <button id="btn-custom-close" type="button" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">✕</button>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-4 flex-1 min-h-0 overflow-y-auto">
+                <div class="flex-shrink-0 bg-white/90 rounded-3xl border-4 border-amber-200 p-2.5 shadow-inner">
+                    <canvas id="custom-canvas" width="140" height="150" class="w-28 h-32 sm:w-36 sm:h-40"></canvas>
+                </div>
+                <div class="flex-1 w-full flex flex-col gap-2.5 text-left">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-purple-700 mb-1">💇‍♀️ Hair Colour / Boja kose</div>
+                        <div id="custom-hair-swatches" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-purple-700 mb-1">👗 Outfit Colour / Boja odeće</div>
+                        <div id="custom-dress-swatches" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wide text-purple-700 mb-1">👟 Shoes Colour / Boja cipela</div>
+                        <div id="custom-shoes-swatches" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+            <button id="btn-custom-done" type="button" class="squish-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600 text-white font-bold text-base border-2 border-white shadow-lg">
+                ✨ Save / Sačuvaj!
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 5. SERBIAN / ENGLISH WORD INSPECTOR MODAL -->
+    <!-- ========================================== -->
+    <div id="word-inspector-modal" class="hidden fixed inset-0 z-[70] bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-amber-50 rounded-[2rem] border-4 border-emerald-400 shadow-2xl p-4 sm:p-5 max-w-md w-full max-h-[88dvh] flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button id="btn-word-speak" type="button" title="Listen" class="squish-btn w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 border-2 border-emerald-300 flex items-center justify-center text-base flex-shrink-0">🔊</button>
+                    <div class="text-left min-w-0">
+                        <div id="wi-word" class="text-xl sm:text-2xl font-bold text-purple-950 leading-tight truncate">porodica</div>
+                        <div class="text-xs font-semibold text-amber-800">
+                            <span id="wi-pos">Noun</span> • Root: <strong id="wi-lemma" class="text-purple-900">porodica</strong>
+                        </div>
+                    </div>
+                </div>
+                <button id="btn-wi-close" type="button" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center flex-shrink-0">✕</button>
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-amber-200 p-3 text-left">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Translation / Prevod</div>
+                <div id="wi-translation" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">family</div>
+                <div id="wi-loading" class="hidden text-xs font-bold text-emerald-700 mt-1 animate-pulse">✨ Asking Gemini for full Serbian grammar &amp; conjugations...</div>
+                <div id="wi-meta" class="text-xs font-semibold text-purple-700 mt-1"></div>
+                <div id="wi-notes" class="text-xs text-slate-600 mt-1 leading-snug"></div>
+            </div>
+            <button id="btn-wi-grammar-toggle" type="button" class="squish-btn w-full py-2 px-3 rounded-xl bg-purple-100 text-purple-900 font-bold text-xs sm:text-sm border-2 border-purple-200 flex items-center justify-between">
+                <span>📖 Grammar, Conjugations &amp; Examples</span>
+                <span id="wi-grammar-arrow">▼</span>
+            </button>
+            <div id="wi-grammar-drawer" class="hidden overflow-y-auto flex-1 space-y-3 text-left pr-1"></div>
+        </div>
+    </div>
+
+    <script>
+        const GRID_SIZE = 11;
+        const OCEAN_Y = 4; // y=4 is the Ocean barrier: Australia is y=5..10, Overseas is y=0..3
+
+        // ==========================================
+        // 1. STATE & CUSTOMIZABLE ALI / ZANA PALETTES
+        // ==========================================
+        const DEFAULT_SISTERS = {
+            ali:  { name: 'Ali',  dressMain: '#38bdf8', dressLight: '#bae6fd', dressDark: '#0284c7', hair: '#78350f', hairDark: '#451a03', skin: '#fde6c8', shoes: '#0369a1' },
+            zana: { name: 'Zana', dressMain: '#f472b6', dressLight: '#fbcfe8', dressDark: '#db2777', hair: '#92400e', hairDark: '#451a03', skin: '#fde6c8', shoes: '#be185d' }
+        };
+        const SISTER_PALETTES = JSON.parse(JSON.stringify(DEFAULT_SISTERS));
+        try {
+            const saved = JSON.parse(localStorage.getItem('familyWorld_sisters_v1') || 'null');
+            if (saved && saved.ali && saved.zana) {
+                Object.assign(SISTER_PALETTES.ali, saved.ali);
+                Object.assign(SISTER_PALETTES.zana, saved.zana);
+            }
+        } catch {}
+
+        function saveSisterPalettes() {
+            try { localStorage.setItem('familyWorld_sisters_v1', JSON.stringify(SISTER_PALETTES)); } catch {}
+        }
+
+        const state = {
+            playerKey: 'ali', // 'ali' | 'zana'
+            x: 9, y: 9,       // Starts at Home in Craigmore (bottom-right)
+            facing: 'front',
+            phase: 'idle',
+            moveDir: null,
+            phaseStartMs: 0,
+            phaseDurationMs: 0,
+            posX: 0.5,
+            posY: 0.72,
+            scale: 1.0,
+            interior: null,   // null | 'school_classroom'
+            visited: new Set(['9,9']),
+            langMode: localStorage.getItem('familyWorld_langMode_v1') || 'both', // 'en' | 'sr' | 'both'
+            serbianLookup: {},
+            isMuted: false,
+            gameRunning: false,
+            animTime: 0,
+            activeHitBoxes: []
+        };
+
+        let particles = [];
+
+        // ==========================================
+        // 2. WORLD MAP: 7 ZONES + LANDMARKS + NPCS
+        // ==========================================
+        // Australia (South, y = 5..10):
+        //   - Craigmore (bottom-right & bottom-centre): Home (9,9), Deda & Baba's House (6,9)
+        //   - School Zone (bottom-left): School & Playground (1,9)
+        //   - City Zone (middle): Nanna & Poppa's Apartment (5,6), Bus Station (4,6), Adelaide Airport (6,6)
+        // Ocean Barrier: y = 4 (cannot walk across!)
+        // Overseas (North, y = 0..3):
+        //   - Sweden Zone (top-left, x=0..3): Sasha & Salena's Cottage (1,1), Sweden Airport (2,2)
+        //   - Belgrade Zone (top-centre, x=4..6): Knez Mihailova Cafés & Shops (5,1), Belgrade Airport (5,3)
+        //   - Valjevo Village Zone (top-right, x=7..10): Valjevo Village Square & Farm (9,1), Valjevo Airstrip (8,2)
+
+        const LANDMARKS = {
+            '9,9': { id: 'home',            zone: 'craigmore', name: 'Home (Craigmore)',       nameSr: 'Kuća (Kregmor)',          icon: '🏡', region: 'australia' },
+            '6,9': { id: 'deda_baba',       zone: 'craigmore', name: "Deda & Baba's House",    nameSr: 'Kuća Dede i Babe',        icon: '🏠', region: 'australia' },
+            '1,9': { id: 'school',          zone: 'school',    name: 'School & Playground',    nameSr: 'Škola i Igralište',       icon: '🏫', region: 'australia' },
+            '5,6': { id: 'nanna_poppa',     zone: 'city',      name: "Nanna & Poppa's Apt",    nameSr: 'Stan Nane i Pope',        icon: '🏢', region: 'australia' },
+            '4,6': { id: 'bus_station',     zone: 'city',      name: 'City Bus Station',       nameSr: 'Autobuska Stanica',       icon: '🚌', region: 'australia', transport: 'bus' },
+            '6,6': { id: 'adelaide_air',    zone: 'city',      name: 'Adelaide Airport',       nameSr: 'Aerodrom Adelajd',        icon: '✈️', region: 'australia', transport: 'airport' },
+            '1,1': { id: 'sweden_cottage',  zone: 'sweden',    name: "Sasha & Salena's Cottage", nameSr: 'Švedska Kućica (Saša i Salena)', icon: '❄️', region: 'overseas' },
+            '2,2': { id: 'sweden_air',      zone: 'sweden',    name: 'Sweden Airport',         nameSr: 'Švedski Aerodrom',        icon: '✈️', region: 'overseas', transport: 'airport' },
+            '5,1': { id: 'belgrade_center', zone: 'belgrade',  name: 'Belgrade Cafés & Shops', nameSr: 'Beograd — Kafići i Radnje', icon: '☕', region: 'overseas' },
+            '5,3': { id: 'belgrade_air',    zone: 'belgrade',  name: 'Belgrade Airport',       nameSr: 'Aerodrom Beograd',        icon: '✈️', region: 'overseas', transport: 'airport' },
+            '9,1': { id: 'valjevo_village', zone: 'valjevo',   name: 'Valjevo Village & Farm', nameSr: 'Valjevo — Selo i Farma',  icon: '🌾', region: 'overseas' },
+            '8,2': { id: 'valjevo_air',     zone: 'valjevo',   name: 'Valjevo Airfield',       nameSr: 'Aerodrom Valjevo',        icon: '✈️', region: 'overseas', transport: 'airport' }
+        };
+
+        function getTileInfo(x, y) {
+            const key = `${x},${y}`;
+            if (LANDMARKS[key]) return { ...LANDMARKS[key], isLandmark: true };
+            if (y === OCEAN_Y) return { id: 'ocean', zone: 'ocean', name: 'Deep Blue Ocean', nameSr: 'Veliki Okean (Samo avionom! ✈️)', icon: '🌊', isLandmark: false };
+            if (y < OCEAN_Y) {
+                if (x <= 3) return { id: 'sweden_woods', zone: 'sweden', name: 'Swedish Snowy Forest', nameSr: 'Švedska Snežna Šuma', icon: '🌲', isLandmark: false };
+                if (x <= 6) return { id: 'belgrade_st',  zone: 'belgrade', name: 'Belgrade Street', nameSr: 'Beogradska Ulica', icon: '🏙️', isLandmark: false };
+                return { id: 'valjevo_hills', zone: 'valjevo', name: 'Valjevo Countryside', nameSr: 'Valjevski Kraj', icon: '🌻', isLandmark: false };
+            } else {
+                if (y <= 7) return { id: 'city_st', zone: 'city', name: 'Adelaide City', nameSr: 'Grad Adelajd', icon: '🏙️', isLandmark: false };
+                if (x <= 3) return { id: 'school_yd', zone: 'school', name: 'School Neighbourhood', nameSr: 'Školsko Naselje', icon: '🎒', isLandmark: false };
+                return { id: 'craigmore_st', zone: 'craigmore', name: 'Craigmore Park', nameSr: 'Park Kregmor', icon: '🌳', isLandmark: false };
+            }
+        }
+
+        // ==========================================
+        // 3. FAMILY, SCHOOL, BELGRADE & VALJEVO NPCS
+        // ==========================================
+        function getNPCsForTile(x, y) {
+            const key = `${x},${y}`;
+            const otherSisterKey = state.playerKey === 'ali' ? 'zana' : 'ali';
+            const otherSisterName = otherSisterKey === 'ali' ? 'Ali' : 'Zana';
+
+            if (state.interior === 'school_classroom') {
+                return [
+                    { id: 'ms_kelly', name: 'Ms Kelly', emoji: '👩‍🏫', x: 0.28, y: 0.62, shirt: '#ec4899', hair: '#f59e0b',
+                      en: 'Ms Kelly: "Good morning! Ready to read and paint today?"',
+                      sr: 'Učiteljica Keli: "Dobro jutro! Jesi li spremna da čitamo i slikamo danas?"' },
+                    { id: 'ms_jing',  name: 'Ms Jing',  emoji: '👩‍🏫', x: 0.72, y: 0.62, shirt: '#10b981', hair: '#1e293b',
+                      en: 'Ms Jing: "Hello! You are doing such wonderful work in class!"',
+                      sr: 'Učiteljica Džing: "Zdravo! Radiš tako divan posao u učionici!"' }
+                ];
+            }
+
+            if (key === '9,9') {
+                return [
+                    { id: 'daddy', name: 'Daddy', emoji: '👨', x: 0.24, y: 0.65, shirt: '#2563eb', hair: '#451a03',
+                      en: 'Daddy: "Hi sweetheart! Where should we travel today? Let\'s visit Deda & Baba or catch the bus!"',
+                      sr: 'Tata: "Ćao dušo! Gde ćemo danas da putujemo? Hajde da posetimo Dedu i Babu ili idemo na autobus!"' },
+                    { id: 'mummy', name: 'Mummy', emoji: '👩', x: 0.38, y: 0.66, shirt: '#a855f7', hair: '#78350f',
+                      en: 'Mummy: "Love you! Don\'t forget your jumper if you fly to snowy Sweden!"',
+                      sr: 'Mama: "Volim te! Ne zaboravi džemper ako letiš u snežnu Švedsku!"' },
+                    { id: otherSisterKey, name: otherSisterName, isSister: otherSisterKey, x: 0.74, y: 0.68,
+                      en: `${otherSisterName}: "Hey sister! Let's play together and learn Serbian words!"`,
+                      sr: `${otherSisterName}: "Hej sestro! Hajde da se igramo zajedno i učimo srpske reči!"` }
+                ];
+            }
+            if (key === '6,9') {
+                return [
+                    { id: 'deda', name: 'Deda', emoji: '👴', x: 0.30, y: 0.65, shirt: '#0f766e', hair: '#cbd5e1',
+                      en: 'Deda: "Welcome, my dear granddaughter! Come give Deda a big hug!"',
+                      sr: 'Deda: "Dobro došla, draga unuko! Dođi da zagrliš Dedu!"' },
+                    { id: 'baba', name: 'Baba', emoji: '👵', x: 0.70, y: 0.65, shirt: '#db2777', hair: '#e2e8f0',
+                      en: 'Baba: "Are you hungry, sweetheart? Baba made warm palačinke for you!"',
+                      sr: 'Baba: "Jesi li gladna, srce? Baba ti je napravila tople palačinke!"' }
+                ];
+            }
+            if (key === '5,6') {
+                return [
+                    { id: 'nanna', name: 'Nanna', emoji: '👵', x: 0.24, y: 0.65, shirt: '#f472b6', hair: '#e2e8f0',
+                      en: 'Nanna: "Hello darling! Welcome to our city apartment!"',
+                      sr: 'Nana: "Zdravo draga! Dobro došla u naš gradski stan!"' },
+                    { id: 'poppa', name: 'Poppa', emoji: '👴', x: 0.38, y: 0.65, shirt: '#1d4ed8', hair: '#cbd5e1',
+                      en: 'Poppa: "G\'day! Can you see the buses and airplanes from our balcony?"',
+                      sr: 'Popa: "Zdravo! Vidiš li autobuse i avione sa našeg balkona?"' },
+                    { id: 'uncle_matt', name: 'Uncle Matt', emoji: '🧑', x: 0.75, y: 0.65, shirt: '#16a34a', hair: '#78350f',
+                      en: 'Uncle Matt: "Hey kiddo! High five! The bus station and airport are right next door!"',
+                      sr: 'Ujka Met: "Hej malena! Baci pet! Autobuska stanica i aerodrom su odmah pored!"' }
+                ];
+            }
+            if (key === '1,9') {
+                return [
+                    { id: 'kid_slide', name: 'Playground Friends', emoji: '🛝', x: 0.26, y: 0.66, isEmojiProp: true,
+                      en: 'Friends on the Slide: "Wheee! Come play on the slide and in the sandpit!"',
+                      sr: 'Drugari na toboganu: "Juhuuu! Dođi da se igramo na toboganu i u pesku!"' },
+                    { id: 'sandpit', name: 'Sandpit', emoji: '🏖️', x: 0.75, y: 0.72, isEmojiProp: true,
+                      en: 'Children in the Sandpit: "We are building a giant sandcastle! Tap Enter Classroom to see Ms Kelly & Ms Jing!"',
+                      sr: 'Deca u pesku: "Gradimo veliki zamak od peska! Dodirni Uđi u učionicu da vidiš učiteljice Keli i Džing!"' }
+                ];
+            }
+            if (key === '1,1') {
+                return [
+                    { id: 'sasha', name: 'Uncle Sasha', emoji: '👨', x: 0.16, y: 0.64, shirt: '#1e40af', hair: '#451a03',
+                      en: 'Uncle Sasha: "Welcome to snowy Sweden! Ready to build a snowman?"',
+                      sr: 'Ujka Saša: "Dobro došla u snežnu Švedsku! Jesi li spremna da pravimo Sneška?"' },
+                    { id: 'salena', name: 'Aunty Salena', emoji: '👩', x: 0.29, y: 0.65, shirt: '#dc2626', hair: '#f59e0b',
+                      en: 'Aunty Salena: "So happy you flew all the way here! Come inside for warm hot chocolate!"',
+                      sr: 'Tetka Salena: "Tako nam je drago što si doletela! Uđi na toplu čokoladu!"' },
+                    { id: 'anjabelle', name: 'Anjabelle', emoji: '👧', x: 0.66, y: 0.64, shirt: '#a855f7', hair: '#f59e0b', isKid: true,
+                      en: 'Anjabelle: "Yay, cousins! Let\'s play in the Swedish forest!"',
+                      sr: 'Anjabel: "Jupi, sestre! Hajde da se igramo u švedskoj šumi!"' },
+                    { id: 'mavrik', name: 'Mavrik', emoji: '👦', x: 0.76, y: 0.66, shirt: '#16a34a', hair: '#78350f', isKid: true,
+                      en: 'Mavrik: "Look how deep the snow is! Want to throw snowballs?"',
+                      sr: 'Mavrik: "Pogledaj koliko je dubok sneg! Hoćeš da se grudvamo?"' },
+                    { id: 'cleo', name: 'Cleo', emoji: '👧', x: 0.85, y: 0.65, shirt: '#ec4899', hair: '#92400e', isKid: true,
+                      en: 'Cleo: "Hi! Come see our cozy cottage!"',
+                      sr: 'Kleo: "Ćao! Dođi da vidiš našu toplu kućicu!"' },
+                    { id: 'allegra', name: 'Allegra', emoji: '👧', x: 0.93, y: 0.68, shirt: '#0ea5e9', hair: '#f59e0b', isKid: true,
+                      en: 'Allegra: "Hehe! Snowflakes are tickling my nose!"',
+                      sr: 'Alegra: "Hehe! Pahuljice mi golicaju nos!"' }
+                ];
+            }
+            if (key === '5,1') {
+                return [
+                    { id: 'waiter', name: 'Kafić Waiter', emoji: '☕', x: 0.24, y: 0.65, shirt: '#1e293b', hair: '#451a03',
+                      en: 'Café Waiter: "Good day! Would you like juice or coffee? Say: Jedan sok, molim!"',
+                      sr: 'Konobar u kafiću: "Dobar dan! Želite li sok ili kafu? Reci: Jedan sok, molim!"' },
+                    { id: 'baker', name: 'Pekara Baker', emoji: '🥐', x: 0.74, y: 0.65, shirt: '#ffffff', hair: '#78350f',
+                      en: 'Bakery (Pekara): "Fresh warm burek and kiflice! Say: Hvala puno (Thank you very much)!"',
+                      sr: 'Pekara: "Svež topao burek i kiflice! Reci: Hvala puno!"' },
+                    { id: 'shopkeeper', name: 'Shopkeeper', emoji: '🛍️', x: 0.87, y: 0.68, shirt: '#0d9488', hair: '#1e293b',
+                      en: 'Belgrade Shop: "Welcome! To ask how much something costs, say: Koliko košta?"',
+                      sr: 'Prodavnica u Beogradu: "Izvolite! Kada pitaš za cenu, reci: Koliko košta?"' }
+                ];
+            }
+            if (key === '9,1') {
+                // ADD VALJEVO FAMILY HERE later!
+                return [
+                    { id: 'komsija', name: 'Valjevo Neighbour', emoji: '👨‍🌾', x: 0.24, y: 0.65, shirt: '#15803d', hair: '#78350f',
+                      en: 'Village Neighbour: "Good day! Welcome to Valjevo! How are you? (Kako ste?)"',
+                      sr: 'Komšija iz Valjeva: "Dobar dan! Dobro došli u Valjevo! Kako ste?"' },
+                    { id: 'cow', name: 'Krava (Cow)', emoji: '🐄', x: 0.68, y: 0.68, isEmojiProp: true,
+                      en: 'Cow (Krava): "Mooo! The green grass in Valjevo is so yummy!"',
+                      sr: 'Krava: "Muuu! Zelena trava u Valjevu je tako ukusna!"' },
+                    { id: 'sheep', name: 'Ovca (Sheep)', emoji: '🐑', x: 0.79, y: 0.72, isEmojiProp: true,
+                      en: 'Sheep (Ovca): "Baaa! Hello little friend!"',
+                      sr: 'Ovca: "Beee! Zdravo mala prijateljice!"' },
+                    { id: 'chicken', name: 'Kokoška (Chicken)', emoji: '🐔', x: 0.89, y: 0.74, isEmojiProp: true,
+                      en: 'Chicken (Kokoška): "Cluck cluck! Kokodak!"',
+                      sr: 'Kokoška: "Kokodak! Dobro jutro!"' }
+                ];
+            }
+            return [];
+        }
+
+        // ==========================================
+        // 4. AUDIO & SPEECH SYNTHESIS
+        // ==========================================
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+        function playTone(fStart, fEnd, dur = 0.12, type = 'sine', vol = 0.15, delay = 0) {
+            if (state.isMuted) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(fStart, now);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), now + dur);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+        }
+        function playUiPop(pitch = 520) { playTone(pitch, pitch * 1.5, 0.08, 'sine', 0.15, 0); }
+        function playChime() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, f * 1.02, 0.22, 'triangle', 0.14, i * 0.055)); }
+        function playFootstep(n) { playTone(n % 2 === 0 ? 190 : 225, 95, 0.06, 'triangle', 0.10, 0); }
+        function speakSerbian(text) {
+            if (state.isMuted || !text || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'sr-RS';
+                u.rate = 0.88;
+                window.speechSynthesis.speak(u);
+            } catch {}
+        }
+
+        // ==========================================
+        // 5. BILINGUAL TEXT & LIVE GEMINI WORD INSPECTOR
+        // ==========================================
+        function biText(en, sr) {
+            if (state.langMode === 'sr') return sr;
+            if (state.langMode === 'both') return `${en} • ${sr}`;
+            return en;
+        }
+
+        const charSpeechEl = document.getElementById('char-speech');
+        const charSpeechText = document.getElementById('char-speech-text');
+        const charSpeechSub = document.getElementById('char-speech-sub');
+        let speechTimer = null;
+
+        function showSpeech(en, sr, ms = 4800) {
+            clearTimeout(speechTimer);
+            if (state.langMode === 'sr') {
+                renderTappableText(charSpeechText, sr, 'sr');
+                charSpeechSub.classList.add('hidden');
+            } else if (state.langMode === 'both') {
+                renderTappableText(charSpeechText, en, 'en');
+                renderTappableText(charSpeechSub, sr, 'sr');
+                charSpeechSub.classList.remove('hidden');
+            } else {
+                renderTappableText(charSpeechText, en, 'en');
+                charSpeechSub.classList.add('hidden');
+            }
+            charSpeechEl.classList.remove('hidden', 'speech-pop');
+            void charSpeechEl.offsetWidth;
+            charSpeechEl.classList.add('speech-pop');
+            speechTimer = setTimeout(() => charSpeechEl.classList.add('hidden'), ms);
+        }
+
+        const WORD_CACHE_KEY = 'princessFairyTale_wordCache_v1';
+        let liveWordCache = {};
+        try { liveWordCache = JSON.parse(localStorage.getItem(WORD_CACHE_KEY) || '{}'); } catch {}
+        function saveLiveWordCache() {
+            try { localStorage.setItem(WORD_CACHE_KEY, JSON.stringify(liveWordCache)); } catch {}
+        }
+
+        async function loadSerbianDictionary() {
+            try {
+                const res = await fetch('serbian-dictionary.json');
+                if (res.ok) {
+                    const data = await res.json();
+                    const map = {};
+                    (data || []).forEach(entry => {
+                        if (entry.sr) map[entry.sr.toLowerCase()] = entry;
+                        if (entry.en) entry.en.toLowerCase().split(/[\/,()]+/).map(s => s.trim()).filter(Boolean).forEach(k => { if (!map[k]) map[k] = entry; });
+                        (entry.aliases || []).forEach(a => { map[a.toLowerCase()] = entry; });
+                    });
+                    state.serbianLookup = map;
+                }
+            } catch {}
+        }
+
+        function renderTappableText(containerEl, text, langCode) {
+            if (!containerEl) return;
+            containerEl.innerHTML = '';
+            const fullSentence = String(text || '');
+            const tokens = fullSentence.split(/([A-Za-zÀ-ž]+)/u);
+            tokens.forEach(tok => {
+                if (/^[A-Za-zÀ-ž]+$/u.test(tok)) {
+                    const span = document.createElement('span');
+                    span.className = 'lang-word';
+                    span.textContent = tok;
+                    span.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        openWordInspector(tok, langCode, fullSentence);
+                    });
+                    containerEl.appendChild(span);
+                } else {
+                    containerEl.appendChild(document.createTextNode(tok));
+                }
+            });
+        }
+
+        const wordInspectorModal = document.getElementById('word-inspector-modal');
+        const wiGrammarDrawer = document.getElementById('wi-grammar-drawer');
+        const wiGrammarArrow = document.getElementById('wi-grammar-arrow');
+        const wiLoading = document.getElementById('wi-loading');
+        let activeInspectedWord = { text: '', lang: 'sr' };
+
+        function renderInspectorEntry(clickedWord, sourceLang, entry) {
+            const srDisplay = entry.sr || clickedWord;
+            const enDisplay = entry.en || '';
+            activeInspectedWord = { text: srDisplay, lang: 'sr' };
+
+            document.getElementById('wi-word').textContent = sourceLang === 'sr' ? clickedWord : `${clickedWord} → ${srDisplay}`;
+            document.getElementById('wi-pos').textContent = entry.pos || 'Word';
+            document.getElementById('wi-lemma').textContent = entry.lemma || srDisplay;
+            document.getElementById('wi-translation').textContent = sourceLang === 'sr' ? enDisplay : srDisplay;
+            document.getElementById('wi-meta').textContent = entry.aspect || (entry.gender ? `Gender: ${entry.gender}` : '');
+            document.getElementById('wi-notes').textContent = entry.notes || '';
+
+            wiGrammarDrawer.innerHTML = '';
+            let hasGrammar = false;
+
+            if (entry.conjugation) {
+                const tabs = [
+                    { key: 'present', label: 'Prezent' },
+                    { key: 'past', label: 'Perfekat' },
+                    { key: 'future', label: 'Futur I' },
+                    { key: 'imperative', label: 'Imperativ' }
+                ].filter(t => entry.conjugation[t.key] && entry.conjugation[t.key].length);
+
+                if (tabs.length) {
+                    hasGrammar = true;
+                    const wrap = document.createElement('div');
+                    wrap.className = 'space-y-2';
+                    const tabBar = document.createElement('div');
+                    tabBar.className = 'flex gap-1 bg-purple-100 p-1 rounded-xl';
+                    const tblBox = document.createElement('div');
+                    function showTense(k) {
+                        Array.from(tabBar.children).forEach(b => {
+                            b.className = b.dataset.k === k
+                                ? 'flex-1 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+                                : 'flex-1 py-1 rounded-lg text-xs font-bold text-purple-800';
+                        });
+                        const rows = entry.conjugation[k] || [];
+                        tblBox.innerHTML = `<div class="bg-white rounded-xl border border-amber-200 overflow-hidden text-xs"><table class="w-full">${rows.map(r => `<tr class="border-b last:border-b-0"><td class="px-2.5 py-1 font-mono text-slate-500 w-20">${r.person}</td><td class="px-2.5 py-1 font-bold text-purple-950">${r.form}</td></tr>`).join('')}</table></div>`;
+                    }
+                    tabs.forEach(t => {
+                        const b = document.createElement('button');
+                        b.type = 'button'; b.dataset.k = t.key; b.textContent = t.label;
+                        b.addEventListener('click', () => showTense(t.key));
+                        tabBar.appendChild(b);
+                    });
+                    wrap.appendChild(tabBar); wrap.appendChild(tblBox);
+                    wiGrammarDrawer.appendChild(wrap);
+                    showTense(tabs[0].key);
+                }
+            }
+            if (entry.declension && entry.declension.length) {
+                hasGrammar = true;
+                const dDiv = document.createElement('div');
+                dDiv.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wide text-purple-700 mb-1">7-Case Declension (Padeži)</div><div class="bg-white rounded-xl border border-amber-200 overflow-hidden text-xs"><table class="w-full text-left"><thead class="bg-amber-100 text-amber-900"><tr><th class="px-2 py-1">Case</th><th class="px-2 py-1">Singular</th><th class="px-2 py-1">Plural</th></tr></thead><tbody>${entry.declension.map(r => `<tr class="border-t"><td class="px-2 py-1 text-slate-500">${r.caseName}</td><td class="px-2 py-1 font-bold text-purple-950">${r.sg}</td><td class="px-2 py-1 text-slate-700">${r.pl}</td></tr>`).join('')}</tbody></table></div>`;
+                wiGrammarDrawer.appendChild(dDiv);
+            }
+            if (entry.examples && entry.examples.length) {
+                hasGrammar = true;
+                const exDiv = document.createElement('div');
+                exDiv.className = 'space-y-1.5';
+                exDiv.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wide text-purple-700">Examples / Primeri</div>` +
+                    entry.examples.map(ex => `<div class="bg-white rounded-xl border border-amber-200 p-2 text-xs"><div class="font-bold text-purple-950">${ex.sr}</div><div class="text-slate-600 italic">${ex.en}</div></div>`).join('');
+                wiGrammarDrawer.appendChild(exDiv);
+            }
+            wiGrammarDrawer.classList.toggle('hidden', !hasGrammar);
+            wiGrammarArrow.textContent = hasGrammar ? '▲' : '▼';
+        }
+
+        async function openWordInspector(clickedWord, sourceLang, sentence = '') {
+            playUiPop(580);
+            const clean = clickedWord.toLowerCase();
+            const cacheKey = `${sourceLang}:${clean}`;
+            const localEntry = liveWordCache[cacheKey] || state.serbianLookup[clean] || null;
+            wordInspectorModal.classList.remove('hidden');
+            wiLoading.classList.add('hidden');
+
+            if (localEntry) {
+                renderInspectorEntry(clickedWord, sourceLang, localEntry);
+                return;
+            }
+            activeInspectedWord = { text: clickedWord, lang: sourceLang };
+            document.getElementById('wi-word').textContent = clickedWord;
+            document.getElementById('wi-pos').textContent = 'Analyzing...';
+            document.getElementById('wi-lemma').textContent = '...';
+            document.getElementById('wi-translation').textContent = '...';
+            document.getElementById('wi-meta').textContent = '';
+            document.getElementById('wi-notes').textContent = '';
+            wiGrammarDrawer.innerHTML = '';
+            wiGrammarDrawer.classList.add('hidden');
+            wiLoading.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/analyze-word', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ word: clickedWord, sentence, sourceLang })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                liveWordCache[cacheKey] = data;
+                saveLiveWordCache();
+                wiLoading.classList.add('hidden');
+                renderInspectorEntry(clickedWord, sourceLang, data);
+            } catch {
+                wiLoading.classList.add('hidden');
+                document.getElementById('wi-translation').textContent = 'Could not reach Gemini API right now.';
+            }
+        }
+
+        document.getElementById('btn-word-speak').addEventListener('click', () => speakSerbian(activeInspectedWord.text));
+        document.getElementById('btn-wi-grammar-toggle').addEventListener('click', () => {
+            const hidden = wiGrammarDrawer.classList.toggle('hidden');
+            wiGrammarArrow.textContent = hidden ? '▼' : '▲';
+        });
+        document.getElementById('btn-wi-close').addEventListener('click', () => wordInspectorModal.classList.add('hidden'));
+
+        // ==========================================
+        // 6. CHARACTER & SCENE RENDERER
+        // ==========================================
+        const worldCanvas = document.getElementById('world-canvas');
+        const worldCtx = worldCanvas.getContext('2d');
+        function resizeWorldCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            worldCanvas.width = Math.round(window.innerWidth * dpr);
+            worldCanvas.height = Math.round(window.innerHeight * dpr);
+        }
+        window.addEventListener('resize', resizeWorldCanvas);
+        resizeWorldCanvas();
+
+        function drawGirlSprite(ctx, cx, cy, scale, pal, facing, isWalking, t) {
+            const step = isWalking ? Math.sin(t * 13) : 0;
+            const bob = isWalking ? Math.abs(Math.sin(t * 13)) * -6 : Math.sin(t * 2.6) * -2;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+            ctx.beginPath(); ctx.ellipse(0, 6, 24, 7, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.translate(0, bob);
+
+            const flipX = facing === 'west' ? -1 : 1;
+            ctx.scale(flipX, 1);
+
+            // Shoes
+            ctx.fillStyle = pal.shoes;
+            ctx.beginPath();
+            ctx.ellipse(-8, 2 + (isWalking ? Math.max(0, step) * -4 : 0), 6.5, 4, 0, 0, Math.PI * 2);
+            ctx.ellipse(8,  2 + (isWalking ? Math.max(0, -step) * -4 : 0), 6.5, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hair back
+            ctx.fillStyle = pal.hair;
+            ctx.strokeStyle = pal.hairDark;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(0, -54, 20, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            // Dress / Outfit
+            const grad = ctx.createLinearGradient(0, -44, 0, 2);
+            grad.addColorStop(0, pal.dressLight); grad.addColorStop(0.5, pal.dressMain); grad.addColorStop(1, pal.dressDark);
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-11, -44); ctx.lineTo(11, -44);
+            ctx.quadraticCurveTo(24, -18, 25, 0);
+            ctx.quadraticCurveTo(0, 6, -25, 0);
+            ctx.quadraticCurveTo(-24, -18, -11, -44);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            // Head
+            ctx.fillStyle = pal.skin;
+            ctx.beginPath(); ctx.arc(0, -60, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            // Hair bangs + Eyes + Smile
+            ctx.fillStyle = pal.hair;
+            ctx.beginPath(); ctx.arc(0, -63, 16.5, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+            if (facing !== 'north') {
+                ctx.fillStyle = '#1e1b4b';
+                ctx.beginPath(); ctx.arc(-5.5, -59, 2.5, 0, Math.PI * 2); ctx.arc(5.5, -59, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#be123c'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(0, -55, 4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawPersonNPC(ctx, x, y, npc, t) {
+            const bob = Math.sin(t * 2.8 + x) * -2.5;
+            ctx.save();
+            ctx.translate(x, y + bob);
+            if (npc.isSister) {
+                drawGirlSprite(ctx, 0, 0, 0.92, SISTER_PALETTES[npc.isSister], 'front', false, t);
+            } else if (npc.isEmojiProp) {
+                ctx.font = '44px sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(npc.emoji, 0, -18);
+            } else {
+                const sc = npc.isKid ? 0.78 : 1.0;
+                ctx.scale(sc, sc);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+                ctx.beginPath(); ctx.ellipse(0, 6, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = npc.shirt || '#3b82f6';
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(-14, -36, 28, 38, 9); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fde6c8';
+                ctx.beginPath(); ctx.arc(0, -50, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = npc.hair || '#78350f';
+                ctx.beginPath(); ctx.arc(0, -53, 14.5, Math.PI, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#1e1b4b';
+                ctx.beginPath(); ctx.arc(-4.5, -50, 2, 0, Math.PI * 2); ctx.arc(4.5, -50, 2, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#be123c'; ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.arc(0, -45, 3.8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+            }
+            // Name pill
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.font = 'bold 11px Fredoka, sans-serif';
+            const tw = ctx.measureText(npc.name).width + 12;
+            ctx.beginPath(); ctx.roundRect(-tw / 2, 10, tw, 18, 9); ctx.fill();
+            ctx.fillStyle = '#3b0764';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(npc.name, 0, 19);
+            ctx.restore();
+        }
+
+        function drawHouse(ctx, x, y, s, roofCol, wallCol) {
+            ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+            ctx.fillStyle = wallCol; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3;
+            ctx.fillRect(-52, -56, 104, 62); ctx.strokeRect(-52, -56, 104, 62);
+            ctx.fillStyle = roofCol;
+            ctx.beginPath(); ctx.moveTo(-64, -54); ctx.lineTo(0, -104); ctx.lineTo(64, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath(); ctx.roundRect(-14, -32, 28, 38, [12, 12, 0, 0]); ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-40, -40, 18, 18); ctx.fillRect(22, -40, 18, 18);
+            ctx.restore();
+        }
+
+        function drawApartment(ctx, x, y, s, col = '#64748b') {
+            ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+            ctx.fillStyle = col; ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+            ctx.fillRect(-56, -135, 112, 140); ctx.strokeRect(-56, -135, 112, 140);
+            ctx.fillStyle = '#fef08a';
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 3; c++) {
+                    ctx.fillRect(-42 + c * 32, -120 + r * 26, 20, 16);
+                }
+            }
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-14, -22, 28, 27);
+            ctx.restore();
+        }
+
+        function drawScene(ctx, w, h, t) {
+            const tile = getTileInfo(state.x, state.y);
+            const horizon = h * 0.48;
+
+            if (state.interior === 'school_classroom') {
+                ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 0, w, h * 0.62);
+                ctx.fillStyle = '#d97706'; ctx.fillRect(0, h * 0.62, w, h * 0.38);
+                // Green chalkboard
+                ctx.fillStyle = '#14532d'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 6;
+                ctx.fillRect(w * 0.25, h * 0.14, w * 0.50, h * 0.30);
+                ctx.strokeRect(w * 0.25, h * 0.14, w * 0.50, h * 0.30);
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px Fredoka, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('A B C  •  1 2 3  •  Zdravo! 🎨', w * 0.5, h * 0.30);
+                return;
+            }
+
+            // Sky
+            const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+            if (tile.zone === 'sweden') {
+                sky.addColorStop(0, '#93c5fd'); sky.addColorStop(1, '#f8fafc');
+            } else if (tile.zone === 'city' || tile.zone === 'belgrade') {
+                sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#e0f2fe');
+            } else {
+                sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#fef9c3');
+            }
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, w, horizon + 6);
+
+            // Ground
+            const gGrad = ctx.createLinearGradient(0, horizon, 0, h);
+            if (tile.zone === 'sweden') {
+                gGrad.addColorStop(0, '#f8fafc'); gGrad.addColorStop(1, '#cbd5e1');
+            } else if (tile.zone === 'city' || tile.zone === 'belgrade') {
+                gGrad.addColorStop(0, '#94a3b8'); gGrad.addColorStop(1, '#64748b');
+            } else if (tile.zone === 'valjevo') {
+                gGrad.addColorStop(0, '#a3e635'); gGrad.addColorStop(1, '#4d7c0f');
+            } else {
+                gGrad.addColorStop(0, '#86efac'); gGrad.addColorStop(1, '#4ade80');
+            }
+            ctx.fillStyle = gGrad; ctx.fillRect(0, horizon, w, h - horizon);
+
+            // Paths (only to walkable non-ocean neighbours)
+            const cx = w * 0.5, cy = h * 0.72;
+            ctx.strokeStyle = tile.zone === 'city' || tile.zone === 'belgrade' ? '#e2e8f0' : '#f3d5a5';
+            ctx.lineWidth = 40; ctx.lineCap = 'round';
+            const canWalk = (nx, ny) => nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE && ny !== OCEAN_Y;
+            if (canWalk(state.x, state.y - 1)) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, horizon + 6); ctx.stroke(); }
+            if (canWalk(state.x, state.y + 1)) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, h + 10); ctx.stroke(); }
+            if (canWalk(state.x - 1, state.y)) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(-10, cy); ctx.stroke(); }
+            if (canWalk(state.x + 1, state.y)) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(w + 10, cy); ctx.stroke(); }
+
+            // Landmarks
+            if (tile.id === 'home') drawHouse(ctx, w * 0.5, horizon + 18, 1.05, '#2563eb', '#fef3c7');
+            if (tile.id === 'deda_baba') drawHouse(ctx, w * 0.5, horizon + 18, 1.0, '#dc2626', '#fffbeb');
+            if (tile.id === 'nanna_poppa') drawApartment(ctx, w * 0.5, horizon + 20, 0.95, '#64748b');
+            if (tile.id === 'school') {
+                drawHouse(ctx, w * 0.5, horizon + 18, 1.1, '#f59e0b', '#fef9c3');
+                ctx.font = '32px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🏫', w * 0.5, horizon - 54);
+            }
+            if (tile.id === 'bus_station') {
+                ctx.font = '72px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🚌', w * 0.5, horizon + 4);
+            }
+            if (tile.transport === 'airport') {
+                ctx.font = '72px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('✈️', w * 0.5 + Math.sin(t * 2) * 10, horizon - 12);
+            }
+            if (tile.id === 'sweden_cottage') {
+                drawHouse(ctx, w * 0.5, horizon + 18, 1.0, '#b91c1c', '#dc2626');
+                ctx.font = '36px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🌲', w * 0.14, horizon + 10);
+                ctx.fillText('🌲', w * 0.86, horizon + 10);
+                ctx.fillText('❄️', w * 0.25, horizon - 40 + Math.sin(t * 3) * 6);
+                ctx.fillText('❄️', w * 0.75, horizon - 30 + Math.cos(t * 3) * 6);
+            }
+            if (tile.id === 'belgrade_center') {
+                drawApartment(ctx, w * 0.24, horizon + 20, 0.85, '#b45309');
+                drawApartment(ctx, w * 0.76, horizon + 20, 0.85, '#0f766e');
+                ctx.font = '34px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('☕  🍽️  🥐  🛍️', w * 0.5, horizon - 36);
+            }
+            if (tile.id === 'valjevo_village') {
+                drawHouse(ctx, w * 0.5, horizon + 18, 0.95, '#b45309', '#fef3c7');
+                ctx.font = '30px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🌻  🌾  🌻', w * 0.20, horizon + 16);
+            }
+        }
+
+        // ==========================================
+        // 7. WALKING, TRANSPORT & MAP
+        // ==========================================
+        const sceneFade = document.getElementById('scene-fade');
+        const locIcon = document.getElementById('loc-icon');
+        const locName = document.getElementById('loc-name');
+        const btnAction = document.getElementById('btn-action');
+        const actionIcon = document.getElementById('action-icon');
+        const actionLabel = document.getElementById('action-label');
+        const btnExitInterior = document.getElementById('btn-exit-interior');
+        const dirButtons = {
+            north: document.getElementById('dir-north'),
+            south: document.getElementById('dir-south'),
+            west:  document.getElementById('dir-west'),
+            east:  document.getElementById('dir-east')
+        };
+
+        let footstepTimer = null;
+        function startFootsteps(ms) {
+            stopFootsteps();
+            let c = 0; playFootstep(0);
+            footstepTimer = setInterval(() => { c++; playFootstep(c); }, 340);
+            setTimeout(stopFootsteps, ms - 80);
+        }
+        function stopFootsteps() { if (footstepTimer) { clearInterval(footstepTimer); footstepTimer = null; } }
+
+        function updateUI() {
+            const tile = getTileInfo(state.x, state.y);
+            if (state.interior === 'school_classroom') {
+                locIcon.textContent = '👩‍🏫';
+                locName.textContent = biText('Classroom', 'Učionica');
+            } else {
+                locIcon.textContent = tile.icon;
+                locName.textContent = biText(tile.name, tile.nameSr);
+            }
+
+            const walking = state.phase !== 'idle';
+            const inRoom = Boolean(state.interior);
+            const canWalk = (nx, ny) => nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE && ny !== OCEAN_Y;
+            const can = {
+                north: canWalk(state.x, state.y - 1),
+                south: canWalk(state.x, state.y + 1),
+                west:  canWalk(state.x - 1, state.y),
+                east:  canWalk(state.x + 1, state.y)
+            };
+            Object.entries(dirButtons).forEach(([d, btn]) => {
+                if (inRoom || !can[d]) btn.classList.add('hidden');
+                else { btn.classList.remove('hidden'); btn.classList.toggle('disabled-walk', walking); }
+            });
+
+            if (inRoom) {
+                btnAction.classList.add('hidden');
+                btnExitInterior.classList.remove('hidden');
+                document.getElementById('exit-interior-label').textContent = biText('Step Outside', 'Izađi napolje');
+            } else {
+                btnExitInterior.classList.add('hidden');
+                if (!walking && tile.id === 'school') {
+                    actionIcon.textContent = '🏫';
+                    actionLabel.textContent = biText('Enter Classroom', 'Uđi u učionicu');
+                    btnAction.classList.remove('hidden');
+                } else if (!walking && tile.transport === 'bus') {
+                    actionIcon.textContent = '🚌';
+                    actionLabel.textContent = biText('Catch Bus (Australia)', 'Autobus (Australija)');
+                    btnAction.classList.remove('hidden');
+                } else if (!walking && tile.transport === 'airport') {
+                    actionIcon.textContent = '✈️';
+                    actionLabel.textContent = biText('Fly Overseas / Home', 'Leti Avionom');
+                    btnAction.classList.remove('hidden');
+                } else {
+                    btnAction.classList.add('hidden');
+                }
+            }
+            renderMiniCompass();
+        }
+
+        function walkInDirection(dir) {
+            if (state.phase !== 'idle' || state.interior) return;
+            const nx = state.x + (dir === 'east' ? 1 : dir === 'west' ? -1 : 0);
+            const ny = state.y + (dir === 'south' ? 1 : dir === 'north' ? -1 : 0);
+            if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) return;
+            if (ny === OCEAN_Y) {
+                playUiPop(260);
+                showSpeech(
+                    '🌊 You cannot walk across the ocean! Go to the Airport ✈️ to fly overseas!',
+                    '🌊 Ne možeš peške preko okeana! Idi na Aerodrom ✈️ da letiš u inostranstvo!'
+                );
+                return;
+            }
+            charSpeechEl.classList.add('hidden');
+            state.phase = 'walk_out';
+            state.moveDir = dir;
+            state.facing = dir;
+            state.phaseStartMs = performance.now();
+            state.phaseDurationMs = 1400;
+            updateUI();
+            startFootsteps(1400);
+        }
+
+        function teleportTo(tx, ty, icon, enMsg, srMsg) {
+            playChime();
+            sceneFade.style.opacity = '1';
+            setTimeout(() => {
+                state.interior = null;
+                state.x = tx; state.y = ty;
+                state.visited.add(`${tx},${ty}`);
+                updateUI();
+                sceneFade.style.opacity = '0';
+                showSpeech(`${icon} ${enMsg}`, `${icon} ${srMsg}`, 4200);
+            }, 260);
+        }
+
+        const transportModal = document.getElementById('transport-modal');
+        function openTransportModal(type) {
+            playUiPop(580);
+            const grid = document.getElementById('transport-dest-grid');
+            grid.innerHTML = '';
+            const isBus = type === 'bus';
+            document.getElementById('transport-icon').textContent = isBus ? '🚌' : '✈️';
+            document.getElementById('transport-title').textContent = isBus
+                ? biText('Australia Bus Station', 'Autobuska Stanica')
+                : biText('International Airport', 'Međunarodni Aerodrom');
+            document.getElementById('transport-sub').textContent = isBus
+                ? biText('Travel anywhere in Australia!', 'Putuj bilo gde po Australiji!')
+                : biText('Fly overseas to Sweden, Belgrade, Valjevo, or back to Adelaide!', 'Leti u Švedsku, Beograd, Valjevo ili nazad u Adelajd!');
+
+            const dests = isBus
+                ? ['9,9', '6,9', '1,9', '5,6', '6,6']
+                : (state.y > OCEAN_Y ? ['1,1', '5,1', '9,1'] : ['6,6', '1,1', '5,1', '9,1']);
+
+            dests.forEach(k => {
+                const lm = LANDMARKS[k];
+                const [lx, ly] = k.split(',').map(Number);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'squish-btn rounded-2xl bg-white border-2 border-sky-300 shadow p-2.5 flex flex-col items-center gap-1 text-center';
+                btn.innerHTML = `<span class="text-2xl leading-none">${lm.icon}</span><span class="text-xs font-bold text-purple-950 leading-tight">${biText(lm.name, lm.nameSr)}</span>`;
+                btn.addEventListener('click', () => {
+                    transportModal.classList.add('hidden');
+                    teleportTo(lx, ly, isBus ? '🚌' : '✈️', `Arrived at ${lm.name}!`, `Stigli smo: ${lm.nameSr}!`);
+                });
+                grid.appendChild(btn);
+            });
+            transportModal.classList.remove('hidden');
+        }
+
+        btnAction.addEventListener('click', () => {
+            const tile = getTileInfo(state.x, state.y);
+            if (tile.id === 'school') {
+                playChime();
+                state.interior = 'school_classroom';
+                updateUI();
+                showSpeech('🏫 Welcome to the classroom! Tap Ms Kelly or Ms Jing!', '🏫 Dobro došla u učionicu! Dodirni učiteljicu Keli ili Džing!');
+            } else if (tile.transport) {
+                openTransportModal(tile.transport);
+            }
+        });
+        btnExitInterior.addEventListener('click', () => {
+            playUiPop(440);
+            state.interior = null;
+            updateUI();
+        });
+        document.getElementById('btn-transport-close').addEventListener('click', () => transportModal.classList.add('hidden'));
+
+        // Mini-Map & Full Map
+        const ZONE_COLORS = {
+            sweden: 'bg-sky-200', belgrade: 'bg-slate-400', valjevo: 'bg-lime-500',
+            ocean: 'bg-blue-600', city: 'bg-slate-500', school: 'bg-amber-400', craigmore: 'bg-emerald-500'
+        };
+        function renderMiniCompass() {
+            const el = document.getElementById('btn-map');
+            el.innerHTML = '';
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const nx = state.x + dx, ny = state.y + dy;
+                    const sq = document.createElement('span');
+                    if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) sq.className = 'w-full h-full rounded-[2px] bg-slate-800/30';
+                    else if (dx === 0 && dy === 0) sq.className = 'w-full h-full rounded-[2px] bg-amber-400 ring-1 ring-amber-800';
+                    else {
+                        const t = getTileInfo(nx, ny);
+                        sq.className = `w-full h-full rounded-[2px] ${ZONE_COLORS[t.zone] || 'bg-emerald-400'}`;
+                    }
+                    el.appendChild(sq);
+                }
+            }
+        }
+        function renderFullMap() {
+            const grid = document.getElementById('map-grid');
+            grid.innerHTML = '';
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const t = getTileInfo(x, y);
+                    const isHere = x === state.x && y === state.y;
+                    const cell = document.createElement('div');
+                    cell.className = `rounded-[4px] flex items-center justify-center text-[10px] leading-none ${ZONE_COLORS[t.zone]} ${isHere ? 'ring-2 ring-white scale-110 z-10 shadow' : ''}`;
+                    cell.textContent = isHere ? '⭐' : (t.isLandmark ? t.icon : (y === OCEAN_Y ? '🌊' : ''));
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        // ==========================================
+        // 8. GAME LOOP & CANVAS TAP
+        // ==========================================
+        function updateWalkMotion(now) {
+            if (state.phase === 'idle') { state.posX = 0.5; state.posY = 0.72; state.scale = 1.0; return; }
+            const t = Math.min(1, (now - state.phaseStartMs) / state.phaseDurationMs);
+            const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            if (state.phase === 'walk_out') {
+                if (t > 0.85) sceneFade.style.opacity = String((t - 0.85) / 0.15);
+                if (state.moveDir === 'north') { state.posY = 0.72 - ease * 0.24; state.scale = 1 - ease * 0.3; }
+                if (state.moveDir === 'south') { state.posY = 0.72 + ease * 0.28; state.scale = 1 + ease * 0.2; }
+                if (state.moveDir === 'west')  { state.posX = 0.5 - ease * 0.54; }
+                if (state.moveDir === 'east')  { state.posX = 0.5 + ease * 0.54; }
+                if (t >= 1) {
+                    if (state.moveDir === 'north') state.y--;
+                    if (state.moveDir === 'south') state.y++;
+                    if (state.moveDir === 'west')  state.x--;
+                    if (state.moveDir === 'east')  state.x++;
+                    state.visited.add(`${state.x},${state.y}`);
+                    state.phase = 'walk_in'; state.phaseStartMs = now; state.phaseDurationMs = 700;
+                    sceneFade.style.opacity = '0';
+                    updateUI();
+                    startFootsteps(700);
+                }
+            } else {
+                if (state.moveDir === 'north') { state.posY = 0.94 - ease * 0.22; state.scale = 1.15 - ease * 0.15; }
+                if (state.moveDir === 'south') { state.posY = 0.52 + ease * 0.20; state.scale = 0.75 + ease * 0.25; }
+                if (state.moveDir === 'west')  { state.posX = 0.94 - ease * 0.44; }
+                if (state.moveDir === 'east')  { state.posX = 0.06 + ease * 0.44; }
+                if (t >= 1) {
+                    state.phase = 'idle'; state.facing = 'front'; state.posX = 0.5; state.posY = 0.72; state.scale = 1.0;
+                    stopFootsteps(); updateUI();
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            state.animTime += 0.016;
+            if (state.gameRunning) {
+                updateWalkMotion(now);
+                const dpr = window.devicePixelRatio || 1;
+                const w = worldCanvas.width / dpr, h = worldCanvas.height / dpr;
+                worldCtx.save();
+                worldCtx.scale(dpr, dpr);
+                drawScene(worldCtx, w, h, state.animTime);
+
+                const npcs = getNPCsForTile(state.x, state.y);
+                state.activeHitBoxes = [];
+                npcs.forEach(npc => {
+                    const nx = npc.x * w, ny = npc.y * h;
+                    drawPersonNPC(worldCtx, nx, ny, npc, state.animTime);
+                    state.activeHitBoxes.push({ x: nx, y: ny - 25, r: 44, npc });
+                });
+
+                const baseScale = Math.min(w, h) / 360;
+                drawGirlSprite(worldCtx, state.posX * w, state.posY * h, baseScale * state.scale, SISTER_PALETTES[state.playerKey], state.facing, state.phase !== 'idle', state.animTime);
+                worldCtx.restore();
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        worldCanvas.addEventListener('click', (e) => {
+            if (!state.gameRunning || state.phase !== 'idle') return;
+            const rect = worldCanvas.getBoundingClientRect();
+            const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
+            for (const hb of state.activeHitBoxes) {
+                if (Math.hypot(tx - hb.x, ty - hb.y) <= hb.r) {
+                    playChime();
+                    showSpeech(hb.npc.en, hb.npc.sr, 6000);
+                    return;
+                }
+            }
+        });
+
+        // ==========================================
+        // 9. MENU, CUSTOMIZER & EVENT WIRING
+        // ==========================================
+        const HAIR_SWATCHES = [['#78350f','#451a03'],['#f59e0b','#b45309'],['#1e293b','#0f172a'],['#ea580c','#9a3412'],['#fde047','#ca8a04'],['#ec4899','#9d174d']];
+        const DRESS_SWATCHES = [['#38bdf8','#bae6fd','#0284c7'],['#f472b6','#fbcfe8','#db2777'],['#a855f7','#e9d5ff','#7e22ce'],['#10b981','#a7f3d0','#047857'],['#facc15','#fef08a','#ca8a04'],['#ef4444','#fecaca','#b91c1c']];
+        const SHOE_SWATCHES = ['#0369a1','#be185d','#7c3aed','#059669','#eab308','#0f172a'];
+
+        let editingSisterKey = 'ali';
+        function renderMenuPreviews() {
+            ['ali', 'zana'].forEach(k => {
+                const c = document.getElementById(`preview-${k}`);
+                const ctx = c.getContext('2d');
+                ctx.clearRect(0, 0, c.width, c.height);
+                drawGirlSprite(ctx, 60, 106, 1.05, SISTER_PALETTES[k], 'front', false, 0);
+            });
+        }
+        function openCustomizer(key) {
+            editingSisterKey = key;
+            const pal = SISTER_PALETTES[key];
+            document.getElementById('custom-modal-title').textContent = `Customize ${pal.name}`;
+            const drawPrev = () => {
+                const c = document.getElementById('custom-canvas');
+                const ctx = c.getContext('2d');
+                ctx.clearRect(0, 0, c.width, c.height);
+                drawGirlSprite(ctx, 70, 130, 1.2, pal, 'front', false, 0);
+                renderMenuPreviews();
+            };
+            const fillSwatches = (id, list, fn) => {
+                const el = document.getElementById(id); el.innerHTML = '';
+                list.forEach(item => {
+                    const col = Array.isArray(item) ? item[0] : item;
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'squish-btn w-8 h-8 rounded-full border-3 border-white shadow';
+                    b.style.background = col;
+                    b.addEventListener('click', () => { playUiPop(580); fn(item); saveSisterPalettes(); drawPrev(); });
+                    el.appendChild(b);
+                });
+            };
+            fillSwatches('custom-hair-swatches', HAIR_SWATCHES, ([m, d]) => { pal.hair = m; pal.hairDark = d; });
+            fillSwatches('custom-dress-swatches', DRESS_SWATCHES, ([m, l, d]) => { pal.dressMain = m; pal.dressLight = l; pal.dressDark = d; });
+            fillSwatches('custom-shoes-swatches', SHOE_SWATCHES, (c) => { pal.shoes = c; });
+            drawPrev();
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function selectSister(key) {
+            state.playerKey = key;
+            document.getElementById('card-ali').classList.toggle('selected', key === 'ali');
+            document.getElementById('card-zana').classList.toggle('selected', key === 'zana');
+        }
+        document.getElementById('card-ali').addEventListener('click', () => { playUiPop(540); selectSister('ali'); });
+        document.getElementById('card-zana').addEventListener('click', () => { playUiPop(620); selectSister('zana'); });
+        document.getElementById('btn-edit-ali').addEventListener('click', (e) => { e.stopPropagation(); selectSister('ali'); openCustomizer('ali'); });
+        document.getElementById('btn-edit-zana').addEventListener('click', (e) => { e.stopPropagation(); selectSister('zana'); openCustomizer('zana'); });
+        document.getElementById('btn-custom-close').addEventListener('click', () => document.getElementById('custom-modal').classList.add('hidden'));
+        document.getElementById('btn-custom-done').addEventListener('click', () => { playChime(); document.getElementById('custom-modal').classList.add('hidden'); });
+
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+            ensureAudio(); playChime();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-shell').classList.remove('hidden');
+            state.gameRunning = true;
+            state.x = 9; state.y = 9; state.interior = null;
+            resizeWorldCanvas();
+            updateUI();
+            showSpeech(
+                `Welcome home, ${SISTER_PALETTES[state.playerKey].name}! Tap anyone to talk, or tap any word to learn Serbian!`,
+                `Dobro došla kući, ${SISTER_PALETTES[state.playerKey].name}! Dodirni nekoga za razgovor ili bilo koju reč za srpski prevod!`,
+                5200
+            );
+        });
+
+        document.getElementById('btn-home-menu').addEventListener('click', () => {
+            state.gameRunning = false;
+            document.getElementById('game-shell').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        });
+        document.getElementById('btn-fullscreen').addEventListener('click', () => {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            else document.documentElement.requestFullscreen?.().catch(() => {});
+        });
+        document.getElementById('btn-lang-mode').addEventListener('click', () => {
+            playUiPop(600);
+            state.langMode = state.langMode === 'both' ? 'sr' : (state.langMode === 'sr' ? 'en' : 'both');
+            try { localStorage.setItem('familyWorld_langMode_v1', state.langMode); } catch {}
+            document.getElementById('lang-mode-label').textContent = state.langMode === 'en' ? '🇬🇧 EN' : (state.langMode === 'sr' ? '🇷🇸 SR' : '🇬🇧+🇷🇸');
+            updateUI();
+        });
+        document.getElementById('btn-map').addEventListener('click', () => { playUiPop(520); renderFullMap(); document.getElementById('map-modal').classList.remove('hidden'); });
+        document.getElementById('btn-map-close').addEventListener('click', () => document.getElementById('map-modal').classList.add('hidden'));
+        document.getElementById('mute-btn').addEventListener('click', () => {
+            state.isMuted = !state.isMuted;
+            document.getElementById('mute-btn').textContent = state.isMuted ? '🔇' : '🔊';
+        });
+        Object.entries(dirButtons).forEach(([d, btn]) => btn.addEventListener('click', () => walkInDirection(d)));
+        window.addEventListener('keydown', (e) => {
+            if (!state.gameRunning) return;
+            if (e.key === 'ArrowUp') walkInDirection('north');
+            if (e.key === 'ArrowDown') walkInDirection('south');
+            if (e.key === 'ArrowLeft') walkInDirection('west');
+            if (e.key === 'ArrowRight') walkInDirection('east');
+        });
+
+        // Boot
+        document.getElementById('lang-mode-label').textContent = state.langMode === 'en' ? '🇬🇧 EN' : (state.langMode === 'sr' ? '🇷🇸 SR' : '🇬🇧+🇷🇸');
+        loadSerbianDictionary();
+        renderMenuPreviews();
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>

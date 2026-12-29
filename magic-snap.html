@@ -220,12 +220,16 @@
     </div>
 
     <!-- 3. FLOATING POLAROID CELEBRATION CARD -->
-    <div id="polaroid-popup" class="hidden fixed top-1/2 left-1/2 z-40 pointer-events-none w-[72vw] max-w-[300px] bg-white p-3 pb-6 rounded-3xl shadow-2xl border-4 border-pink-200">
+    <div id="polaroid-popup" class="hidden fixed top-1/2 left-1/2 z-40 pointer-events-none w-[74vw] max-w-[310px] bg-white p-3 pb-4 rounded-3xl shadow-2xl border-4 border-pink-200">
         <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-purple-100">
             <img id="polaroid-img" src="" alt="Magic Snap" class="w-full h-full object-cover">
-            <div id="polaroid-stamp" class="absolute -bottom-1 right-2 bg-gradient-to-r from-pink-500 to-amber-400 text-white font-bold text-xl px-3.5 py-1 rounded-full shadow-lg border-2 border-white transform -rotate-6">
+            <div id="polaroid-stamp" class="absolute -bottom-1 right-2 bg-gradient-to-r from-pink-500 to-amber-400 text-white font-bold text-lg px-3.5 py-1 rounded-full shadow-lg border-2 border-white transform -rotate-6">
                 MAGIC! ✨
             </div>
+        </div>
+        <div id="polaroid-caption" class="hidden mt-2 text-center leading-tight">
+            <div id="polaroid-caption-sr" class="text-xl font-bold text-purple-900"></div>
+            <div id="polaroid-caption-en" class="text-xs font-semibold text-pink-600"></div>
         </div>
     </div>
 
@@ -283,6 +287,15 @@
         <div id="modal-card" class="relative w-full max-w-xs bg-white p-3.5 rounded-[2rem] shadow-2xl border-4 border-yellow-300 flex flex-col items-center gap-3">
             <div class="w-full aspect-[4/5] rounded-3xl overflow-hidden bg-purple-100 shadow-inner">
                 <img id="modal-img" src="" alt="Saved Magic Snap" class="w-full h-full object-cover">
+            </div>
+            <div id="modal-label-bar" class="hidden w-full bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                <div class="text-left leading-tight min-w-0">
+                    <div id="modal-label-sr" class="text-base font-bold text-purple-900 truncate"></div>
+                    <div id="modal-label-en" class="text-xs font-semibold text-amber-800 truncate"></div>
+                </div>
+                <button id="modal-speak-sr-btn" type="button" aria-label="Listen in Serbian" class="squish-btn w-10 h-10 rounded-full bg-emerald-100 border-2 border-emerald-400 text-emerald-800 flex items-center justify-center text-lg flex-shrink-0">
+                    🔊
+                </button>
             </div>
             <div class="flex items-center justify-center gap-2 w-full">
                 <button id="modal-close-btn" class="squish-btn flex-1 py-2.5 rounded-2xl bg-sky-200 text-sky-900 font-bold text-base border-2 border-sky-300 shadow">
@@ -393,13 +406,13 @@
         let puzzlePieceThumbs = {}; // pieceIdx -> dataUrl of jigsaw-cut piece
 
         const HUNT_COLOURS = [
-            { id: 'red',    name: 'RED',    emoji: '❤️', hex: '#ef4444', ring: 'rgba(239, 68, 68, 0.92)' },
-            { id: 'yellow', name: 'YELLOW', emoji: '💛', hex: '#facc15', ring: 'rgba(250, 204, 21, 0.95)' },
-            { id: 'blue',   name: 'BLUE',   emoji: '💙', hex: '#3b82f6', ring: 'rgba(59, 130, 246, 0.92)' },
-            { id: 'green',  name: 'GREEN',  emoji: '💚', hex: '#22c55e', ring: 'rgba(34, 197, 94, 0.92)' },
-            { id: 'purple', name: 'PURPLE', emoji: '💜', hex: '#a855f7', ring: 'rgba(168, 85, 247, 0.92)' },
-            { id: 'brown',  name: 'BROWN',  emoji: '🤎', hex: '#92400e', ring: 'rgba(180, 83, 9, 0.92)' },
-            { id: 'white',  name: 'WHITE',  emoji: '🤍', hex: '#ffffff', ring: 'rgba(255, 255, 255, 0.95)' }
+            { id: 'red',    name: 'RED',    sr: 'Crveno',     emoji: '❤️', hex: '#ef4444', ring: 'rgba(239, 68, 68, 0.92)' },
+            { id: 'yellow', name: 'YELLOW', sr: 'Žuto',       emoji: '💛', hex: '#facc15', ring: 'rgba(250, 204, 21, 0.95)' },
+            { id: 'blue',   name: 'BLUE',   sr: 'Plavo',      emoji: '💙', hex: '#3b82f6', ring: 'rgba(59, 130, 246, 0.92)' },
+            { id: 'green',  name: 'GREEN',  sr: 'Zeleno',     emoji: '💚', hex: '#22c55e', ring: 'rgba(34, 197, 94, 0.92)' },
+            { id: 'purple', name: 'PURPLE', sr: 'Ljubičasto', emoji: '💜', hex: '#a855f7', ring: 'rgba(168, 85, 247, 0.92)' },
+            { id: 'brown',  name: 'BROWN',  sr: 'Braon',      emoji: '🤎', hex: '#92400e', ring: 'rgba(180, 83, 9, 0.92)' },
+            { id: 'white',  name: 'WHITE',  sr: 'Belo',       emoji: '🤍', hex: '#ffffff', ring: 'rgba(255, 255, 255, 0.95)' }
         ];
 
         const FILTERS = [
@@ -426,6 +439,13 @@
         const polaroidPopup = document.getElementById('polaroid-popup');
         const polaroidImg = document.getElementById('polaroid-img');
         const polaroidStamp = document.getElementById('polaroid-stamp');
+        const polaroidCaption = document.getElementById('polaroid-caption');
+        const polaroidCaptionSr = document.getElementById('polaroid-caption-sr');
+        const polaroidCaptionEn = document.getElementById('polaroid-caption-en');
+        const modalLabelBar = document.getElementById('modal-label-bar');
+        const modalLabelSr = document.getElementById('modal-label-sr');
+        const modalLabelEn = document.getElementById('modal-label-en');
+        const modalSpeakSrBtn = document.getElementById('modal-speak-sr-btn');
         const photoModal = document.getElementById('photo-modal');
         const modalImg = document.getElementById('modal-img');
         const filterBtn = document.getElementById('filter-btn');
@@ -482,16 +502,46 @@
             }
         }
 
-        function speakFriendly(text) {
-            if (isMuted || !('speechSynthesis' in window)) return;
+        function speakFriendly(text, onEnd = null) {
+            if (isMuted || !('speechSynthesis' in window)) {
+                if (onEnd) onEnd();
+                return;
+            }
             try {
                 window.speechSynthesis.cancel();
                 const utter = new SpeechSynthesisUtterance(text);
                 utter.lang = 'en-AU';
                 utter.pitch = 1.25;
                 utter.rate = 1.05;
+                if (onEnd) utter.onend = onEnd;
+                window.speechSynthesis.speak(utter);
+            } catch {
+                if (onEnd) onEnd();
+            }
+        }
+
+        function speakSerbian(text) {
+            if (isMuted || !text || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'sr-RS';
+                utter.rate = 0.88;
                 window.speechSynthesis.speak(utter);
             } catch {}
+        }
+
+        async function identifySnapWithGemini(rawCanvas, targetColorName) {
+            const rawJpeg = rawCanvas.toDataURL('image/jpeg', 0.65);
+            const res = await fetch('/api/identify-snap', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ imageBase64: rawJpeg, targetColor: targetColorName })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (!data || !data.sr) throw new Error('Invalid response');
+            return data;
         }
 
         function playSnapSound() {
@@ -699,7 +749,7 @@
             currentTargetColour = others[Math.floor(Math.random() * others.length)];
 
             huntSwatch.style.backgroundColor = currentTargetColour.hex;
-            huntColorName.textContent = `${currentTargetColour.name}! ${currentTargetColour.emoji}`;
+            huntColorName.textContent = `${currentTargetColour.name} • ${currentTargetColour.sr}! ${currentTargetColour.emoji}`;
 
             if (announce) {
                 speakFriendly(`Can you find something ${currentTargetColour.name.toLowerCase()}?`);
@@ -1549,7 +1599,8 @@
             starIconEl.classList.add('star-bump');
 
             // Store in temporary RAM array (max 5 items)
-            tempPhotos.unshift({ id: Date.now() + Math.random(), dataUrl });
+            const photoEntry = { id: Date.now() + Math.random(), dataUrl, labelEn: '', labelSr: '' };
+            tempPhotos.unshift(photoEntry);
             if (tempPhotos.length > MAX_TEMP_PHOTOS) {
                 tempPhotos.pop();
             }
@@ -1562,47 +1613,89 @@
                 return;
             }
 
-            // Otherwise check Colour Hunt or normal celebration
-            let customStamp = null;
+            // Colour Hunt Mode: Use Gemini Vision to identify Object + Colour in Serbian & English!
             if (colourHuntActive && currentTargetColour) {
-                const found = checkColourInsideTarget(rawCanvas, currentTargetColour.id);
-                if (found) {
-                    playCelebrationFanfare();
-                    spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 'confetti', 42);
-                    spawnBurst(window.innerWidth * 0.22, window.innerHeight * 0.32, 'confetti', 24);
-                    spawnBurst(window.innerWidth * 0.78, window.innerHeight * 0.32, 'confetti', 24);
-
-                    customStamp = `FOUND ${currentTargetColour.name}! ${currentTargetColour.emoji}`;
-                    showHuntFeedback(`YAY! YOU FOUND ${currentTargetColour.name}! 🎉`, true);
-                    speakFriendly(`Yay! Amazing job! You found ${currentTargetColour.name.toLowerCase()}!`);
-
-                    if (huntNextColourTimer) clearTimeout(huntNextColourTimer);
-                    huntNextColourTimer = setTimeout(() => {
-                        if (colourHuntActive) pickNextHuntColour(true);
-                    }, 2400);
-                } else {
-                    playGentleTryAgainSound();
-                    const rect = shutterBtn.getBoundingClientRect();
-                    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'bubbles', 16);
-
-                    customStamp = 'COOL SNAP! ✨';
-                    showHuntFeedback(`Ooh, pretty! Keep looking for ${currentTargetColour.name}! ${currentTargetColour.emoji}`, false);
-                    speakFriendly(`Ooh, nice photo! Let's keep looking for ${currentTargetColour.name.toLowerCase()}.`);
-                }
-            } else {
+                const targetSnap = currentTargetColour;
                 playSnapSound();
-                const rect = shutterBtn.getBoundingClientRect();
-                spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'confetti', 30);
+                showHuntFeedback(`🔍 Looking closely...`, false);
+                showPolaroidCelebration(dataUrl, 'LOOKING... 🔍', null, null, 4500);
+
+                identifySnapWithGemini(rawCanvas, targetSnap.name.toLowerCase())
+                    .then((ai) => {
+                        photoEntry.labelEn = ai.en || '';
+                        photoEntry.labelSr = ai.sr || '';
+
+                        const matched = Boolean(ai.matchesTarget);
+                        if (matched) {
+                            playCelebrationFanfare();
+                            spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 'confetti', 42);
+                            spawnBurst(window.innerWidth * 0.22, window.innerHeight * 0.32, 'confetti', 24);
+                            spawnBurst(window.innerWidth * 0.78, window.innerHeight * 0.32, 'confetti', 24);
+
+                            showHuntFeedback(`🎉 ${ai.sr} (${ai.en})!`, true);
+                            showPolaroidCelebration(dataUrl, `YAY! ${targetSnap.emoji}`, ai.sr, ai.en, 3400);
+                            speakSerbian(ai.sr);
+
+                            if (huntNextColourTimer) clearTimeout(huntNextColourTimer);
+                            huntNextColourTimer = setTimeout(() => {
+                                if (colourHuntActive) pickNextHuntColour(true);
+                            }, 3600);
+                        } else {
+                            playGentleTryAgainSound();
+                            const rect = shutterBtn.getBoundingClientRect();
+                            spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'bubbles', 16);
+
+                            showHuntFeedback(`✨ ${ai.sr} (${ai.en})! Keep looking for ${targetSnap.name} ${targetSnap.emoji}`, false);
+                            showPolaroidCelebration(dataUrl, 'NICE SNAP! ✨', ai.sr, ai.en, 3200);
+                            speakSerbian(ai.sr);
+                        }
+                    })
+                    .catch(() => {
+                        // Offline / API fallback: use generous pixel sampling!
+                        const found = checkColourInsideTarget(rawCanvas, targetSnap.id);
+                        if (found) {
+                            playCelebrationFanfare();
+                            spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 'confetti', 42);
+                            showHuntFeedback(`YAY! YOU FOUND ${targetSnap.name} (${targetSnap.sr})! 🎉`, true);
+                            showPolaroidCelebration(dataUrl, `FOUND ${targetSnap.name}! ${targetSnap.emoji}`, targetSnap.sr, targetSnap.name, 2600);
+                            speakSerbian(targetSnap.sr);
+
+                            if (huntNextColourTimer) clearTimeout(huntNextColourTimer);
+                            huntNextColourTimer = setTimeout(() => {
+                                if (colourHuntActive) pickNextHuntColour(true);
+                            }, 2800);
+                        } else {
+                            playGentleTryAgainSound();
+                            const rect = shutterBtn.getBoundingClientRect();
+                            spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'bubbles', 16);
+                            showHuntFeedback(`Ooh, pretty! Keep looking for ${targetSnap.name} (${targetSnap.sr})! ${targetSnap.emoji}`, false);
+                            showPolaroidCelebration(dataUrl, 'COOL SNAP! ✨', null, null, 2000);
+                            speakFriendly(`Ooh, nice photo! Let's keep looking for ${targetSnap.name.toLowerCase()}.`);
+                        }
+                    });
+                return;
             }
 
-            showPolaroidCelebration(dataUrl, customStamp);
+            // Normal Free-Snap Mode
+            playSnapSound();
+            const rect = shutterBtn.getBoundingClientRect();
+            spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'confetti', 30);
+            showPolaroidCelebration(dataUrl, null, null, null, 1550);
         }
 
-        function showPolaroidCelebration(dataUrl, customStamp = null) {
+        function showPolaroidCelebration(dataUrl, customStamp = null, captionSr = null, captionEn = null, stayMs = 1550) {
             if (polaroidTimer) clearTimeout(polaroidTimer);
 
             polaroidImg.src = dataUrl;
             polaroidStamp.textContent = customStamp || STAMPS[Math.floor(Math.random() * STAMPS.length)];
+
+            if (captionSr || captionEn) {
+                polaroidCaptionSr.textContent = captionSr || '';
+                polaroidCaptionEn.textContent = captionEn || '';
+                polaroidCaption.classList.remove('hidden');
+            } else {
+                polaroidCaption.classList.add('hidden');
+            }
 
             polaroidPopup.classList.remove('hidden', 'polaroid-exit', 'polaroid-enter');
             void polaroidPopup.offsetWidth;
@@ -1614,7 +1707,7 @@
                 setTimeout(() => {
                     polaroidPopup.classList.add('hidden');
                 }, 550);
-            }, 1550);
+            }, stayMs);
         }
 
         // ==========================================
@@ -1637,6 +1730,13 @@
             playPopSound(520);
             activeModalPhotoId = photoId;
             modalImg.src = photo.dataUrl;
+            if (photo.labelSr || photo.labelEn) {
+                modalLabelSr.textContent = photo.labelSr || '';
+                modalLabelEn.textContent = photo.labelEn || '';
+                modalLabelBar.classList.remove('hidden');
+            } else {
+                modalLabelBar.classList.add('hidden');
+            }
             photoModal.classList.remove('hidden');
         }
 
@@ -1724,6 +1824,10 @@
         });
 
         document.getElementById('modal-close-btn').addEventListener('click', closePhotoModal);
+        modalSpeakSrBtn.addEventListener('click', () => {
+            const photo = tempPhotos.find(p => p.id === activeModalPhotoId);
+            if (photo && photo.labelSr) speakSerbian(photo.labelSr);
+        });
         document.getElementById('modal-pop-btn').addEventListener('click', popActivePhoto);
         document.getElementById('modal-puzzle-btn').addEventListener('click', () => {
             const photo = tempPhotos.find(p => p.id === activeModalPhotoId);

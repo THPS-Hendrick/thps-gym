@@ -1053,7 +1053,13 @@
         }
 
         function scatterBookPages() {
-            const catalog = state.bookCatalog.length > 0 ? state.bookCatalog : FALLBACK_BOOK_PAGES;
+            const rawCatalog = state.bookCatalog.length > 0 ? state.bookCatalog : FALLBACK_BOOK_PAGES;
+            // Shuffle a copy of the full catalog so each game picks a fresh random 50 books!
+            const catalog = [...rawCatalog];
+            for (let i = catalog.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [catalog[i], catalog[j]] = [catalog[j], catalog[i]];
+            }
             // Build pool of all 120 non-castle squares, shuffle, and place up to 50 pages on separate squares!
             const coords = [];
             for (let y = 0; y < GRID_SIZE; y++) {

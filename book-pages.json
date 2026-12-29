@@ -348,5 +348,117 @@
     "author": "Louisa May Alcott",
     "quote": "I am not afraid of storms, for I am learning how to sail my ship.",
     "missingWord": "storms"
+  },
+  {
+    "id": 51,
+    "book": "Oh, the Places You'll Go!",
+    "author": "Dr. Seuss",
+    "quote": "You have brains in your head. You have feet in your shoes. You can steer yourself in any direction you choose.",
+    "missingWord": "shoes"
+  },
+  {
+    "id": 52,
+    "book": "The Rainbow Fish",
+    "author": "Marcus Pfister",
+    "quote": "Finally the Rainbow Fish has only one shining scale left. His most prized possessions had been given away, yet he was very happy.",
+    "missingWord": "happy"
+  },
+  {
+    "id": 53,
+    "book": "What Do You Do With an Idea?",
+    "author": "Kobi Yamada",
+    "quote": "It's okay if it's different, and weird, and maybe a little crazy.",
+    "missingWord": "different"
+  },
+  {
+    "id": 54,
+    "book": "Guess How Much I Love You",
+    "author": "Sam McBratney",
+    "quote": "I love you right up to the moon—and back.",
+    "missingWord": "moon"
+  },
+  {
+    "id": 55,
+    "book": "On the Night You Were Born",
+    "author": "Nancy Tillman",
+    "quote": "On the night you were born, the moon smiled with such wonder that the stars peeked in to see you and the night wind whispered, 'Life will never be the same.'",
+    "missingWord": "stars"
+  },
+  {
+    "id": 56,
+    "book": "Pippi Longstocking",
+    "author": "Astrid Lindgren",
+    "quote": "But I am the strongest girl in the world, remember that.",
+    "missingWord": "strongest"
+  },
+  {
+    "id": 57,
+    "book": "The Little Prince",
+    "author": "Antoine de Saint-Exupéry",
+    "quote": "It is only with the heart that one can see rightly; what is essential is invisible to the eye.",
+    "missingWord": "invisible"
+  },
+  {
+    "id": 58,
+    "book": "Where the Wild Things Are",
+    "author": "Maurice Sendak",
+    "quote": "Let the wild rumpus start!",
+    "missingWord": "rumpus"
+  },
+  {
+    "id": 59,
+    "book": "Charlotte's Web",
+    "author": "E.B. White",
+    "quote": "You have been my friend—that in itself is a tremendous thing.",
+    "missingWord": "friend"
+  },
+  {
+    "id": 60,
+    "book": "Where the Sidewalk Ends",
+    "author": "Shel Silverstein",
+    "quote": "Listen to the SHOULDN'TS, the IMPOSSIBLES, the WON'TS, the NEVER HAVES—then listen close to me: anything can happen, child, ANYTHING can be.",
+    "missingWord": "happen"
+  },
+  {
+    "id": 61,
+    "book": "The Little White Bird",
+    "author": "J. M. Barrie",
+    "quote": "The moment you doubt whether you can fly, you cease forever to be able to do it.",
+    "missingWord": "forever"
+  },
+  {
+    "id": 62,
+    "book": "The Twits",
+    "author": "Roald Dahl",
+    "quote": "A person who has good thoughts cannot ever be ugly.",
+    "missingWord": "thoughts"
+  },
+  {
+    "id": 63,
+    "book": "The Voyage of the Dawn Treader",
+    "author": "C.S. Lewis",
+    "quote": "Courage, dear heart.",
+    "missingWord": "courage"
+  },
+  {
+    "id": 64,
+    "book": "James and the Giant Peach",
+    "author": "Roald Dahl",
+    "quote": "Well, maybe it started that way. As a dream, but doesn't everything?",
+    "missingWord": "dream"
+  },
+  {
+    "id": 65,
+    "book": "The Secret Garden",
+    "author": "Frances Hodgson Burnett",
+    "quote": "I shall find out thousands and thousands of things!",
+    "missingWord": "thousands"
+  },
+  {
+    "id": 66,
+    "book": "Frog and Toad Are Friends",
+    "author": "Arnold Lobel",
+    "quote": "They sat there, feeling happy together.",
+    "missingWord": "together"
   }
 ]

@@ -345,7 +345,7 @@
 
         <button id="btn-exit-interior" type="button" class="hidden squish-btn fixed bottom-4 left-1/2 -translate-x-1/2 z-30 px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-2">
             <span>🚪</span>
-            <span>Step Outside</span>
+            <span id="exit-interior-label">Step Outside</span>
         </button>
 
         <!-- Toilet Training Button (Appears after 15 steps in all modes!) -->
@@ -357,7 +357,7 @@
         <!-- Clean Dress Button (Appears in Castle Bedroom if dress is in the wash) -->
         <button id="btn-clean-dress" type="button" class="hidden squish-btn fixed bottom-16 right-4 z-30 px-4 py-2.5 rounded-full bg-gradient-to-r from-pink-400 to-purple-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-1.5 float-gentle">
             <span class="text-xl leading-none">👗</span>
-            <span>Get Clean Dress!</span>
+            <span id="clean-dress-label">Get Clean Dress!</span>
         </button>
     </div>
 
@@ -577,7 +577,7 @@
         <div class="bg-amber-50 rounded-[2rem] border-4 border-amber-400 shadow-2xl p-5 max-w-md w-full text-center flex flex-col items-center gap-3">
             <div id="animal-found-emoji" class="text-6xl float-gentle">🐰</div>
             <div>
-                <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs uppercase tracking-wide">Animal Friend!</span>
+                <span id="animal-found-badge" class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs uppercase tracking-wide">Animal Friend!</span>
                 <h3 id="animal-found-name" class="text-xl sm:text-2xl font-bold text-purple-950 mt-1">Little Rabbit</h3>
             </div>
             <p id="animal-found-desc" class="text-xs sm:text-sm font-semibold text-amber-900">
@@ -735,8 +735,9 @@
             </div>
 
             <div class="bg-white rounded-2xl border-2 border-amber-200 p-3 text-left">
-                <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Translation</div>
+                <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Translation / Prevod</div>
                 <div id="wi-translation" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">princess</div>
+                <div id="wi-loading" class="hidden text-xs font-bold text-emerald-700 mt-1 animate-pulse">✨ Asking Gemini for full Serbian grammar &amp; conjugations...</div>
                 <div id="wi-meta" class="text-xs font-semibold text-purple-700 mt-1"></div>
                 <div id="wi-notes" class="text-xs text-slate-600 mt-1 leading-snug"></div>
             </div>
@@ -838,7 +839,7 @@
             screentimeLocked: false,
 
             // Serbian (Ekavica) Language & Word Inspector State
-            langMode: localStorage.getItem('princessFairyTale_langMode') || 'en', // 'en' | 'sr' | 'both'
+            langMode: localStorage.getItem('princessFairyTale_langMode_v2') || 'both', // 'en' | 'sr' | 'both'
             serbianDict: [],
             serbianLookup: {},
 
@@ -4249,7 +4250,7 @@
                 btnExit.classList.add('hidden');
                 if (btnClean) btnClean.classList.add('hidden');
                 if (!walking && INTERIORS[tile.id]) {
-                    document.getElementById('enter-interior-label').textContent = `Enter ${INTERIORS[tile.id].icon}`;
+                    document.getElementById('enter-interior-label').textContent = `${biText('Enter', 'Uđi')} ${INTERIORS[tile.id].icon}`;
                     btnEnter.classList.remove('hidden');
                 } else {
                     btnEnter.classList.add('hidden');
@@ -5526,7 +5527,7 @@
                 state.interior = interiorId;
                 const info = INTERIORS[interiorId];
                 locIcon.textContent = info.icon;
-                locName.textContent = info.name;
+                locName.textContent = biText(info.name, SR_LOCATION_NAMES[info.name] || info.name);
                 updateDirectionButtons();
                 sceneFade.style.opacity = '0';
                 if (interiorId === 'castle') {
@@ -5750,9 +5751,13 @@
                 const animal = getAnimalById(animalId);
                 pendingAnimalId = animalId;
                 playMagicChime();
+                const aSr = SR_ANIMALS[animal.id] || { name: animal.name, desc: animal.desc };
                 document.getElementById('animal-found-emoji').textContent = animal.emoji;
-                document.getElementById('animal-found-name').textContent = animal.name;
-                document.getElementById('animal-found-desc').textContent = animal.desc;
+                document.getElementById('animal-found-badge').textContent = biText('Animal Friend!', 'Životinjski prijatelj!');
+                document.getElementById('animal-found-name').textContent = biText(animal.name, aSr.name);
+                document.getElementById('animal-found-desc').textContent = biText(animal.desc, aSr.desc);
+                document.getElementById('btn-animal-follow').textContent = `🐾 ${biText('Follow Me!', 'Prati me!')}`;
+                document.getElementById('btn-animal-castle').textContent = `🏰 ${biText('Send to Castle', 'Pošalji u zamak')}`;
                 animalFoundModal.classList.remove('hidden');
             }
         }
@@ -5996,7 +6001,7 @@
                 if (tl.stepsSinceToilet >= 15) {
                     tl.needType = Math.random() < 0.5 ? 'wee' : 'poo';
                     tl.stepsOverdue = 0;
-                    toiletBtnLabel.textContent = tl.needType === 'wee' ? 'Wee Toilet!' : 'Poo Toilet!';
+                    toiletBtnLabel.textContent = tl.needType === 'wee' ? biText('Wee Toilet!', 'Piški mi se!') : biText('Poo Toilet!', 'Kaki mi se!');
                     btnGoToilet.classList.remove('hidden');
                     playUiPop(620);
                     showCharacterSpeech(`🚽 Oh! I have a ${tl.needType} feeling! Tap the Toilet button right away!`, 4000);
@@ -6216,11 +6221,19 @@
             const q = mathsState.questions[mathsState.qIdx];
             if (!q) return;
 
+            const srDirMap = { North: 'Sever', South: 'Jug', East: 'Istok', West: 'Zapad' };
+            const targetSr = SR_LOCATION_NAMES[q.target.name] || q.target.name;
             mathsFriendIcon.textContent = mathsState.friend ? mathsState.friend.icon : '🧚‍♀️';
-            mathsProgressPill.textContent = `Question ${mathsState.qIdx + 1} / ${mathsState.questions.length}`;
-            mathsQuestionTitle.textContent = `How far from HERE to the ${q.target.name}?`;
-            mathsLabelNS.textContent = `${q.nsDir},`;
-            mathsLabelEW.textContent = q.ewDir;
+            mathsProgressPill.textContent = biText(
+                `Question ${mathsState.qIdx + 1} / ${mathsState.questions.length}`,
+                `Pitanje ${mathsState.qIdx + 1} / ${mathsState.questions.length}`
+            );
+            mathsQuestionTitle.textContent = biText(
+                `How far from HERE to the ${q.target.name}?`,
+                `Koliko je daleko od OVDE do: ${targetSr}?`
+            );
+            mathsLabelNS.textContent = `${biText(q.nsDir, srDirMap[q.nsDir])},`;
+            mathsLabelEW.textContent = biText(q.ewDir, srDirMap[q.ewDir]);
 
             mathsSlotNS.textContent = mathsState.placedNS !== null ? String(mathsState.placedNS) : '_';
             mathsSlotNS.className = mathsState.placedNS !== null
@@ -6351,8 +6364,14 @@
         });
 
         // ==========================================
-        // 19. SERBIAN (EKAVICA) TRANSLATION & WORD INSPECTOR ENGINE
+        // 19. SERBIAN (EKAVICA) FULL TRANSLATION & LIVE GEMINI WORD INSPECTOR
         // ==========================================
+        function biText(en, sr) {
+            if (state.langMode === 'sr') return sr;
+            if (state.langMode === 'both') return `${en} / ${sr}`;
+            return en;
+        }
+
         const SR_LOCATION_NAMES = {
             'Royal Castle Courtyard': 'Dvorište Kraljevskog Zamka',
             'Tumbling Well Hill': 'Brdo sa Bunarom',
@@ -6374,30 +6393,152 @@
             'Giant Sand Castle': 'Veliki Zamak od Peska',
             'Ancient Autumn Tree': 'Staro Jesenje Drvo',
             'Giant Snowman': 'Veliki Sneško Belić',
-            'Spooky Cave': 'Tajanstvena Pećina'
+            'Spooky Cave': 'Tajanstvena Pećina',
+            "Princess's Bedroom": 'Princezina Soba',
+            "Peter Rabbit's Burrow": 'Jazbina Zeke Petra',
+            "Three Bears' Cottage": 'Kućica Tri Medveda',
+            "Cinderella's Kitchen": 'Pepeljugina Kuhinja',
+            'Down the Wishing Well': 'U Bunaru Želja',
+            'Firefly Crystal Cavern': 'Kristalna Pećina Svitaca',
+            "Mermaid's Shell Hall": 'Dvorana Školjki Sirene',
+            'Igloo Cocoa Bar': 'Iglo Kakao Bar',
+            "Robin's Treehouse": 'Robinova Kućica na Drvetu'
+        };
+
+        const SR_ANIMALS = {
+            rabbit:   { name: 'Mali Zec',       desc: 'Pufnasti mali zec iz jazbine Zeke Petra!' },
+            squirrel: { name: 'Mala Veverica',  desc: 'Čupava mala veverica iz kućice Tri Medveda!' },
+            mouse:    { name: 'Mali Miš',       desc: 'Pepeljugin prijateljski mali kuhinjski miš!' },
+            frog:     { name: 'Žabica Želja',   desc: 'Vesela zelena žabica iz Bunara Želja!' },
+            dragon:   { name: 'Mali Zmaj',      desc: 'Sićušni prijateljski zmaj iz Kristalne Pećine!' },
+            crab:     { name: 'Morski Rak',     desc: 'Veseli mali rak iz Velikog Zamka od Peska!' },
+            penguin:  { name: 'Mali Pingvin',   desc: 'Slatki mali pingvin iz Iglo Kakao Bara!' },
+            fox:      { name: 'Mala Lisica',    desc: 'Pametna mala lisica iz Robinove kućice na drvetu!' }
         };
 
         const SR_EXACT_PHRASES = {
+            // Core modes & instructions
+            '🥚 Find 4 giant hidden Easter Eggs! Tap 🥚 0/4 anytime for a hint!': '🥚 Pronađi 4 velika uskršnja jaja! Dodirni 🥚 0/4 kad god želiš pomoć!',
+            "🔎 Find the 6 lost items near each friend's home & return them!": '🔎 Pronađi 6 izgubljenih stvari blizu kuća prijatelja i vrati im ih!',
+            '✨ Look right here! Tap the giant Easter Egg! 🥚': '✨ Pogledaj ovde! Dodirni veliko uskršnje jaje! 🥚',
+            '🎉 YAY! You found ALL 4 Easter Eggs! 🥚✨': '🎉 JUPI! Pronašla si SVA 4 uskršnja jaja! 🥚✨',
             'Easter Bunny: "Wait till the sign turns green! 🛑"': 'Uskršnji Zec: "Sačekaj dok znak ne postane zelen! 🛑"',
+            'Easter Bunny: "Hop-hooray! You found every single egg! 🐰🎉"': 'Uskršnji Zec: "Hop-ura! Pronašla si svako jaje! 🐰🎉"',
+
+            // Toilet training
             'Your dress is in the wash. When you have to go toilet, stop and go right away.': 'Tvoja haljina je na pranju. Kada trebaš u toalet, stani i idi odmah.',
             'Oh no! The Princess had an accident! Let us hurry back to the Royal Castle to wash up.': 'O ne! Princeza je imala nezgodu! Požurimo nazad u Kraljevski Zamak da se umijemo.',
             '🚽 Hooray! Great job stopping to go to the toilet right away! ✨': '🚽 Ura! Bravo što si odmah stala da odeš u toalet! ✨',
             '🚽 Hooray! Great job stopping for the toilet! Your clean princess dress is back! 👗✨': '🚽 Ura! Bravo za odlazak u toalet! Tvoja čista haljina je ponovo tu! 👗✨',
-            '👗 Yay! Your clean sparkly princess dress is back on! ✨': '👗 Jupi! Tvoja čista sjajna haljina je ponovo na tebi! ✨',
-            '🥚 Find 4 giant hidden Easter Eggs! Tap 🥚 0/4 anytime for a hint!': '🥚 Pronađi 4 velika uskršnja jaja! Dodirni 🥚 0/4 za pomoć!'
+            '👗 Yay! Your clean sparkly princess dress is back on! ✨': '👗 Jupi! Tvoja čista sjajna princezina haljina je ponovo na tebi! ✨',
+            '🚽 Oh! I have a wee feeling! Tap the Toilet button right away!': '🚽 O! Piški mi se! Dodirni dugme za toalet odmah!',
+            '🚽 Oh! I have a poo feeling! Tap the Toilet button right away!': '🚽 O! Kaki mi se! Dodirni dugme za toalet odmah!',
+
+            // Interiors
+            '🛏️ Welcome to your Royal Bedroom! Tap the Bookshelf 📚 or Pet Cushion 🐾!': '🛏️ Dobro došla u svoju Kraljevsku Sobu! Dodirni Policu za knjige 📚 ili Jastuk za ljubimce 🐾!',
+
+            // Characters (Home & Away)
+            'Jack & Jill: "Whoaaa! Watch out below, Princess! 🪣💦"': 'Džek i Džil: "Vauuu! Pazi dole, princezo! 🪣💦"',
+            'Jack & Jill: "Whoa… we rolled all the way down here! So dizzy! 💫"': 'Džek i Džil: "Uf… otkotrljali smo se skroz dovde! Vrti nam se u glavi! 💫"',
+            'Jack & Jill: "Oh no! We lost our Bucket 🪣 somewhere nearby!"': 'Džek i Džil: "O ne! Izgubili smo našu Kofu 🪣 negde u blizini!"',
+            'Jack & Jill: "YAY! You found our Bucket! Thank you, Princess! 🪣🎉"': 'Džek i Džil: "JUPI! Našla si našu Kofu! Hvala ti, princezo! 🪣🎉"',
+            'Robin Hood: "Bullseye! Welcome to Sherwood Den, Princess! 🎯"': 'Robin Hud: "U centar! Dobro došla u Šervudski Logor, princezo! 🎯"',
+            'Robin Hood: "Shhh! Just sharing shiny gold with the village! 💰😉"': 'Robin Hud: "Pst! Samo delim sjajno zlato sa selom! 💰😉"',
+            'Robin Hood: "My lucky Golden Arrow 🏹 flew off into a nearby square!"': 'Robin Hud: "Moja srećna Zlatna Strela 🏹 je odletela na obližnje polje!"',
+            'Robin Hood: "Bullseye! You found my Golden Arrow! Huzzah! 🏹✨"': 'Robin Hud: "U centar! Našla si moju Zlatnu Strelu! Ura! 🏹✨"',
+            'The 3 Bears: "Off for a morning walk while our porridge cools! 🥣"': 'Tri Medveda: "Idemo u jutarnju šetnju dok nam se kaša hladi! 🥣"',
+            'Baby Bear: "Ooh look, a buzzy honeybee! Yummy honey! 🐝🍯"': 'Mali Meda: "O pogledaj, pčelica zuji! Njam, med! 🐝🍯"',
+            'Baby Bear: "We dropped our yummy Honey Pot 🍯 near our cottage!"': 'Mali Meda: "Ispustili smo našu teglu meda 🍯 blizu naše kućice!"',
+            'The 3 Bears: "Yummy! Our Honey Pot is back! Bear hugs! 🍯🐻💖"': 'Tri Medveda: "Njam! Naša tegla meda je vraćena! Medveđi zagrljaji! 🍯🐻💖"',
+            'Cinderella: "Sweep, sweep! My bluebird friends love to help! 🐦✨"': 'Pepeljuga: "Meti, meti! Moje ptičice prijateljice vole da pomažu! 🐦✨"',
+            'Cinderella: "Shhh—taking a secret twirling dance break! 👠💃"': 'Pepeljuga: "Pst—pravim tajnu pauzu za ples i okretanje! 👠💃"',
+            'Cinderella: "Oh dear! I misplaced my sparkling Glass Slipper 👠 nearby!"': 'Pepeljuga: "O bože! Zaturila sam svoju sjajnu Staklenu Cipelicu 👠 u blizini!"',
+            'Cinderella: "My Glass Slipper! It fits! Thank you, kind Princess! 👠✨"': 'Pepeljuga: "Moja Staklena Cipelica! Odgovara! Hvala ti, dobra princezo! 👠✨"',
+            'Baby Bunting: "Goo-goo! Floating down the sparkly river! 🦆🌊"': 'Beba Banting: "Gu-gu! Plovim niz svetlucavu reku! 🦆🌊"',
+            'Baby Bunting: "Hehe! Look at my frog friend & magic bubbles! 🐸🫧"': 'Beba Banting: "Hehe! Pogledaj moju žabicu i čarobne mehuriće! 🐸🫧"',
+            'Baby Bunting: "Goo-goo! Where did my Milk Bottle 🍼 splash off to?"': 'Beba Banting: "Gu-gu! Gde je otplovila moja Flašica za mleko 🍼?"',
+            'Baby Bunting: "Yay! Yum yum! My Milk Bottle is back! 🍼💖"': 'Beba Banting: "Jupi! Njam njam! Moja Flašica za mleko je tu! 🍼💖"',
+            'Fairy Godmother: "Twinkle, twinkle! Welcome to Starlight Ridge, dear Princess! 🧚✨"': 'Dobra Vila: "Sijaj, sijaj! Dobro došla na Zvezdani Greben, draga princezo! 🧚✨"',
+            'Fairy Godmother: "Bibbidi-bobbidi-boo! Turning a pumpkin into a carriage for Cinderella! 🎃✨"': 'Dobra Vila: "Bibidi-bobidi-bu! Pretvaram bundevu u kočiju za Pepeljugu! 🎃✨"',
+            'Fairy Godmother: "Poof! A fluffy cloud pillow so Jack & Jill land nice and soft! ☁️💫"': 'Dobra Vila: "Puf! Mekani oblačić jastuk da Džek i Džil meko slete! ☁️💫"',
+            'Fairy Godmother: "Wish granted! A giant warm bowl of honey porridge for the 3 Bears! 🥣🍯✨"': 'Dobra Vila: "Želja ispunjena! Velika topla činija kaše sa medom za Tri Medveda! 🥣🍯✨"',
+            'Fairy Godmother: "Granting wishes across the kingdom! ✨"': 'Dobra Vila: "Ispunjavam želje širom kraljevstva! ✨"',
+            'Fairy Godmother: "Oh my! My Starlight Wand 🪄 floated off somewhere near the ridge!"': 'Dobra Vila: "O ne! Moj Čarobni Štapić 🪄 je odleteo negde blizu grebena!"',
+            'Fairy Godmother: "Bibbidi-bobbidi-boo! My Starlight Wand is back! Blessings, Princess! 🪄✨"': 'Dobra Vila: "Bibidi-bobidi-bu! Moj Čarobni Štapić je vraćen! Hvala, princezo! 🪄✨"',
+
+            // Story Quest Intro & Finale
+            'Oh dear, Princess! A grumpy Beast has been roaring and upsetting everyone in the kingdom! They all ran away to the wrong homes and forgot who they are!': 'O draga princezo! Mrzovoljna Zver je rikala i uplašila sve u kraljevstvu! Svi su pobegli u pogrešne kuće i zaboravili ko su!',
+            'Find their 5 lost treasures across the land and give each friend their item to remind them who they are. Once all 5 are home, come back to the Castle to break the spell!': 'Pronađi njihovih 5 izgubljenih blaga širom zemlje i daj svakom prijatelju njegovu stvar da se seti ko je. Kada svih 5 budu kod kuće, vrati se u Zamak da razbiješ čini!',
+            'ROOOOAR! Stay out of my way, Princess! WHOOSH!!': 'RAAAAAR! Skloni mi se s puta, princezo! FUUUŠ!!',
+            'You did it, Princess! All five fairytale friends remembered who they are and are safely back in their homes!': 'Uspela si, princezo! Svih pet bajkovitih prijatelja se setilo ko su i bezbedno su se vratili kućama!',
+            'Grrr... wait a minute! Why do I feel so warm and sparkly inside? Everyone in the kingdom is smiling again!': 'Grrr... čekaj malo! Zašto se osećam tako toplo i sjajno iznutra? Svi u kraljevstvu se ponovo smeju!',
+            'Bibbidi-bobbidi-boo! Kindness and bravery break the spell! Watch closely, Princess!': 'Bibidi-bobidi-bu! Dobrota i hrabrost razbijaju čini! Gledaj pažljivo, princezo!',
+            'Hooray! Thank you, brave Princess! You turned me back into a Prince and saved our whole storybook kingdom!': 'Ura! Hvala ti, hrabra princezo! Vratila si me u Princa i spasila celo naše bajkovito kraljevstvo!'
         };
 
         function translateGamePhraseToSr(text) {
             if (!text) return '';
             if (SR_EXACT_PHRASES[text]) return SR_EXACT_PHRASES[text];
-            // Light word-level fallback for dynamic game lines using our Serbian dictionary
-            return text.replace(/([A-Za-zÀ-ž]+)/gu, (w) => {
-                const entry = state.serbianLookup[w.toLowerCase()];
-                if (entry && entry.sr && w.toLowerCase() !== entry.sr.toLowerCase()) {
-                    return w[0] === w[0].toUpperCase() ? entry.sr[0].toUpperCase() + entry.sr.slice(1) : entry.sr;
-                }
-                return w;
-            });
+
+            // Dynamic templates (clean full Serbian sentences, never mixed half-English!)
+            let m;
+            if ((m = text.match(/^✨ Look! Tap the little (.+?) (\S+) to invite them along or send them to your Castle!$/))) {
+                const aObj = ANIMAL_CATALOG.find(a => a.name === m[1]);
+                const srName = (aObj && SR_ANIMALS[aObj.id]) ? SR_ANIMALS[aObj.id].name : m[1];
+                return `✨ Pogledaj! Dodirni ljubimca (${srName} ${m[2]}) da pođe sa tobom ili ga pošalji u Zamak!`;
+            }
+            if ((m = text.match(/^🐾 Yay! (.+?) (\S+) is following you now!$/))) {
+                const aObj = ANIMAL_CATALOG.find(a => a.name === m[1]);
+                const srName = (aObj && SR_ANIMALS[aObj.id]) ? SR_ANIMALS[aObj.id].name : m[1];
+                return `🐾 Jupi! ${srName} ${m[2]} te sada prati!`;
+            }
+            if ((m = text.match(/^🏰 Sent (.+?) (\S+) to wait for you in the Royal Castle!$/))) {
+                const aObj = ANIMAL_CATALOG.find(a => a.name === m[1]);
+                const srName = (aObj && SR_ANIMALS[aObj.id]) ? SR_ANIMALS[aObj.id].name : m[1];
+                return `🏰 ${srName} ${m[2]} te sada čeka u Kraljevskom Zamku!`;
+            }
+            if ((m = text.match(/^🚽 I really need a (wee|poo)! Stop and tap Toilet! \((\d+) steps? left!\)$/))) {
+                const feel = m[1] === 'wee' ? 'piški' : 'kaki';
+                return `🚽 Mnogo mi se ${feel}! Stani i dodirni Toalet! (Još ${m[2]} koraka!)`;
+            }
+            if ((m = text.match(/^🎉 Hooray! You solved all 3 of (.+?)'s maths puzzles!$/))) {
+                return `🎉 Ura! Rešila si sve 3 matematičke zagonetke prijatelja ${m[1]}!`;
+            }
+            if ((m = text.match(/^(.*) \(Tap (.+?) for a Maths Quiz! 🔢\)$/))) {
+                const baseSr = SR_EXACT_PHRASES[m[1]] || m[1];
+                return `${baseSr} (Dodirni za matematički kviz! 🔢)`;
+            }
+            if ((m = text.match(/^🥚 Ooh! A giant (.+?)! Tap it to collect! ✨$/))) {
+                return `🥚 Vau! Veliko uskršnje jaje! Dodirni ga da ga pokupiš! ✨`;
+            }
+            if ((m = text.match(/^YAY! You found the (.+?)! \((\d+\/\d+)\) 🥚✨$/))) {
+                return `JUPI! Pronašla si uskršnje jaje! (${m[2]}) 🥚✨`;
+            }
+            if ((m = text.match(/^✨ Magic Hint: Try walking (.+?) to find an egg! 🥚$/))) {
+                const dirSr = m[1].replace(/North/g, 'Sever').replace(/South/g, 'Jug').replace(/East/g, 'Istok').replace(/West/g, 'Zapad');
+                return `✨ Čarobni savet: Probaj da ideš na ${dirSr} da pronađeš jaje! 🥚`;
+            }
+            if (text.startsWith('Easter Bunny:')) {
+                return text
+                    .replace('Easter Bunny:', 'Uskršnji Zec:')
+                    .replace('Hop, hop! You\'re super close! Go', 'Hop, hop! Jako si blizu! Idi na')
+                    .replace('I hid a', 'Sakrio sam')
+                    .replace('in the', 'na mestu:')
+                    .replace(/North/g, 'Sever').replace(/South/g, 'Jug').replace(/East/g, 'Istok').replace(/West/g, 'Zapad');
+            }
+            if (text.startsWith('🧚 Bibbidi-bobbidi-boo! Welcome to ')) {
+                return text.replace('Welcome to', 'Dobro došla u').replace('wishes left', 'želja ostalo');
+            }
+
+            return text;
+        }
+
+        const WORD_CACHE_KEY = 'princessFairyTale_wordCache_v1';
+        let liveWordCache = {};
+        try { liveWordCache = JSON.parse(localStorage.getItem(WORD_CACHE_KEY) || '{}'); } catch {}
+
+        function saveLiveWordCache() {
+            try { localStorage.setItem(WORD_CACHE_KEY, JSON.stringify(liveWordCache)); } catch {}
         }
 
         async function loadSerbianDictionary() {
@@ -6438,7 +6579,8 @@
         function renderTappableText(containerEl, text, langCode) {
             if (!containerEl) return;
             containerEl.innerHTML = '';
-            const tokens = String(text || '').split(/([A-Za-zÀ-ž]+)/u);
+            const fullSentence = String(text || '');
+            const tokens = fullSentence.split(/([A-Za-zÀ-ž]+)/u);
             tokens.forEach(tok => {
                 if (/^[A-Za-zÀ-ž]+$/u.test(tok)) {
                     const span = document.createElement('span');
@@ -6446,7 +6588,7 @@
                     span.textContent = tok;
                     span.addEventListener('click', (ev) => {
                         ev.stopPropagation();
-                        openWordInspector(tok, langCode);
+                        openWordInspector(tok, langCode, fullSentence);
                     });
                     containerEl.appendChild(span);
                 } else {
@@ -6458,6 +6600,7 @@
         const wordInspectorModal = document.getElementById('word-inspector-modal');
         const wiGrammarDrawer = document.getElementById('wi-grammar-drawer');
         const wiGrammarArrow = document.getElementById('wi-grammar-arrow');
+        const wiLoading = document.getElementById('wi-loading');
         let activeInspectedWord = { text: '', lang: 'sr' };
 
         function speakWordAudio(text, langCode) {
@@ -6471,37 +6614,33 @@
             } catch {}
         }
 
-        function openWordInspector(clickedWord, sourceLang) {
-            playUiPop(580);
-            const clean = clickedWord.toLowerCase();
-            const entry = state.serbianLookup[clean] || null;
-
-            const srDisplay = entry ? entry.sr : clickedWord;
-            const enDisplay = entry ? entry.en : '(No detailed entry yet)';
+        function renderInspectorEntry(clickedWord, sourceLang, entry) {
+            const srDisplay = entry.sr || clickedWord;
+            const enDisplay = entry.en || '';
             activeInspectedWord = { text: srDisplay, lang: 'sr' };
 
             document.getElementById('wi-word').textContent = sourceLang === 'sr' ? clickedWord : `${clickedWord} → ${srDisplay}`;
-            document.getElementById('wi-pos').textContent = entry ? entry.pos : 'Word';
-            document.getElementById('wi-lemma').textContent = entry ? entry.lemma : clickedWord;
+            document.getElementById('wi-pos').textContent = entry.pos || 'Word';
+            document.getElementById('wi-lemma').textContent = entry.lemma || srDisplay;
             document.getElementById('wi-translation').textContent = sourceLang === 'sr' ? enDisplay : srDisplay;
-            document.getElementById('wi-meta').textContent = entry ? (entry.aspect || (entry.gender ? `Gender: ${entry.gender}` : '')) : '';
-            document.getElementById('wi-notes').textContent = entry ? (entry.notes || '') : 'Tip: Core storybook words, verbs, directions, and nouns have full Serbian grammar tables!';
+            document.getElementById('wi-meta').textContent = entry.aspect || (entry.gender ? `Gender: ${entry.gender}` : '');
+            document.getElementById('wi-notes').textContent = entry.notes || '';
 
             wiGrammarDrawer.innerHTML = '';
-            wiGrammarDrawer.classList.add('hidden');
-            wiGrammarArrow.textContent = '▼';
+            let hasGrammar = false;
 
-            if (entry) {
-                if (entry.conjugation) {
+            if (entry.conjugation) {
+                const tabs = [
+                    { key: 'present', label: 'Prezent' },
+                    { key: 'past', label: 'Perfekat' },
+                    { key: 'future', label: 'Futur I' },
+                    { key: 'imperative', label: 'Imperativ' }
+                ].filter(t => entry.conjugation[t.key] && entry.conjugation[t.key].length);
+
+                if (tabs.length) {
+                    hasGrammar = true;
                     const wrap = document.createElement('div');
                     wrap.className = 'space-y-2';
-                    const tabs = [
-                        { key: 'present', label: 'Prezent' },
-                        { key: 'past', label: 'Perfekat' },
-                        { key: 'future', label: 'Futur I' },
-                        { key: 'imperative', label: 'Imperativ' }
-                    ].filter(t => entry.conjugation[t.key] && entry.conjugation[t.key].length);
-
                     const tabBar = document.createElement('div');
                     tabBar.className = 'flex gap-1 bg-purple-100 p-1 rounded-xl';
                     const tblBox = document.createElement('div');
@@ -6526,32 +6665,89 @@
                     wrap.appendChild(tabBar);
                     wrap.appendChild(tblBox);
                     wiGrammarDrawer.appendChild(wrap);
-                    if (tabs.length) showTense(tabs[0].key);
-                }
-
-                if (entry.declension && entry.declension.length) {
-                    const dDiv = document.createElement('div');
-                    dDiv.innerHTML = `
-                        <div class="text-[11px] font-bold uppercase tracking-wide text-purple-700 mb-1">7-Case Declension (Padeži)</div>
-                        <div class="bg-white rounded-xl border border-amber-200 overflow-hidden text-xs">
-                            <table class="w-full text-left">
-                                <thead class="bg-amber-100 text-amber-900"><tr><th class="px-2 py-1">Case</th><th class="px-2 py-1">Singular</th><th class="px-2 py-1">Plural</th></tr></thead>
-                                <tbody>${entry.declension.map(r => `<tr class="border-t"><td class="px-2 py-1 text-slate-500">${r.caseName}</td><td class="px-2 py-1 font-bold text-purple-950">${r.sg}</td><td class="px-2 py-1 text-slate-700">${r.pl}</td></tr>`).join('')}</tbody>
-                            </table>
-                        </div>`;
-                    wiGrammarDrawer.appendChild(dDiv);
-                }
-
-                if (entry.examples && entry.examples.length) {
-                    const exDiv = document.createElement('div');
-                    exDiv.className = 'space-y-1.5';
-                    exDiv.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wide text-purple-700">Examples</div>` +
-                        entry.examples.map(ex => `<div class="bg-white rounded-xl border border-amber-200 p-2 text-xs"><div class="font-bold text-purple-950">${ex.sr}</div><div class="text-slate-600 italic">${ex.en}</div></div>`).join('');
-                    wiGrammarDrawer.appendChild(exDiv);
+                    showTense(tabs[0].key);
                 }
             }
 
+            if (entry.declension && entry.declension.length) {
+                hasGrammar = true;
+                const dDiv = document.createElement('div');
+                dDiv.innerHTML = `
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-purple-700 mb-1">7-Case Declension (Padeži)</div>
+                    <div class="bg-white rounded-xl border border-amber-200 overflow-hidden text-xs">
+                        <table class="w-full text-left">
+                            <thead class="bg-amber-100 text-amber-900"><tr><th class="px-2 py-1">Case</th><th class="px-2 py-1">Singular</th><th class="px-2 py-1">Plural</th></tr></thead>
+                            <tbody>${entry.declension.map(r => `<tr class="border-t"><td class="px-2 py-1 text-slate-500">${r.caseName}</td><td class="px-2 py-1 font-bold text-purple-950">${r.sg}</td><td class="px-2 py-1 text-slate-700">${r.pl}</td></tr>`).join('')}</tbody>
+                        </table>
+                    </div>`;
+                wiGrammarDrawer.appendChild(dDiv);
+            }
+
+            if (entry.examples && entry.examples.length) {
+                hasGrammar = true;
+                const exDiv = document.createElement('div');
+                exDiv.className = 'space-y-1.5';
+                exDiv.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wide text-purple-700">Examples / Primeri</div>` +
+                    entry.examples.map(ex => `<div class="bg-white rounded-xl border border-amber-200 p-2 text-xs"><div class="font-bold text-purple-950">${ex.sr}</div><div class="text-slate-600 italic">${ex.en}</div></div>`).join('');
+                wiGrammarDrawer.appendChild(exDiv);
+            }
+
+            if (hasGrammar) {
+                wiGrammarDrawer.classList.remove('hidden');
+                wiGrammarArrow.textContent = '▲';
+            } else {
+                wiGrammarDrawer.classList.add('hidden');
+                wiGrammarArrow.textContent = '▼';
+            }
+        }
+
+        async function openWordInspector(clickedWord, sourceLang, sentence = '') {
+            playUiPop(580);
+            const clean = clickedWord.toLowerCase();
+            const cacheKey = `${sourceLang}:${clean}`;
+            const localEntry = liveWordCache[cacheKey] || state.serbianLookup[clean] || null;
+
             wordInspectorModal.classList.remove('hidden');
+            wiLoading.classList.add('hidden');
+
+            if (localEntry) {
+                renderInspectorEntry(clickedWord, sourceLang, localEntry);
+                return;
+            }
+
+            // Live lookup via Vercel Serverless Function (/api/analyze-word)
+            activeInspectedWord = { text: clickedWord, lang: sourceLang };
+            document.getElementById('wi-word').textContent = clickedWord;
+            document.getElementById('wi-pos').textContent = 'Analyzing...';
+            document.getElementById('wi-lemma').textContent = '...';
+            document.getElementById('wi-translation').textContent = '...';
+            document.getElementById('wi-meta').textContent = '';
+            document.getElementById('wi-notes').textContent = '';
+            wiGrammarDrawer.innerHTML = '';
+            wiGrammarDrawer.classList.add('hidden');
+            wiGrammarArrow.textContent = '▼';
+            wiLoading.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/analyze-word', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ word: clickedWord, sentence, sourceLang })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!data || !data.sr) throw new Error('Invalid response');
+                liveWordCache[cacheKey] = data;
+                saveLiveWordCache();
+                wiLoading.classList.add('hidden');
+                renderInspectorEntry(clickedWord, sourceLang, data);
+            } catch (err) {
+                wiLoading.classList.add('hidden');
+                document.getElementById('wi-pos').textContent = 'Word';
+                document.getElementById('wi-lemma').textContent = clickedWord;
+                document.getElementById('wi-translation').textContent = 'Add GEMINI_API_KEY in Vercel to enable live lookups';
+                document.getElementById('wi-notes').textContent = 'Once /api/analyze-word.js and GEMINI_API_KEY are set on Vercel, every tapped word will load full Serbian conjugations and 7-case declensions!';
+            }
         }
 
         document.getElementById('btn-word-speak').addEventListener('click', () => {
@@ -6567,20 +6763,42 @@
             wordInspectorModal.classList.add('hidden');
         });
 
+        function applyStaticUILanguage() {
+            const exitLbl = document.getElementById('exit-interior-label');
+            if (exitLbl) exitLbl.textContent = biText('Step Outside', 'Izađi napolje');
+            const cleanLbl = document.getElementById('clean-dress-label');
+            if (cleanLbl) cleanLbl.textContent = biText('Get Clean Dress!', 'Čista haljina!');
+            if (state.toilet && state.toilet.needType) {
+                toiletBtnLabel.textContent = state.toilet.needType === 'wee'
+                    ? biText('Wee Toilet!', 'Piški mi se!')
+                    : biText('Poo Toilet!', 'Kaki mi se!');
+            }
+            updateDirectionButtons();
+        }
+
         function updateLangToggleUI() {
             const lbl = document.getElementById('lang-mode-label');
             if (!lbl) return;
             lbl.textContent = state.langMode === 'en' ? '🇬🇧 EN' : (state.langMode === 'sr' ? '🇷🇸 SR' : '🇬🇧+🇷🇸');
-            updateLocationRibbon();
+            if (state.interior && INTERIORS[state.interior]) {
+                const info = INTERIORS[state.interior];
+                locName.textContent = biText(info.name, SR_LOCATION_NAMES[info.name] || info.name);
+            } else {
+                updateLocationRibbon();
+            }
+            applyStaticUILanguage();
             if (activeReaderPage && !pageReaderModal.classList.contains('hidden')) {
                 openBookPageReader(activeReaderPage);
+            }
+            if (mathsQuizModal && !mathsQuizModal.classList.contains('hidden')) {
+                renderMathsQuizUI();
             }
         }
 
         document.getElementById('btn-lang-mode').addEventListener('click', () => {
             playUiPop(600);
             state.langMode = state.langMode === 'en' ? 'sr' : (state.langMode === 'sr' ? 'both' : 'en');
-            try { localStorage.setItem('princessFairyTale_langMode', state.langMode); } catch {}
+            try { localStorage.setItem('princessFairyTale_langMode_v2', state.langMode); } catch {}
             updateLangToggleUI();
         });
 

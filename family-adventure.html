@@ -126,10 +126,15 @@
         <canvas id="world-canvas" class="block w-full h-full cursor-pointer"></canvas>
         <div id="scene-fade" class="fixed inset-0 bg-indigo-950 pointer-events-none opacity-0 z-20"></div>
 
-        <!-- Speech Banner (Tappable Words!) -->
-        <div id="char-speech" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-30 max-w-[86vw] bg-white px-4 py-2.5 rounded-3xl border-4 border-amber-400 shadow-2xl text-center pointer-events-auto">
-            <div id="char-speech-text" class="text-sm sm:text-base font-bold text-slate-900"></div>
-            <div id="char-speech-sub" class="hidden text-xs font-semibold text-purple-700 italic mt-0.5 border-t border-amber-200 pt-0.5"></div>
+        <!-- Speech Banner (Tappable Words — Stays Open Until Done!) -->
+        <div id="char-speech" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-30 w-[90vw] max-w-lg bg-white px-4 py-3 rounded-3xl border-4 border-amber-400 shadow-2xl text-center pointer-events-auto flex flex-col items-center gap-2">
+            <div class="w-full">
+                <div id="char-speech-text" class="text-sm sm:text-base font-bold text-slate-900 leading-snug"></div>
+                <div id="char-speech-sub" class="hidden text-xs sm:text-sm font-semibold text-purple-700 italic mt-1 border-t border-amber-200 pt-1 leading-snug"></div>
+            </div>
+            <button id="btn-speech-done" type="button" class="squish-btn px-5 py-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold text-xs sm:text-sm border-2 border-white shadow-md">
+                ✓ Done / Gotovo
+            </button>
         </div>
 
         <!-- Top Controls -->
@@ -347,7 +352,7 @@
         //   - City Zone (middle): Nanna & Poppa's Apartment (5,6), Bus Station (4,6), Adelaide Airport (6,6)
         // Ocean Barrier: y = 4 (cannot walk across!)
         // Overseas (North, y = 0..3):
-        //   - Sweden Zone (top-left, x=0..3): Sasha & Salena's Cottage (1,1), Sweden Airport (2,2)
+        //   - Sweden Zone (top-left, x=0..3): Sasha & Selena's Cottage (1,1), Sweden Airport (2,2)
         //   - Belgrade Zone (top-centre, x=4..6): Knez Mihailova Cafés & Shops (5,1), Belgrade Airport (5,3)
         //   - Valjevo Village Zone (top-right, x=7..10): Valjevo Village Square & Farm (9,1), Valjevo Airstrip (8,2)
 
@@ -358,7 +363,7 @@
             '5,6': { id: 'nanna_poppa',     zone: 'city',      name: "Nanna & Poppa's Apt",    nameSr: 'Stan Nane i Pope',        icon: '🏢', region: 'australia' },
             '4,6': { id: 'bus_station',     zone: 'city',      name: 'City Bus Station',       nameSr: 'Autobuska Stanica',       icon: '🚌', region: 'australia', transport: 'bus' },
             '6,6': { id: 'adelaide_air',    zone: 'city',      name: 'Adelaide Airport',       nameSr: 'Aerodrom Adelajd',        icon: '✈️', region: 'australia', transport: 'airport' },
-            '1,1': { id: 'sweden_cottage',  zone: 'sweden',    name: "Sasha & Salena's Cottage", nameSr: 'Švedska Kućica (Saša i Salena)', icon: '❄️', region: 'overseas' },
+            '1,1': { id: 'sweden_cottage',  zone: 'sweden',    name: "Sasha & Selena's Cottage", nameSr: 'Švedska Kućica (Saša i Selena)', icon: '❄️', region: 'overseas' },
             '2,2': { id: 'sweden_air',      zone: 'sweden',    name: 'Sweden Airport',         nameSr: 'Švedski Aerodrom',        icon: '✈️', region: 'overseas', transport: 'airport' },
             '5,1': { id: 'belgrade_center', zone: 'belgrade',  name: 'Belgrade Cafés & Shops', nameSr: 'Beograd — Kafići i Radnje', icon: '☕', region: 'overseas' },
             '5,3': { id: 'belgrade_air',    zone: 'belgrade',  name: 'Belgrade Airport',       nameSr: 'Aerodrom Beograd',        icon: '✈️', region: 'overseas', transport: 'airport' },
@@ -405,8 +410,8 @@
                     { id: 'daddy', name: 'Daddy', emoji: '👨', x: 0.24, y: 0.65, shirt: '#2563eb', hair: '#451a03',
                       en: 'Daddy: "Hi sweetheart! Where should we travel today? Let\'s visit Deda & Baba or catch the bus!"',
                       sr: 'Tata: "Ćao dušo! Gde ćemo danas da putujemo? Hajde da posetimo Dedu i Babu ili idemo na autobus!"' },
-                    { id: 'mummy', name: 'Mummy', emoji: '👩', x: 0.38, y: 0.66, shirt: '#a855f7', hair: '#78350f',
-                      en: 'Mummy: "Love you! Don\'t forget your jumper if you fly to snowy Sweden!"',
+                    { id: 'mama', name: 'Mama', emoji: '👩', x: 0.38, y: 0.66, shirt: '#a855f7', hair: '#78350f',
+                      en: 'Mama: "Love you! Don\'t forget your jumper if you fly to snowy Sweden!"',
                       sr: 'Mama: "Volim te! Ne zaboravi džemper ako letiš u snežnu Švedsku!"' },
                     { id: otherSisterKey, name: otherSisterName, isSister: otherSisterKey, x: 0.74, y: 0.68,
                       en: `${otherSisterName}: "Hey sister! Let's play together and learn Serbian words!"`,
@@ -451,15 +456,15 @@
                     { id: 'sasha', name: 'Uncle Sasha', emoji: '👨', x: 0.16, y: 0.64, shirt: '#1e40af', hair: '#451a03',
                       en: 'Uncle Sasha: "Welcome to snowy Sweden! Ready to build a snowman?"',
                       sr: 'Ujka Saša: "Dobro došla u snežnu Švedsku! Jesi li spremna da pravimo Sneška?"' },
-                    { id: 'salena', name: 'Aunty Salena', emoji: '👩', x: 0.29, y: 0.65, shirt: '#dc2626', hair: '#f59e0b',
-                      en: 'Aunty Salena: "So happy you flew all the way here! Come inside for warm hot chocolate!"',
-                      sr: 'Tetka Salena: "Tako nam je drago što si doletela! Uđi na toplu čokoladu!"' },
+                    { id: 'selena', name: 'Aunty Selena', emoji: '👩', x: 0.29, y: 0.65, shirt: '#dc2626', hair: '#f59e0b',
+                      en: 'Aunty Selena: "So happy you flew all the way here! Come inside for warm hot chocolate!"',
+                      sr: 'Tetka Selena: "Tako nam je drago što si doletela! Uđi na toplu čokoladu!"' },
                     { id: 'anjabelle', name: 'Anjabelle', emoji: '👧', x: 0.66, y: 0.64, shirt: '#a855f7', hair: '#f59e0b', isKid: true,
                       en: 'Anjabelle: "Yay, cousins! Let\'s play in the Swedish forest!"',
                       sr: 'Anjabel: "Jupi, sestre! Hajde da se igramo u švedskoj šumi!"' },
-                    { id: 'mavrik', name: 'Mavrik', emoji: '👦', x: 0.76, y: 0.66, shirt: '#16a34a', hair: '#78350f', isKid: true,
-                      en: 'Mavrik: "Look how deep the snow is! Want to throw snowballs?"',
-                      sr: 'Mavrik: "Pogledaj koliko je dubok sneg! Hoćeš da se grudvamo?"' },
+                    { id: 'maverick', name: 'Maverick', emoji: '👦', x: 0.76, y: 0.66, shirt: '#16a34a', hair: '#78350f', isKid: true,
+                      en: 'Maverick: "Look how deep the snow is! Want to throw snowballs?"',
+                      sr: 'Maverick: "Pogledaj koliko je dubok sneg! Hoćeš da se grudvamo?"' },
                     { id: 'cleo', name: 'Cleo', emoji: '👧', x: 0.85, y: 0.65, shirt: '#ec4899', hair: '#92400e', isKid: true,
                       en: 'Cleo: "Hi! Come see our cozy cottage!"',
                       sr: 'Kleo: "Ćao! Dođi da vidiš našu toplu kućicu!"' },
@@ -555,10 +560,11 @@
         const charSpeechEl = document.getElementById('char-speech');
         const charSpeechText = document.getElementById('char-speech-text');
         const charSpeechSub = document.getElementById('char-speech-sub');
-        let speechTimer = null;
+        const btnSpeechDone = document.getElementById('btn-speech-done');
+        let activeSpeech = null;
 
-        function showSpeech(en, sr, ms = 4800) {
-            clearTimeout(speechTimer);
+        function showSpeech(en, sr) {
+            activeSpeech = { en, sr };
             if (state.langMode === 'sr') {
                 renderTappableText(charSpeechText, sr, 'sr');
                 charSpeechSub.classList.add('hidden');
@@ -570,11 +576,18 @@
                 renderTappableText(charSpeechText, en, 'en');
                 charSpeechSub.classList.add('hidden');
             }
+            btnSpeechDone.textContent = `✓ ${biText('Done Reading', 'Gotovo')}`;
             charSpeechEl.classList.remove('hidden', 'speech-pop');
             void charSpeechEl.offsetWidth;
             charSpeechEl.classList.add('speech-pop');
-            speechTimer = setTimeout(() => charSpeechEl.classList.add('hidden'), ms);
         }
+
+        btnSpeechDone.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            playUiPop(460);
+            activeSpeech = null;
+            charSpeechEl.classList.add('hidden');
+        });
 
         const WORD_CACHE_KEY = 'princessFairyTale_wordCache_v1';
         let liveWordCache = {};
@@ -1327,6 +1340,9 @@
             try { localStorage.setItem('familyWorld_langMode_v1', state.langMode); } catch {}
             document.getElementById('lang-mode-label').textContent = state.langMode === 'en' ? '🇬🇧 EN' : (state.langMode === 'sr' ? '🇷🇸 SR' : '🇬🇧+🇷🇸');
             updateUI();
+            if (activeSpeech && !charSpeechEl.classList.contains('hidden')) {
+                showSpeech(activeSpeech.en, activeSpeech.sr);
+            }
         });
         document.getElementById('btn-map').addEventListener('click', () => { playUiPop(520); renderFullMap(); document.getElementById('map-modal').classList.remove('hidden'); });
         document.getElementById('btn-map-close').addEventListener('click', () => document.getElementById('map-modal').classList.add('hidden'));

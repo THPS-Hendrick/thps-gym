@@ -179,6 +179,11 @@
                 <span class="text-lg leading-none">🧩</span>
                 <span>Puzzle</span>
             </button>
+            <!-- Serbian Mode Toggle -->
+            <button id="serbian-toggle-btn" aria-label="Toggle Serbian Photo Mode" class="squish-btn h-11 px-2.5 sm:px-3 rounded-full bg-white/90 backdrop-blur-md shadow-lg border-4 border-emerald-300 flex items-center justify-center gap-1 text-purple-700 font-bold text-xs sm:text-sm">
+                <span class="text-lg leading-none">🇷🇸</span>
+                <span>Srpski</span>
+            </button>
             <!-- Discreet Parent Mute Button -->
             <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/85 backdrop-blur-md shadow-md border-2 border-purple-200 flex items-center justify-center text-lg sm:text-xl text-purple-700">
                 🔊
@@ -209,6 +214,14 @@
         <div class="flex items-center gap-2 bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-2xl border-4 border-sky-300">
             <span class="text-2xl leading-none">🧩</span>
             <span class="text-base sm:text-lg font-bold text-purple-800">Snap a photo to make a jigsaw!</span>
+        </div>
+    </div>
+
+    <!-- 2B-SR. SERBIAN MODE PROMPT BANNER -->
+    <div id="serbian-mode-banner" class="hidden absolute top-[82px] left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <div class="flex items-center gap-2 bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-2xl border-4 border-emerald-300">
+            <span class="text-2xl leading-none">🇷🇸</span>
+            <span class="text-base sm:text-lg font-bold text-purple-800">Snap anything to learn it in Serbian!</span>
         </div>
     </div>
 
@@ -278,6 +291,34 @@
             <button id="scene-btn" class="squish-btn flex flex-col items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-500 border-4 border-white shadow-xl text-white">
                 <span id="scene-icon" class="text-2xl leading-none">🦄</span>
                 <span id="scene-label" class="text-[10px] font-bold tracking-wide mt-0.5">Meadow</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4B. SERBIAN SNAP LEARNING CARD MODAL (STAYS ON SCREEN UNTIL CLICKED) -->
+    <div id="serbian-result-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/80 backdrop-blur-md flex flex-col items-center justify-center p-4">
+        <div class="relative w-full max-w-sm bg-white p-4 rounded-[2.2rem] shadow-2xl border-4 border-emerald-400 flex flex-col items-center gap-3">
+            <div class="w-full aspect-[4/5] max-h-[44dvh] rounded-3xl overflow-hidden bg-purple-100 shadow-inner">
+                <img id="sr-modal-img" src="" alt="Serbian Snap" class="w-full h-full object-cover">
+            </div>
+
+            <div class="w-full bg-amber-50 border-3 border-amber-300 rounded-2xl p-3 text-center flex flex-col items-center gap-1">
+                <div id="sr-modal-loading" class="hidden text-base font-bold text-emerald-700 animate-pulse py-2">
+                    🔍 Looking closely...
+                </div>
+                <div id="sr-modal-content" class="w-full flex items-center justify-between gap-2">
+                    <div class="text-left min-w-0 flex-1">
+                        <div id="sr-modal-sr" class="text-2xl sm:text-3xl font-bold text-purple-950 leading-tight break-words"></div>
+                        <div id="sr-modal-en" class="text-sm sm:text-base font-semibold text-amber-800 mt-0.5 break-words"></div>
+                    </div>
+                    <button id="sr-modal-speak-btn" type="button" aria-label="Listen in Serbian" class="squish-btn w-12 h-12 rounded-full bg-emerald-100 border-3 border-emerald-400 text-emerald-800 flex items-center justify-center text-2xl flex-shrink-0 shadow">
+                        🔊
+                    </button>
+                </div>
+            </div>
+
+            <button id="sr-modal-done-btn" type="button" class="squish-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-500 to-sky-500 text-white font-bold text-lg border-4 border-white shadow-xl">
+                Done Reading • Next Photo 📸
             </button>
         </div>
     </div>
@@ -391,6 +432,10 @@
         let huntFeedbackTimer = null;
         let huntNextColourTimer = null;
 
+        // Serbian Mode State
+        let serbianModeActive = false;
+        let activeSerbianPhrase = '';
+
         // Jigsaw Puzzle State
         let puzzleModeActive = false;
         let puzzleGridSize = 4; // Default 4x4 (16 pieces)
@@ -466,6 +511,18 @@
         const huntSkipBtn = document.getElementById('hunt-skip-btn');
         const huntFeedback = document.getElementById('hunt-feedback');
         const huntFeedbackInner = document.getElementById('hunt-feedback-inner');
+
+        // Serbian Mode DOM Elements
+        const serbianToggleBtn = document.getElementById('serbian-toggle-btn');
+        const serbianModeBanner = document.getElementById('serbian-mode-banner');
+        const serbianResultModal = document.getElementById('serbian-result-modal');
+        const srModalImg = document.getElementById('sr-modal-img');
+        const srModalLoading = document.getElementById('sr-modal-loading');
+        const srModalContent = document.getElementById('sr-modal-content');
+        const srModalSr = document.getElementById('sr-modal-sr');
+        const srModalEn = document.getElementById('sr-modal-en');
+        const srModalSpeakBtn = document.getElementById('sr-modal-speak-btn');
+        const srModalDoneBtn = document.getElementById('sr-modal-done-btn');
 
         // Puzzle DOM Elements
         const puzzleToggleBtn = document.getElementById('puzzle-toggle-btn');
@@ -760,6 +817,7 @@
             colourHuntActive = active;
             if (active) {
                 setPuzzleModeActive(false);
+                setSerbianModeActive(false);
                 huntToggleBtn.classList.remove('bg-white/90', 'text-purple-700', 'border-amber-300');
                 huntToggleBtn.classList.add('bg-gradient-to-r', 'from-amber-400', 'to-pink-500', 'text-white', 'border-white');
                 huntBanner.classList.remove('hidden');
@@ -792,10 +850,27 @@
         // ==========================================
         // 4. TRUE JIGSAW PUZZLE ENGINE (9 / 16 / 25 PIECES)
         // ==========================================
+        function setSerbianModeActive(active) {
+            serbianModeActive = active;
+            if (active) {
+                setColourHuntActive(false);
+                setPuzzleModeActive(false);
+                serbianToggleBtn.classList.remove('bg-white/90', 'text-purple-700', 'border-emerald-300');
+                serbianToggleBtn.classList.add('bg-gradient-to-r', 'from-emerald-400', 'to-teal-500', 'text-white', 'border-white');
+                serbianModeBanner.classList.remove('hidden');
+                speakFriendly('Serbian mode! Snap a photo of anything to learn its name in Serbian!');
+            } else {
+                serbianToggleBtn.classList.add('bg-white/90', 'text-purple-700', 'border-emerald-300');
+                serbianToggleBtn.classList.remove('bg-gradient-to-r', 'from-emerald-400', 'to-teal-500', 'text-white', 'border-white');
+                serbianModeBanner.classList.add('hidden');
+            }
+        }
+
         function setPuzzleModeActive(active) {
             puzzleModeActive = active;
             if (active) {
                 setColourHuntActive(false);
+                setSerbianModeActive(false);
                 puzzleToggleBtn.classList.remove('bg-white/90', 'text-purple-700', 'border-sky-300');
                 puzzleToggleBtn.classList.add('bg-gradient-to-r', 'from-sky-400', 'to-indigo-500', 'text-white', 'border-white');
                 puzzleModeBanner.classList.remove('hidden');
@@ -1613,66 +1688,64 @@
                 return;
             }
 
-            // Colour Hunt Mode: Use Gemini Vision to identify Object + Colour in Serbian & English!
-            if (colourHuntActive && currentTargetColour) {
-                const targetSnap = currentTargetColour;
+            // Serbian Mode: Call Gemini Vision & keep photo + words on screen until user clicks Done!
+            if (serbianModeActive) {
                 playSnapSound();
-                showHuntFeedback(`🔍 Looking closely...`, false);
-                showPolaroidCelebration(dataUrl, 'LOOKING... 🔍', null, null, 4500);
+                activeSerbianPhrase = '';
+                srModalImg.src = dataUrl;
+                srModalLoading.classList.remove('hidden');
+                srModalContent.classList.add('hidden');
+                serbianResultModal.classList.remove('hidden');
 
-                identifySnapWithGemini(rawCanvas, targetSnap.name.toLowerCase())
+                identifySnapWithGemini(rawCanvas, '')
                     .then((ai) => {
                         photoEntry.labelEn = ai.en || '';
                         photoEntry.labelSr = ai.sr || '';
+                        activeSerbianPhrase = ai.sr || '';
 
-                        const matched = Boolean(ai.matchesTarget);
-                        if (matched) {
-                            playCelebrationFanfare();
-                            spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 'confetti', 42);
-                            spawnBurst(window.innerWidth * 0.22, window.innerHeight * 0.32, 'confetti', 24);
-                            spawnBurst(window.innerWidth * 0.78, window.innerHeight * 0.32, 'confetti', 24);
-
-                            showHuntFeedback(`🎉 ${ai.sr} (${ai.en})!`, true);
-                            showPolaroidCelebration(dataUrl, `YAY! ${targetSnap.emoji}`, ai.sr, ai.en, 3400);
-                            speakSerbian(ai.sr);
-
-                            if (huntNextColourTimer) clearTimeout(huntNextColourTimer);
-                            huntNextColourTimer = setTimeout(() => {
-                                if (colourHuntActive) pickNextHuntColour(true);
-                            }, 3600);
-                        } else {
-                            playGentleTryAgainSound();
-                            const rect = shutterBtn.getBoundingClientRect();
-                            spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'bubbles', 16);
-
-                            showHuntFeedback(`✨ ${ai.sr} (${ai.en})! Keep looking for ${targetSnap.name} ${targetSnap.emoji}`, false);
-                            showPolaroidCelebration(dataUrl, 'NICE SNAP! ✨', ai.sr, ai.en, 3200);
-                            speakSerbian(ai.sr);
-                        }
+                        srModalSr.textContent = ai.sr || '';
+                        srModalEn.textContent = ai.en || '';
+                        srModalLoading.classList.add('hidden');
+                        srModalContent.classList.remove('hidden');
+                        playCelebrationFanfare();
+                        speakSerbian(ai.sr);
                     })
                     .catch(() => {
-                        // Offline / API fallback: use generous pixel sampling!
-                        const found = checkColourInsideTarget(rawCanvas, targetSnap.id);
-                        if (found) {
-                            playCelebrationFanfare();
-                            spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 'confetti', 42);
-                            showHuntFeedback(`YAY! YOU FOUND ${targetSnap.name} (${targetSnap.sr})! 🎉`, true);
-                            showPolaroidCelebration(dataUrl, `FOUND ${targetSnap.name}! ${targetSnap.emoji}`, targetSnap.sr, targetSnap.name, 2600);
-                            speakSerbian(targetSnap.sr);
-
-                            if (huntNextColourTimer) clearTimeout(huntNextColourTimer);
-                            huntNextColourTimer = setTimeout(() => {
-                                if (colourHuntActive) pickNextHuntColour(true);
-                            }, 2800);
-                        } else {
-                            playGentleTryAgainSound();
-                            const rect = shutterBtn.getBoundingClientRect();
-                            spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'bubbles', 16);
-                            showHuntFeedback(`Ooh, pretty! Keep looking for ${targetSnap.name} (${targetSnap.sr})! ${targetSnap.emoji}`, false);
-                            showPolaroidCelebration(dataUrl, 'COOL SNAP! ✨', null, null, 2000);
-                            speakFriendly(`Ooh, nice photo! Let's keep looking for ${targetSnap.name.toLowerCase()}.`);
-                        }
+                        srModalSr.textContent = 'Hmm, probaj ponovo!';
+                        srModalEn.textContent = 'Could not identify object right now.';
+                        srModalLoading.classList.add('hidden');
+                        srModalContent.classList.remove('hidden');
+                        playGentleTryAgainSound();
                     });
+                return;
+            }
+
+            // Colour Hunt Mode: Speedy, AI-free instant colour confirmation!
+            if (colourHuntActive && currentTargetColour) {
+                const found = checkColourInsideTarget(rawCanvas, currentTargetColour.id);
+                if (found) {
+                    playCelebrationFanfare();
+                    spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 'confetti', 42);
+                    spawnBurst(window.innerWidth * 0.22, window.innerHeight * 0.32, 'confetti', 24);
+                    spawnBurst(window.innerWidth * 0.78, window.innerHeight * 0.32, 'confetti', 24);
+
+                    showHuntFeedback(`YAY! YOU FOUND ${currentTargetColour.name} (${currentTargetColour.sr})! 🎉`, true);
+                    showPolaroidCelebration(dataUrl, `FOUND ${currentTargetColour.name}! ${currentTargetColour.emoji}`, currentTargetColour.sr, currentTargetColour.name, 2000);
+                    speakFriendly(`Yay! Amazing job! You found ${currentTargetColour.name.toLowerCase()}!`);
+
+                    if (huntNextColourTimer) clearTimeout(huntNextColourTimer);
+                    huntNextColourTimer = setTimeout(() => {
+                        if (colourHuntActive) pickNextHuntColour(true);
+                    }, 2400);
+                } else {
+                    playGentleTryAgainSound();
+                    const rect = shutterBtn.getBoundingClientRect();
+                    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'bubbles', 16);
+
+                    showHuntFeedback(`Ooh, pretty! Keep looking for ${currentTargetColour.name} (${currentTargetColour.sr})! ${currentTargetColour.emoji}`, false);
+                    showPolaroidCelebration(dataUrl, 'COOL SNAP! ✨', null, null, 1550);
+                    speakFriendly(`Ooh, nice photo! Let's keep looking for ${currentTargetColour.name.toLowerCase()}.`);
+                }
                 return;
             }
 
@@ -1769,6 +1842,20 @@
         puzzleToggleBtn.addEventListener('click', () => {
             playPopSound(puzzleModeActive ? 380 : 560);
             setPuzzleModeActive(!puzzleModeActive);
+        });
+
+        serbianToggleBtn.addEventListener('click', () => {
+            playPopSound(serbianModeActive ? 380 : 560);
+            setSerbianModeActive(!serbianModeActive);
+        });
+
+        srModalSpeakBtn.addEventListener('click', () => {
+            if (activeSerbianPhrase) speakSerbian(activeSerbianPhrase);
+        });
+
+        srModalDoneBtn.addEventListener('click', () => {
+            playPopSound(480);
+            serbianResultModal.classList.add('hidden');
         });
 
         huntSkipBtn.addEventListener('click', () => {

@@ -4,461 +4,527 @@
     "book": "Alice's Adventures in Wonderland",
     "author": "Lewis Carroll",
     "quote": "Why, sometimes I've believed as many as six impossible things before breakfast.",
-    "missingWord": "breakfast"
+    "missingWord": "breakfast",
+    "quoteSr": "Pa, ponekad sam verovala u čak šest nemogućih stvari pre doručka."
   },
   {
     "id": 2,
     "book": "Alice's Adventures in Wonderland",
     "author": "Lewis Carroll",
     "quote": "Begin at the beginning, and go on till you come to the end: then stop.",
-    "missingWord": "beginning"
+    "missingWord": "beginning",
+    "quoteSr": "Počni od početka i idi sve dok ne dođeš do kraja: onda stani."
   },
   {
     "id": 3,
     "book": "Alice's Adventures in Wonderland",
     "author": "Lewis Carroll",
     "quote": "Curiouser and curiouser!",
-    "missingWord": "curiouser"
+    "missingWord": "curiouser",
+    "quoteSr": "Sve čudnije i čudnije!"
   },
   {
     "id": 4,
     "book": "Alice's Adventures in Wonderland",
     "author": "Lewis Carroll",
     "quote": "It's no use going back to yesterday, because I was a different person then.",
-    "missingWord": "yesterday"
+    "missingWord": "yesterday",
+    "quoteSr": "Nema svrhe vraćati se u juče, jer sam tada bila druga osoba."
   },
   {
     "id": 5,
     "book": "Through the Looking-Glass",
     "author": "Lewis Carroll",
     "quote": "Now, here, you see, it takes all the running you can do, to keep in the same place.",
-    "missingWord": "running"
+    "missingWord": "running",
+    "quoteSr": "Eto, ovde, vidiš, moraš da trčiš koliko god možeš da bi ostala na istom mestu."
   },
   {
     "id": 6,
     "book": "Peter Pan",
     "author": "J. M. Barrie",
     "quote": "Second to the right, and straight on till morning.",
-    "missingWord": "morning"
+    "missingWord": "morning",
+    "quoteSr": "Druga zvezda zdesna, pa pravo sve do jutra."
   },
   {
     "id": 7,
     "book": "Peter Pan",
     "author": "J. M. Barrie",
     "quote": "All the world is made of faith, and trust, and pixie dust.",
-    "missingWord": "trust"
+    "missingWord": "trust",
+    "quoteSr": "Ceo svet je napravljen od vere, poverenja i vilinske prašine."
   },
   {
     "id": 8,
     "book": "Peter Pan",
     "author": "J. M. Barrie",
     "quote": "Dreams do come true, if only we wish hard enough.",
-    "missingWord": "dreams"
+    "missingWord": "dreams",
+    "quoteSr": "Snovi se ostvaruju, samo ako dovoljno snažno želimo."
   },
   {
     "id": 9,
     "book": "Peter Pan",
     "author": "J. M. Barrie",
     "quote": "Every time a child says, 'I don't believe in fairies,' there is a fairy somewhere that falls down.",
-    "missingWord": "fairies"
+    "missingWord": "fairies",
+    "quoteSr": "Svaki put kada dete kaže: 'Ne verujem u vile', negde jedna vila padne."
   },
   {
     "id": 10,
     "book": "Winnie-the-Pooh",
     "author": "A. A. Milne",
     "quote": "You can't stay in your corner of the Forest waiting for others to come to you. You have to go to them sometimes.",
-    "missingWord": "forest"
+    "missingWord": "forest",
+    "quoteSr": "Ne možeš ostati u svom uglu šume čekajući da drugi dođu tebi. Ponekad moraš ti da odeš njima."
   },
   {
     "id": 11,
     "book": "Winnie-the-Pooh",
     "author": "A. A. Milne",
     "quote": "A little consideration, a little thought for others, makes all the difference.",
-    "missingWord": "difference"
+    "missingWord": "difference",
+    "quoteSr": "Malo obzira, malo brige za druge, čini svu razliku."
   },
   {
     "id": 12,
     "book": "Winnie-the-Pooh",
     "author": "A. A. Milne",
     "quote": "Rivers know this: there is no hurry. We shall get there some day.",
-    "missingWord": "rivers"
+    "missingWord": "rivers",
+    "quoteSr": "Reke to znaju: nema žurbe. Stići ćemo tamo jednog dana."
   },
   {
     "id": 13,
     "book": "Winnie-the-Pooh",
     "author": "A. A. Milne",
     "quote": "It is more fun to talk with someone who doesn't use long, difficult words, but rather short, easy words like 'What about lunch?'",
-    "missingWord": "lunch"
+    "missingWord": "lunch",
+    "quoteSr": "Zabavnije je razgovarati sa nekim ko ne koristi duge, teške reči, već kratke, lake reči kao: 'Šta kažeš za ručak?'"
   },
   {
     "id": 14,
     "book": "The Wonderful Wizard of Oz",
     "author": "L. Frank Baum",
     "quote": "There is no place like home.",
-    "missingWord": "home"
+    "missingWord": "home",
+    "quoteSr": "Nigde nije kao kod kuće."
   },
   {
     "id": 15,
     "book": "The Wonderful Wizard of Oz",
     "author": "L. Frank Baum",
     "quote": "You have plenty of courage, I am sure. All you need is confidence in yourself.",
-    "missingWord": "courage"
+    "missingWord": "courage",
+    "quoteSr": "Siguran sam da imaš mnogo hrabrosti. Sve što ti treba je vera u sebe."
   },
   {
     "id": 16,
     "book": "The Wonderful Wizard of Oz",
     "author": "L. Frank Baum",
     "quote": "A heart is not judged by how much you love, but by how much you are loved by others.",
-    "missingWord": "heart"
+    "missingWord": "heart",
+    "quoteSr": "Srce se ne meri po tome koliko voliš, već po tome koliko te drugi vole."
   },
   {
     "id": 17,
     "book": "The Wonderful Wizard of Oz",
     "author": "L. Frank Baum",
     "quote": "True courage is in facing danger when you are afraid.",
-    "missingWord": "danger"
+    "missingWord": "danger",
+    "quoteSr": "Prava hrabrost je suočiti se sa opasnošću kada se bojiš."
   },
   {
     "id": 18,
     "book": "The Wind in the Willows",
     "author": "Kenneth Grahame",
     "quote": "Believe me, my young friend, there is nothing—absolutely nothing—half so much worth doing as simply messing about in boats.",
-    "missingWord": "boats"
+    "missingWord": "boats",
+    "quoteSr": "Veruj mi, mladi prijatelju, ne postoji ništa—baš ništa—toliko vredno kao jednostavno igranje u čamcima."
   },
   {
     "id": 19,
     "book": "The Wind in the Willows",
     "author": "Kenneth Grahame",
     "quote": "Spring was moving in the air above and in the earth below and around him.",
-    "missingWord": "spring"
+    "missingWord": "spring",
+    "quoteSr": "Proleće se kretalo u vazduhu iznad, u zemlji ispod i svuda oko njega."
   },
   {
     "id": 20,
     "book": "The Wind in the Willows",
     "author": "Kenneth Grahame",
     "quote": "We others, who have long lost the more subtle of the physical senses, have not even proper terms to express an animal's inter-communications with his surroundings.",
-    "missingWord": "animal"
+    "missingWord": "animal",
+    "quoteSr": "Mi ostali, koji smo davno izgubili tananija čula, nemamo ni prave reči da opišemo kako životinja razgovara sa prirodom."
   },
   {
     "id": 21,
     "book": "The Velveteen Rabbit",
     "author": "Margery Williams",
     "quote": "Real isn't how you are made. It's a thing that happens to you when a child loves you for a long, long time.",
-    "missingWord": "child"
+    "missingWord": "child",
+    "quoteSr": "Stvaran ne postaješ po tome kako si napravljen. To je nešto što ti se desi kada te dete voli dugo, dugo vremena."
   },
   {
     "id": 22,
     "book": "The Velveteen Rabbit",
     "author": "Margery Williams",
     "quote": "Once you are Real you can't become unreal again. It lasts for always.",
-    "missingWord": "always"
+    "missingWord": "always",
+    "quoteSr": "Jednom kada postaneš stvaran, ne možeš više postati nestvaran. To traje zauvek."
   },
   {
     "id": 23,
     "book": "The Secret Garden",
     "author": "Frances Hodgson Burnett",
     "quote": "If you look the right way, you can see that the whole world is a garden.",
-    "missingWord": "garden"
+    "missingWord": "garden",
+    "quoteSr": "Ako gledaš na pravi način, možeš videti da je ceo svet jedna bašta."
   },
   {
     "id": 24,
     "book": "The Secret Garden",
     "author": "Frances Hodgson Burnett",
     "quote": "Where you tend a rose, my lad, a thistle cannot grow.",
-    "missingWord": "rose"
+    "missingWord": "rose",
+    "quoteSr": "Tamo gde neguješ ružu, dečače moj, čičak ne može da raste."
   },
   {
     "id": 25,
     "book": "A Little Princess",
     "author": "Frances Hodgson Burnett",
     "quote": "Whatever comes, cannot alter one thing. If I am a princess in rags and tatters, I can be a princess inside.",
-    "missingWord": "princess"
+    "missingWord": "princess",
+    "quoteSr": "Šta god da se desi, jedno se ne može promeniti. Ako sam princeza u ritama, mogu biti princeza iznutra."
   },
   {
     "id": 26,
     "book": "A Little Princess",
     "author": "Frances Hodgson Burnett",
     "quote": "Everything is a story. You are a story—I am a story.",
-    "missingWord": "story"
+    "missingWord": "story",
+    "quoteSr": "Sve je priča. Ti si priča—i ja sam priča."
   },
   {
     "id": 27,
     "book": "Anne of Green Gables",
     "author": "L. M. Montgomery",
     "quote": "Isn't it nice to think that tomorrow is a new day with no mistakes in it yet?",
-    "missingWord": "tomorrow"
+    "missingWord": "tomorrow",
+    "quoteSr": "Zar nije lepo pomisliti da je sutra novi dan u kome još nema nijedne greške?"
   },
   {
     "id": 28,
     "book": "Anne of Green Gables",
     "author": "L. M. Montgomery",
     "quote": "It's been my experience that you can nearly always enjoy things if you make up your mind firmly that you will.",
-    "missingWord": "enjoy"
+    "missingWord": "enjoy",
+    "quoteSr": "Moje iskustvo je da skoro uvek možeš uživati u stvarima ako čvrsto odlučiš da hoćeš."
   },
   {
     "id": 29,
     "book": "Anne of Green Gables",
     "author": "L. M. Montgomery",
     "quote": "Kindred spirits are not so scarce as I used to think. It's splendid to find out there are so many of them in the world.",
-    "missingWord": "world"
+    "missingWord": "world",
+    "quoteSr": "Srodne duše nisu tako retke kao što sam mislila. Divno je otkriti da ih ima toliko na svetu."
   },
   {
     "id": 30,
     "book": "The Tale of Peter Rabbit",
     "author": "Beatrix Potter",
     "quote": "Now run along, and don't get into mischief. I am going out.",
-    "missingWord": "mischief"
+    "missingWord": "mischief",
+    "quoteSr": "Sada trči i nemoj da praviš nestašluke. Ja idem napolje."
   },
   {
     "id": 31,
     "book": "The Tale of Jemima Puddle-Duck",
     "author": "Beatrix Potter",
     "quote": "What a funny sight it is to see a brood of ducklings with a hen!",
-    "missingWord": "ducklings"
+    "missingWord": "ducklings",
+    "quoteSr": "Kakav smešan prizor videti leglo pačića sa kokoškom!"
   },
   {
     "id": 32,
     "book": "Aesop's Fables (The Lion and the Mouse)",
     "author": "Aesop",
     "quote": "No act of kindness, no matter how small, is ever wasted.",
-    "missingWord": "kindness"
+    "missingWord": "kindness",
+    "quoteSr": "Nijedno delo dobrote, ma koliko malo bilo, nikada nije uzaludno."
   },
   {
     "id": 33,
     "book": "Aesop's Fables (The Tortoise and the Hare)",
     "author": "Aesop",
     "quote": "Slow and steady wins the race.",
-    "missingWord": "steady"
+    "missingWord": "steady",
+    "quoteSr": "Polako i sigurno pobeđuje u trci."
   },
   {
     "id": 34,
     "book": "Aesop's Fables (The Bundle of Sticks)",
     "author": "Aesop",
     "quote": "In union there is strength.",
-    "missingWord": "strength"
+    "missingWord": "strength",
+    "quoteSr": "U slozi je snaga."
   },
   {
     "id": 35,
     "book": "The Jungle Book",
     "author": "Rudyard Kipling",
     "quote": "For the strength of the Pack is the Wolf, and the strength of the Wolf is the Pack.",
-    "missingWord": "wolf"
+    "missingWord": "wolf",
+    "quoteSr": "Jer snaga čopora je vuk, a snaga vuka je čopor."
   },
   {
     "id": 36,
     "book": "The Jungle Book",
     "author": "Rudyard Kipling",
     "quote": "We be of one blood, ye and I.",
-    "missingWord": "blood"
+    "missingWord": "blood",
+    "quoteSr": "Jedne smo krvi, ti i ja."
   },
   {
     "id": 37,
     "book": "Heidi",
     "author": "Johanna Spyri",
     "quote": "When you are happy, you can always find something to smile about on the sunny mountain.",
-    "missingWord": "smile"
+    "missingWord": "smile",
+    "quoteSr": "Kada si srećna, uvek možeš pronaći nešto čemu ćeš se nasmejati na sunčanoj planini."
   },
   {
     "id": 38,
     "book": "Black Beauty",
     "author": "Anna Sewell",
     "quote": "It is good people who make good places.",
-    "missingWord": "people"
+    "missingWord": "people",
+    "quoteSr": "Dobri ljudi čine mesta dobrima."
   },
   {
     "id": 39,
     "book": "Black Beauty",
     "author": "Anna Sewell",
     "quote": "We must always do our best, and be gentle and kind to every living creature.",
-    "missingWord": "gentle"
+    "missingWord": "gentle",
+    "quoteSr": "Uvek moramo dati sve od sebe i biti nežni i dobri prema svakom živom biću."
   },
   {
     "id": 40,
     "book": "Pinocchio",
     "author": "Carlo Collodi",
     "quote": "Always let your conscience be your guide, and be brave, truthful, and unselfish.",
-    "missingWord": "brave"
+    "missingWord": "brave",
+    "quoteSr": "Uvek neka ti savest bude vodič i budi hrabar, iskren i nesebičan."
   },
   {
     "id": 41,
     "book": "The Ugly Duckling",
     "author": "Hans Christian Andersen",
     "quote": "It matters not if one was born in a duck yard, if one has only lain in a swan's egg.",
-    "missingWord": "swan"
+    "missingWord": "swan",
+    "quoteSr": "Nije važno ako si rođen u pačjem dvorištu, ako si se izlegao iz labudovog jajeta."
   },
   {
     "id": 42,
     "book": "Thumbelina",
     "author": "Hans Christian Andersen",
     "quote": "Just living is not enough. One must have sunshine, freedom, and a little flower.",
-    "missingWord": "sunshine"
+    "missingWord": "sunshine",
+    "quoteSr": "Samo živeti nije dovoljno. Čovek mora imati sunce, slobodu i mali cvet."
   },
   {
     "id": 43,
     "book": "The Snow Queen",
     "author": "Hans Christian Andersen",
     "quote": "Where the heart is warm and kind, even the coldest winter must melt away.",
-    "missingWord": "winter"
+    "missingWord": "winter",
+    "quoteSr": "Tamo gde je srce toplo i dobro, čak i najhladnija zima mora da se otopi."
   },
   {
     "id": 44,
     "book": "Cinderella (Fairy Tales)",
     "author": "Charles Perrault",
     "quote": "Kindness and grace are the greatest treasures any princess can ever wear.",
-    "missingWord": "treasures"
+    "missingWord": "treasures",
+    "quoteSr": "Dobrota i gracioznost su najveće blago koje svaka princeza može da nosi."
   },
   {
     "id": 45,
     "book": "Treasure Island",
     "author": "Robert Louis Stevenson",
     "quote": "Fifteen men on the dead man's chest—yo-ho-ho, and a bottle of ginger pop!",
-    "missingWord": "ginger"
+    "missingWord": "ginger",
+    "quoteSr": "Petnaest mornara na kovčegu mrtvaca—jo-ho-ho i boca soka od đumbira!"
   },
   {
     "id": 46,
     "book": "A Child's Garden of Verses",
     "author": "Robert Louis Stevenson",
     "quote": "The world is so full of a number of things, I'm sure we should all be as happy as kings.",
-    "missingWord": "kings"
+    "missingWord": "kings",
+    "quoteSr": "Svet je tako pun raznih stvari, siguran sam da bismo svi trebali biti srećni kao kraljevi."
   },
   {
     "id": 47,
     "book": "A Child's Garden of Verses",
     "author": "Robert Louis Stevenson",
     "quote": "How do you like to go up in a swing, up in the air so blue?",
-    "missingWord": "swing"
+    "missingWord": "swing",
+    "quoteSr": "Kako voliš da se ljuljaš na ljuljašci, visoko u plavom vazduhu?"
   },
   {
     "id": 48,
     "book": "The Adventures of Robin Hood",
     "author": "Howard Pyle",
     "quote": "A merry heart goes all the day, and a kind hand makes the whole forest bright.",
-    "missingWord": "merry"
+    "missingWord": "merry",
+    "quoteSr": "Veselo srce ide ceo dan, a dobra ruka čini celu šumu svetlom."
   },
   {
     "id": 49,
     "book": "The Story of Doctor Dolittle",
     "author": "Hugh Lofting",
     "quote": "If you listen very closely, every creature in the meadow has a wonderful story to tell.",
-    "missingWord": "meadow"
+    "missingWord": "meadow",
+    "quoteSr": "Ako pažljivo slušaš, svako stvorenje na livadi ima divnu priču da ispriča."
   },
   {
     "id": 50,
     "book": "Little Women",
     "author": "Louisa May Alcott",
     "quote": "I am not afraid of storms, for I am learning how to sail my ship.",
-    "missingWord": "storms"
+    "missingWord": "storms",
+    "quoteSr": "Ne bojim se oluja, jer učim kako da upravljam svojim brodom."
   },
   {
     "id": 51,
     "book": "Oh, the Places You'll Go!",
     "author": "Dr. Seuss",
     "quote": "You have brains in your head. You have feet in your shoes. You can steer yourself in any direction you choose.",
-    "missingWord": "shoes"
+    "missingWord": "shoes",
+    "quoteSr": "Imaš pamet u glavi. Imaš stopala u cipelama. Možeš se usmeriti u kom god pravcu izabereš."
   },
   {
     "id": 52,
     "book": "The Rainbow Fish",
     "author": "Marcus Pfister",
     "quote": "Finally the Rainbow Fish has only one shining scale left. His most prized possessions had been given away, yet he was very happy.",
-    "missingWord": "happy"
+    "missingWord": "happy",
+    "quoteSr": "Konačno, Duga Riba je imala samo jednu sjajnu krljušt. Poklonila je svoje najveće blago, ali je bila veoma srećna."
   },
   {
     "id": 53,
     "book": "What Do You Do With an Idea?",
     "author": "Kobi Yamada",
     "quote": "It's okay if it's different, and weird, and maybe a little crazy.",
-    "missingWord": "different"
+    "missingWord": "different",
+    "quoteSr": "U redu je ako je drugačija, i čudna, i možda malo luda."
   },
   {
     "id": 54,
     "book": "Guess How Much I Love You",
     "author": "Sam McBratney",
     "quote": "I love you right up to the moon—and back.",
-    "missingWord": "moon"
+    "missingWord": "moon",
+    "quoteSr": "Volim te sve do meseca—i nazad."
   },
   {
     "id": 55,
     "book": "On the Night You Were Born",
     "author": "Nancy Tillman",
     "quote": "On the night you were born, the moon smiled with such wonder that the stars peeked in to see you and the night wind whispered, 'Life will never be the same.'",
-    "missingWord": "stars"
+    "missingWord": "stars",
+    "quoteSr": "U noći kada si rođena, mesec se osmehnuo sa takvim čuđenjem da su zvezde provirile da te vide, a noćni vetar je šapnuo: 'Život nikada više neće biti isti.'"
   },
   {
     "id": 56,
     "book": "Pippi Longstocking",
     "author": "Astrid Lindgren",
     "quote": "But I am the strongest girl in the world, remember that.",
-    "missingWord": "strongest"
+    "missingWord": "strongest",
+    "quoteSr": "Ali ja sam najjača devojčica na svetu, zapamti to."
   },
   {
     "id": 57,
     "book": "The Little Prince",
     "author": "Antoine de Saint-Exupéry",
     "quote": "It is only with the heart that one can see rightly; what is essential is invisible to the eye.",
-    "missingWord": "invisible"
+    "missingWord": "invisible",
+    "quoteSr": "Samo se srcem dobro vidi; suština je očima nevidljiva."
   },
   {
     "id": 58,
     "book": "Where the Wild Things Are",
     "author": "Maurice Sendak",
     "quote": "Let the wild rumpus start!",
-    "missingWord": "rumpus"
+    "missingWord": "rumpus",
+    "quoteSr": "Neka divlja igranka počne!"
   },
   {
     "id": 59,
     "book": "Charlotte's Web",
     "author": "E.B. White",
     "quote": "You have been my friend—that in itself is a tremendous thing.",
-    "missingWord": "friend"
+    "missingWord": "friend",
+    "quoteSr": "Bila si moj prijatelj—i to je samo po sebi ogromna stvar."
   },
   {
     "id": 60,
     "book": "Where the Sidewalk Ends",
     "author": "Shel Silverstein",
     "quote": "Listen to the SHOULDN'TS, the IMPOSSIBLES, the WON'TS, the NEVER HAVES—then listen close to me: anything can happen, child, ANYTHING can be.",
-    "missingWord": "happen"
+    "missingWord": "happen",
+    "quoteSr": "Slušaj NE SMEŠ, NEMOGUĆE, NEĆEŠ, NIKAD—onda slušaj mene: sve može da se desi, dete, SVE može da bude."
   },
   {
     "id": 61,
     "book": "The Little White Bird",
     "author": "J. M. Barrie",
     "quote": "The moment you doubt whether you can fly, you cease forever to be able to do it.",
-    "missingWord": "forever"
+    "missingWord": "forever",
+    "quoteSr": "U trenutku kada posumnjaš da možeš da letiš, zauvek gubiš moć da to učiniš."
   },
   {
     "id": 62,
     "book": "The Twits",
     "author": "Roald Dahl",
     "quote": "A person who has good thoughts cannot ever be ugly.",
-    "missingWord": "thoughts"
+    "missingWord": "thoughts",
+    "quoteSr": "Osoba koja ima dobre misli nikada ne može biti ružna."
   },
   {
     "id": 63,
     "book": "The Voyage of the Dawn Treader",
     "author": "C.S. Lewis",
     "quote": "Courage, dear heart.",
-    "missingWord": "courage"
+    "missingWord": "courage",
+    "quoteSr": "Hrabrost, drago srce."
   },
   {
     "id": 64,
     "book": "James and the Giant Peach",
     "author": "Roald Dahl",
     "quote": "Well, maybe it started that way. As a dream, but doesn't everything?",
-    "missingWord": "dream"
+    "missingWord": "dream",
+    "quoteSr": "Pa, možda je tako počelo. Kao san, ali zar ne počinje sve tako?"
   },
   {
     "id": 65,
     "book": "The Secret Garden",
     "author": "Frances Hodgson Burnett",
     "quote": "I shall find out thousands and thousands of things!",
-    "missingWord": "thousands"
+    "missingWord": "thousands",
+    "quoteSr": "Otkriću hiljade i hiljade stvari!"
   },
   {
     "id": 66,
     "book": "Frog and Toad Are Friends",
     "author": "Arnold Lobel",
     "quote": "They sat there, feeling happy together.",
-    "missingWord": "together"
+    "missingWord": "together",
+    "quoteSr": "Sedeli su tamo, osećajući se srećno zajedno."
   }
 ]

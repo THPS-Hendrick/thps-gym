@@ -1,0 +1,3108 @@
+[
+  {
+    "sr": "princeza",
+    "en": "princess",
+    "lemma": "princeza",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Standard feminine noun ending in -a.",
+    "aliases": [
+      "princezo",
+      "princeze",
+      "princezu",
+      "princess"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "princeza",
+        "pl": "princeze"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "princeze",
+        "pl": "princeza"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "princezi",
+        "pl": "princezama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "princezu",
+        "pl": "princeze"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "princezo",
+        "pl": "princeze"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "princezom",
+        "pl": "princezama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "princezi",
+        "pl": "princezama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Hrabra princeza istražuje kraljevstvo.",
+        "en": "The brave princess explores the kingdom."
+      },
+      {
+        "sr": "Zdravo, princezo!",
+        "en": "Hello, princess!"
+      }
+    ]
+  },
+  {
+    "sr": "zamak",
+    "en": "castle",
+    "lemma": "zamak",
+    "pos": "Noun",
+    "gender": "Masculine",
+    "notes": "Note the fleeting 'a' (zamak -> zamka).",
+    "aliases": [
+      "zamka",
+      "zamku",
+      "castle"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "zamak",
+        "pl": "zamkovi"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "zamka",
+        "pl": "zamkova"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "zamku",
+        "pl": "zamkovima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "zamak",
+        "pl": "zamkove"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "zamku",
+        "pl": "zamkovi"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "zamkom",
+        "pl": "zamkovima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "zamku",
+        "pl": "zamkovima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Kraljevski zamak je u sredini mape.",
+        "en": "The royal castle is in the middle of the map."
+      },
+      {
+        "sr": "Vraćamo se u zamak.",
+        "en": "We are going back to the castle."
+      }
+    ]
+  },
+  {
+    "sr": "haljina",
+    "en": "dress",
+    "lemma": "haljina",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Feminine noun ending in -a.",
+    "aliases": [
+      "haljine",
+      "haljinu",
+      "haljini",
+      "dress"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "haljina",
+        "pl": "haljine"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "haljine",
+        "pl": "haljina"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "haljini",
+        "pl": "haljinama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "haljinu",
+        "pl": "haljine"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "haljino",
+        "pl": "haljine"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "haljinom",
+        "pl": "haljinama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "haljini",
+        "pl": "haljinama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Tvoja haljina je na pranju.",
+        "en": "Your dress is in the wash."
+      },
+      {
+        "sr": "Ona nosi plavu haljinu.",
+        "en": "She wears a blue dress."
+      }
+    ]
+  },
+  {
+    "sr": "šuma",
+    "en": "forest",
+    "lemma": "šuma",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Used with 'u šumi' (in the forest — Lokativ).",
+    "aliases": [
+      "šume",
+      "šumi",
+      "šumu",
+      "forest",
+      "woods"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "šuma",
+        "pl": "šume"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "šume",
+        "pl": "šuma"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "šumi",
+        "pl": "šumama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "šumu",
+        "pl": "šume"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "šumo",
+        "pl": "šume"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "šumom",
+        "pl": "šumama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "šumi",
+        "pl": "šumama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Šuma je puna visokih stabala.",
+        "en": "The forest is full of tall trees."
+      },
+      {
+        "sr": "Medvedi žive u šumi.",
+        "en": "The bears live in the forest."
+      }
+    ]
+  },
+  {
+    "sr": "reka",
+    "en": "river",
+    "lemma": "reka",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Ekavica form (Croatian Ijekavica is 'rijeka'). Notice k -> c in Dativ/Lokativ (reci).",
+    "aliases": [
+      "reke",
+      "reku",
+      "reci",
+      "river",
+      "rivers"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "reka",
+        "pl": "reke"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "reke",
+        "pl": "reka"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "reci",
+        "pl": "rekama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "reku",
+        "pl": "reke"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "reko",
+        "pl": "reke"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "rekom",
+        "pl": "rekama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "reci",
+        "pl": "rekama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Reke znaju da nema žurbe.",
+        "en": "Rivers know there is no hurry."
+      },
+      {
+        "sr": "Beba plovi niz reku.",
+        "en": "The baby floats down the river."
+      }
+    ]
+  },
+  {
+    "sr": "livada",
+    "en": "meadow",
+    "lemma": "livada",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Feminine noun; 'na livadi' means 'in/on the meadow'.",
+    "aliases": [
+      "livade",
+      "livadi",
+      "livadu",
+      "meadow"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "livada",
+        "pl": "livade"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "livade",
+        "pl": "livada"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "livadi",
+        "pl": "livadama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "livadu",
+        "pl": "livade"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "livado",
+        "pl": "livade"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "livadom",
+        "pl": "livadama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "livadi",
+        "pl": "livadama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Cveće raste na livadi.",
+        "en": "Flowers grow in the meadow."
+      },
+      {
+        "sr": "Prolećna livada je zelena.",
+        "en": "The spring meadow is green."
+      }
+    ]
+  },
+  {
+    "sr": "prijatelj",
+    "en": "friend",
+    "lemma": "prijatelj",
+    "pos": "Noun",
+    "gender": "Masculine",
+    "notes": "Animate masculine noun (Akuzativ = Genitiv: prijatelja).",
+    "aliases": [
+      "prijatelji",
+      "prijatelja",
+      "prijatelju",
+      "prijatelje",
+      "friend",
+      "friends"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "prijatelj",
+        "pl": "prijatelji"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "prijatelja",
+        "pl": "prijatelja"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "prijatelju",
+        "pl": "prijateljima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "prijatelja",
+        "pl": "prijatelje"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "prijatelju",
+        "pl": "prijatelji"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "prijateljem",
+        "pl": "prijateljima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "prijatelju",
+        "pl": "prijateljima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Bila si moj prijatelj.",
+        "en": "You have been my friend."
+      },
+      {
+        "sr": "Idemo da upoznamo prijatelje!",
+        "en": "Let's go meet friends!"
+      }
+    ]
+  },
+  {
+    "sr": "srce",
+    "en": "heart",
+    "lemma": "srce",
+    "pos": "Noun",
+    "gender": "Neuter",
+    "notes": "Neuter noun ending in -e.",
+    "aliases": [
+      "srca",
+      "srcu",
+      "srcem",
+      "heart"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "srce",
+        "pl": "srca"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "srca",
+        "pl": "srca"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "srcu",
+        "pl": "srcima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "srce",
+        "pl": "srca"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "srce",
+        "pl": "srca"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "srcem",
+        "pl": "srcima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "srcu",
+        "pl": "srcima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Samo se srcem dobro vidi.",
+        "en": "It is only with the heart that one can see rightly."
+      },
+      {
+        "sr": "Hrabrost, drago srce!",
+        "en": "Courage, dear heart!"
+      }
+    ]
+  },
+  {
+    "sr": "san",
+    "en": "dream",
+    "lemma": "san",
+    "pos": "Noun",
+    "gender": "Masculine",
+    "notes": "Fleeting 'a' (san -> sna). Plural: snovi (dreams).",
+    "aliases": [
+      "snovi",
+      "sna",
+      "snu",
+      "dream",
+      "dreams"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "san",
+        "pl": "snovi"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "sna",
+        "pl": "snova"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "snu",
+        "pl": "snovima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "san",
+        "pl": "snove"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "snu",
+        "pl": "snovi"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "snom",
+        "pl": "snovima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "snu",
+        "pl": "snovima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Snovi se ostvaruju.",
+        "en": "Dreams come true."
+      },
+      {
+        "sr": "Sve počinje kao san.",
+        "en": "Everything starts as a dream."
+      }
+    ]
+  },
+  {
+    "sr": "zvezda",
+    "en": "star",
+    "lemma": "zvezda",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Ekavica form (Ijekavica: zvijezda).",
+    "aliases": [
+      "zvezde",
+      "zvezdu",
+      "star",
+      "stars"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "zvezda",
+        "pl": "zvezde"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "zvezde",
+        "pl": "zvezda"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "zvezdi",
+        "pl": "zvezdama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "zvezdu",
+        "pl": "zvezde"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "zvezdo",
+        "pl": "zvezde"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "zvezdom",
+        "pl": "zvezdama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "zvezdi",
+        "pl": "zvezdama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Zvezde sijaju na nebu.",
+        "en": "Stars shine in the sky."
+      },
+      {
+        "sr": "Druga zvezda zdesna.",
+        "en": "Second star to the right."
+      }
+    ]
+  },
+  {
+    "sr": "mesec",
+    "en": "moon / month",
+    "lemma": "mesec",
+    "pos": "Noun",
+    "gender": "Masculine",
+    "notes": "Ekavica form (Ijekavica: mjesec). Means both 'moon' and 'month'.",
+    "aliases": [
+      "meseca",
+      "mesecu",
+      "moon"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "mesec",
+        "pl": "meseci"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "meseca",
+        "pl": "meseci"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "mesecu",
+        "pl": "mesecima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "mesec",
+        "pl": "mesece"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "meseče",
+        "pl": "meseci"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "mesecom",
+        "pl": "mesecima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "mesecu",
+        "pl": "mesecima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Volim te sve do meseca i nazad.",
+        "en": "I love you right up to the moon and back."
+      },
+      {
+        "sr": "Mesec se osmehnuo.",
+        "en": "The moon smiled."
+      }
+    ]
+  },
+  {
+    "sr": "sunce",
+    "en": "sun",
+    "lemma": "sunce",
+    "pos": "Noun",
+    "gender": "Neuter",
+    "notes": "Neuter noun ending in -e.",
+    "aliases": [
+      "sunca",
+      "suncu",
+      "sun",
+      "sunshine"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "sunce",
+        "pl": "sunca"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "sunca",
+        "pl": "sunaca"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "suncu",
+        "pl": "suncima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "sunce",
+        "pl": "sunca"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "sunce",
+        "pl": "sunca"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "suncem",
+        "pl": "suncima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "suncu",
+        "pl": "suncima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Sunce sija nad kraljevstvom.",
+        "en": "The sun shines over the kingdom."
+      },
+      {
+        "sr": "Čovek mora imati sunce i mali cvet.",
+        "en": "One must have sunshine and a little flower."
+      }
+    ]
+  },
+  {
+    "sr": "dete",
+    "en": "child",
+    "lemma": "dete",
+    "pos": "Noun",
+    "gender": "Neuter",
+    "notes": "Ekavica form (Ijekavica: dijete). Irregular plural 'deca' (children).",
+    "aliases": [
+      "deca",
+      "deteta",
+      "child",
+      "children"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "dete",
+        "pl": "deca"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "deteta",
+        "pl": "dece"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "detetu",
+        "pl": "deci"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "dete",
+        "pl": "decu"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "dete",
+        "pl": "deco"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "detetom",
+        "pl": "decom"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "detetu",
+        "pl": "deci"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Kada te dete voli dugo vremena.",
+        "en": "When a child loves you for a long time."
+      },
+      {
+        "sr": "Deca vole priče.",
+        "en": "Children love stories."
+      }
+    ]
+  },
+  {
+    "sr": "kuća",
+    "en": "house / home",
+    "lemma": "kuća",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "'Kod kuće' means 'at home'; 'kući' means '(going) home'.",
+    "aliases": [
+      "kuće",
+      "kući",
+      "kuću",
+      "home",
+      "house"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "kuća",
+        "pl": "kuće"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "kuće",
+        "pl": "kuća"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "kući",
+        "pl": "kućama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "kuću",
+        "pl": "kuće"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "kućo",
+        "pl": "kuće"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "kućom",
+        "pl": "kućama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "kući",
+        "pl": "kućama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Nigde nije kao kod kuće.",
+        "en": "There is no place like home."
+      },
+      {
+        "sr": "Vraćamo se kući.",
+        "en": "We are going home."
+      }
+    ]
+  },
+  {
+    "sr": "knjiga",
+    "en": "book",
+    "lemma": "knjiga",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Notice g -> z in Dativ/Lokativ (knjizi).",
+    "aliases": [
+      "knjige",
+      "knjigu",
+      "knjizi",
+      "book",
+      "books"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "knjiga",
+        "pl": "knjige"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "knjige",
+        "pl": "knjiga"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "knjizi",
+        "pl": "knjigama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "knjigu",
+        "pl": "knjige"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "knjigo",
+        "pl": "knjige"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "knjigom",
+        "pl": "knjigama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "knjizi",
+        "pl": "knjigama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Našla si novu stranicu knjige!",
+        "en": "You found a new book page!"
+      },
+      {
+        "sr": "Čitamo knjigu pre spavanja.",
+        "en": "We read a book before bed."
+      }
+    ]
+  },
+  {
+    "sr": "jaje",
+    "en": "egg",
+    "lemma": "jaje",
+    "pos": "Noun",
+    "gender": "Neuter",
+    "notes": "Neuter noun; plural is 'jaja' (eggs).",
+    "aliases": [
+      "jaja",
+      "jajeta",
+      "egg",
+      "eggs"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "jaje",
+        "pl": "jaja"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "jajeta",
+        "pl": "jaja"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "jajetu",
+        "pl": "jajima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "jaje",
+        "pl": "jaja"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "jaje",
+        "pl": "jaja"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "jajetom",
+        "pl": "jajima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "jajetu",
+        "pl": "jajima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Pronađi četiri uskršnja jaja!",
+        "en": "Find four Easter eggs!"
+      },
+      {
+        "sr": "Ovo je veliko zlatno jaje.",
+        "en": "This is a giant golden egg."
+      }
+    ]
+  },
+  {
+    "sr": "zec",
+    "en": "bunny / rabbit",
+    "lemma": "zec",
+    "pos": "Noun",
+    "gender": "Masculine",
+    "notes": "Animate masculine noun. 'Zeka' is the cute toddler word for bunny!",
+    "aliases": [
+      "zeca",
+      "zeka",
+      "zečevi",
+      "bunny",
+      "rabbit"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "zec",
+        "pl": "zečevi"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "zeca",
+        "pl": "zečeva"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "zecu",
+        "pl": "zečevima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "zeca",
+        "pl": "zečeve"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "zeče",
+        "pl": "zečevi"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "zecom",
+        "pl": "zečevima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "zecu",
+        "pl": "zečevima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Uskršnji zec drži znak.",
+        "en": "The Easter Bunny holds a sign."
+      },
+      {
+        "sr": "Mali zec skače po livadi.",
+        "en": "The little rabbit hops in the meadow."
+      }
+    ]
+  },
+  {
+    "sr": "toalet",
+    "en": "toilet",
+    "lemma": "toalet",
+    "pos": "Noun",
+    "gender": "Masculine",
+    "notes": "Everyday word for toilet (also 'WC' or 'noša' for potty).",
+    "aliases": [
+      "toaleta",
+      "toaletu",
+      "toilet",
+      "potty"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "toalet",
+        "pl": "toaleti"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "toaleta",
+        "pl": "toaleta"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "toaletu",
+        "pl": "toaletima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "toalet",
+        "pl": "toalete"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "toaletu",
+        "pl": "toaleti"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "toaletom",
+        "pl": "toaletima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "toaletu",
+        "pl": "toaletima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Kada trebaš u toalet, stani i idi odmah.",
+        "en": "When you have to go toilet, stop and go right away."
+      },
+      {
+        "sr": "Idemo u toalet!",
+        "en": "Let's go to the toilet!"
+      }
+    ]
+  },
+  {
+    "sr": "znak",
+    "en": "sign",
+    "lemma": "znak",
+    "pos": "Noun",
+    "gender": "Masculine",
+    "notes": "Used in Red Light / Green Light with the Easter Bunny.",
+    "aliases": [
+      "znaka",
+      "znaku",
+      "sign"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "znak",
+        "pl": "znakovi"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "znaka",
+        "pl": "znakova"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "znaku",
+        "pl": "znakovima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "znak",
+        "pl": "znakove"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "znače",
+        "pl": "znakovi"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "znakom",
+        "pl": "znakovima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "znaku",
+        "pl": "znakovima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Sačekaj dok znak ne postane zelen!",
+        "en": "Wait till the sign turns green!"
+      },
+      {
+        "sr": "Crveni znak znači stani.",
+        "en": "The red sign means stop."
+      }
+    ]
+  },
+  {
+    "sr": "korak",
+    "en": "step",
+    "lemma": "korak",
+    "pos": "Noun",
+    "gender": "Masculine",
+    "notes": "Used in the Maths Steps Quiz & Toilet Training.",
+    "aliases": [
+      "koraka",
+      "koraci",
+      "korake",
+      "step",
+      "steps"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "korak",
+        "pl": "koraci"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "koraka",
+        "pl": "koraka"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "koraku",
+        "pl": "koracima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "korak",
+        "pl": "korake"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "korače",
+        "pl": "koraci"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "korakom",
+        "pl": "koracima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "koraku",
+        "pl": "koracima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Koliko koraka ima do zamka?",
+        "en": "How many steps is it to the castle?"
+      },
+      {
+        "sr": "Još tri koraka!",
+        "en": "Three more steps!"
+      }
+    ]
+  },
+  {
+    "sr": "hrabrost",
+    "en": "courage / bravery",
+    "lemma": "hrabrost",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Feminine noun ending in a consonant (takes -i in most singular cases).",
+    "aliases": [
+      "hrabrosti",
+      "courage",
+      "bravery"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "hrabrost",
+        "pl": "hrabrosti"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "hrabrosti",
+        "pl": "hrabrosti"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "hrabrosti",
+        "pl": "hrabrostima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "hrabrost",
+        "pl": "hrabrosti"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "hrabrosti",
+        "pl": "hrabrosti"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "hrabrošću",
+        "pl": "hrabrostima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "hrabrosti",
+        "pl": "hrabrostima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Hrabrost, drago srce!",
+        "en": "Courage, dear heart!"
+      },
+      {
+        "sr": "Imaš mnogo hrabrosti.",
+        "en": "You have plenty of courage."
+      }
+    ]
+  },
+  {
+    "sr": "dobrota",
+    "en": "kindness",
+    "lemma": "dobrota",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Derived from 'dobar' (good/kind).",
+    "aliases": [
+      "dobrote",
+      "kindness"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "dobrota",
+        "pl": "dobrote"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "dobrote",
+        "pl": "dobrota"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "dobroti",
+        "pl": "dobrotama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "dobrotu",
+        "pl": "dobrote"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "dobroto",
+        "pl": "dobrote"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "dobrotom",
+        "pl": "dobrotama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "dobroti",
+        "pl": "dobrotama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Nijedno delo dobrote nije uzaludno.",
+        "en": "No act of kindness is ever wasted."
+      },
+      {
+        "sr": "Dobrota je najveće blago.",
+        "en": "Kindness is the greatest treasure."
+      }
+    ]
+  },
+  {
+    "sr": "priča",
+    "en": "story",
+    "lemma": "priča",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Feminine noun ending in -a.",
+    "aliases": [
+      "priče",
+      "priču",
+      "story",
+      "stories"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "priča",
+        "pl": "priče"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "priče",
+        "pl": "priča"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "priči",
+        "pl": "pričama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "priču",
+        "pl": "priče"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "pričo",
+        "pl": "priče"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "pričom",
+        "pl": "pričama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "priči",
+        "pl": "pričama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Ti si priča i ja sam priča.",
+        "en": "You are a story and I am a story."
+      },
+      {
+        "sr": "Volim bajkovite priče.",
+        "en": "I love fairy tale stories."
+      }
+    ]
+  },
+  {
+    "sr": "bašta",
+    "en": "garden",
+    "lemma": "bašta",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Common Serbian word for garden.",
+    "aliases": [
+      "bašte",
+      "bašti",
+      "baštu",
+      "garden"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "bašta",
+        "pl": "bašte"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "bašte",
+        "pl": "bašta"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "bašti",
+        "pl": "baštama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "baštu",
+        "pl": "bašte"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "bašto",
+        "pl": "bašte"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "baštom",
+        "pl": "baštama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "bašti",
+        "pl": "baštama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Ceo svet je jedna bašta.",
+        "en": "The whole world is a garden."
+      },
+      {
+        "sr": "U bašti rastu ruže.",
+        "en": "Roses grow in the garden."
+      }
+    ]
+  },
+  {
+    "sr": "svet",
+    "en": "world",
+    "lemma": "svet",
+    "pos": "Noun",
+    "gender": "Masculine",
+    "notes": "Ekavica form (Ijekavica: svijet).",
+    "aliases": [
+      "sveta",
+      "svetu",
+      "world"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "svet",
+        "pl": "svetovi"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "sveta",
+        "pl": "svetova"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "svetu",
+        "pl": "svetovima"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "svet",
+        "pl": "svetove"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "svete",
+        "pl": "svetovi"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "svetom",
+        "pl": "svetovima"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "svetu",
+        "pl": "svetovima"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Ceo svet je pun čuda.",
+        "en": "The whole world is full of wonders."
+      },
+      {
+        "sr": "Najjača devojčica na svetu.",
+        "en": "The strongest girl in the world."
+      }
+    ]
+  },
+  {
+    "sr": "cipela",
+    "en": "shoe",
+    "lemma": "cipela",
+    "pos": "Noun",
+    "gender": "Feminine",
+    "notes": "Plural 'cipele' means shoes; 'staklena cipelica' is glass slipper!",
+    "aliases": [
+      "cipele",
+      "cipelama",
+      "cipelica",
+      "shoe",
+      "shoes",
+      "slipper"
+    ],
+    "declension": [
+      {
+        "caseName": "Nominativ",
+        "sg": "cipela",
+        "pl": "cipele"
+      },
+      {
+        "caseName": "Genitiv",
+        "sg": "cipele",
+        "pl": "cipela"
+      },
+      {
+        "caseName": "Dativ",
+        "sg": "cipeli",
+        "pl": "cipelama"
+      },
+      {
+        "caseName": "Akuzativ",
+        "sg": "cipelu",
+        "pl": "cipele"
+      },
+      {
+        "caseName": "Vokativ",
+        "sg": "cipelo",
+        "pl": "cipele"
+      },
+      {
+        "caseName": "Instrumental",
+        "sg": "cipelom",
+        "pl": "cipelama"
+      },
+      {
+        "caseName": "Lokativ",
+        "sg": "cipeli",
+        "pl": "cipelama"
+      }
+    ],
+    "examples": [
+      {
+        "sr": "Imaš stopala u cipelama.",
+        "en": "You have feet in your shoes."
+      },
+      {
+        "sr": "Pepeljuga je izgubila cipelicu.",
+        "en": "Cinderella lost her slipper."
+      }
+    ]
+  },
+  {
+    "sr": "ići",
+    "en": "to go / walk",
+    "lemma": "ići",
+    "pos": "Verb",
+    "aspect": "Imperfective",
+    "notes": "Irregular high-frequency verb! Present stem: id-, Past participle: išao (m) / išla (f).",
+    "aliases": [
+      "idem",
+      "ideš",
+      "ide",
+      "idemo",
+      "idi",
+      "išla",
+      "go",
+      "walk"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "idem"
+        },
+        {
+          "person": "ti",
+          "form": "ideš"
+        },
+        {
+          "person": "on/ona",
+          "form": "ide"
+        },
+        {
+          "person": "mi",
+          "form": "idemo"
+        },
+        {
+          "person": "vi",
+          "form": "idete"
+        },
+        {
+          "person": "oni",
+          "form": "idu"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam išao/išla"
+        },
+        {
+          "person": "ti",
+          "form": "si išao/išla"
+        },
+        {
+          "person": "on/ona",
+          "form": "je išao/išla"
+        },
+        {
+          "person": "mi",
+          "form": "smo išli"
+        },
+        {
+          "person": "vi",
+          "form": "ste išli"
+        },
+        {
+          "person": "oni",
+          "form": "su išli"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću ići"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš ići"
+        },
+        {
+          "person": "on/ona",
+          "form": "će ići"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo ići"
+        },
+        {
+          "person": "vi",
+          "form": "ćete ići"
+        },
+        {
+          "person": "oni",
+          "form": "će ići"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "idi"
+        },
+        {
+          "person": "mi",
+          "form": "idimo"
+        },
+        {
+          "person": "vi",
+          "form": "idite"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Idemo na sever!",
+        "en": "Let's go north!"
+      },
+      {
+        "sr": "Ona ide u zamak.",
+        "en": "She is going to the castle."
+      }
+    ]
+  },
+  {
+    "sr": "stati",
+    "en": "to stop / stand",
+    "lemma": "stati",
+    "pos": "Verb",
+    "aspect": "Perfective",
+    "notes": "Imperative 'Stani!' means 'Stop!' — great for Red Light / Green Light and toilet training.",
+    "aliases": [
+      "stani",
+      "stanem",
+      "stao",
+      "stala",
+      "stop"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "stanem"
+        },
+        {
+          "person": "ti",
+          "form": "staneš"
+        },
+        {
+          "person": "on/ona",
+          "form": "stane"
+        },
+        {
+          "person": "mi",
+          "form": "stanemo"
+        },
+        {
+          "person": "vi",
+          "form": "stanete"
+        },
+        {
+          "person": "oni",
+          "form": "stanu"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam stao/stala"
+        },
+        {
+          "person": "ti",
+          "form": "si stao/stala"
+        },
+        {
+          "person": "on/ona",
+          "form": "je stao/stala"
+        },
+        {
+          "person": "mi",
+          "form": "smo stali"
+        },
+        {
+          "person": "vi",
+          "form": "ste stali"
+        },
+        {
+          "person": "oni",
+          "form": "su stali"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću stati"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš stati"
+        },
+        {
+          "person": "on/ona",
+          "form": "će stati"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo stati"
+        },
+        {
+          "person": "vi",
+          "form": "ćete stati"
+        },
+        {
+          "person": "oni",
+          "form": "će stati"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "stani"
+        },
+        {
+          "person": "mi",
+          "form": "stanimo"
+        },
+        {
+          "person": "vi",
+          "form": "stanite"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Stani i idi u toalet odmah!",
+        "en": "Stop and go to the toilet right away!"
+      },
+      {
+        "sr": "Crveno znači stani.",
+        "en": "Red means stop."
+      }
+    ]
+  },
+  {
+    "sr": "čekati",
+    "en": "to wait",
+    "lemma": "čekati",
+    "pos": "Verb",
+    "aspect": "Imperfective",
+    "notes": "Perfective partner is 'sačekati' (Sačekaj! = Wait a moment!).",
+    "aliases": [
+      "čekaj",
+      "sačekaj",
+      "čekajući",
+      "wait",
+      "waiting"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "čekam"
+        },
+        {
+          "person": "ti",
+          "form": "čekaš"
+        },
+        {
+          "person": "on/ona",
+          "form": "čeka"
+        },
+        {
+          "person": "mi",
+          "form": "čekamo"
+        },
+        {
+          "person": "vi",
+          "form": "čekate"
+        },
+        {
+          "person": "oni",
+          "form": "čekaju"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam čekao/la"
+        },
+        {
+          "person": "ti",
+          "form": "si čekao/la"
+        },
+        {
+          "person": "on/ona",
+          "form": "je čekao/la"
+        },
+        {
+          "person": "mi",
+          "form": "smo čekali"
+        },
+        {
+          "person": "vi",
+          "form": "ste čekali"
+        },
+        {
+          "person": "oni",
+          "form": "su čekali"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću čekati"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš čekati"
+        },
+        {
+          "person": "on/ona",
+          "form": "će čekati"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo čekati"
+        },
+        {
+          "person": "vi",
+          "form": "ćete čekati"
+        },
+        {
+          "person": "oni",
+          "form": "će čekati"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "čekaj"
+        },
+        {
+          "person": "mi",
+          "form": "čekajmo"
+        },
+        {
+          "person": "vi",
+          "form": "čekajte"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Sačekaj dok znak ne postane zelen!",
+        "en": "Wait till the sign turns green!"
+      },
+      {
+        "sr": "Čekamo te u zamku.",
+        "en": "We are waiting for you at the castle."
+      }
+    ]
+  },
+  {
+    "sr": "pronaći",
+    "en": "to find",
+    "lemma": "pronaći",
+    "pos": "Verb",
+    "aspect": "Perfective",
+    "notes": "Also 'naći' (short form). Very common in Easter Egg & Scavenger hunts!",
+    "aliases": [
+      "pronađi",
+      "pronašla",
+      "našla",
+      "find",
+      "found"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "pronađem"
+        },
+        {
+          "person": "ti",
+          "form": "pronađeš"
+        },
+        {
+          "person": "on/ona",
+          "form": "pronađe"
+        },
+        {
+          "person": "mi",
+          "form": "pronađemo"
+        },
+        {
+          "person": "vi",
+          "form": "pronađete"
+        },
+        {
+          "person": "oni",
+          "form": "pronađu"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam pronašao/la"
+        },
+        {
+          "person": "ti",
+          "form": "si pronašao/la"
+        },
+        {
+          "person": "on/ona",
+          "form": "je pronašao/la"
+        },
+        {
+          "person": "mi",
+          "form": "smo pronašli"
+        },
+        {
+          "person": "vi",
+          "form": "ste pronašli"
+        },
+        {
+          "person": "oni",
+          "form": "su pronašli"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću pronaći"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš pronaći"
+        },
+        {
+          "person": "on/ona",
+          "form": "će pronaći"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo pronaći"
+        },
+        {
+          "person": "vi",
+          "form": "ćete pronaći"
+        },
+        {
+          "person": "oni",
+          "form": "će pronaći"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "pronađi"
+        },
+        {
+          "person": "mi",
+          "form": "pronađimo"
+        },
+        {
+          "person": "vi",
+          "form": "pronađite"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Pronađi četiri uskršnja jaja!",
+        "en": "Find four Easter eggs!"
+      },
+      {
+        "sr": "Pronašla si blago!",
+        "en": "You found the treasure!"
+      }
+    ]
+  },
+  {
+    "sr": "voleti",
+    "en": "to love / like",
+    "lemma": "voleti",
+    "pos": "Verb",
+    "aspect": "Imperfective",
+    "notes": "Ekavica infinitive 'voleti' (Ijekavica: voljeti). 'Volim te' = I love you!",
+    "aliases": [
+      "volim",
+      "voliš",
+      "voli",
+      "vole",
+      "love",
+      "loves",
+      "like"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "volim"
+        },
+        {
+          "person": "ti",
+          "form": "voliš"
+        },
+        {
+          "person": "on/ona",
+          "form": "voli"
+        },
+        {
+          "person": "mi",
+          "form": "volimo"
+        },
+        {
+          "person": "vi",
+          "form": "volite"
+        },
+        {
+          "person": "oni",
+          "form": "vole"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam voleo/la"
+        },
+        {
+          "person": "ti",
+          "form": "si voleo/la"
+        },
+        {
+          "person": "on/ona",
+          "form": "je voleo/la"
+        },
+        {
+          "person": "mi",
+          "form": "smo voleli"
+        },
+        {
+          "person": "vi",
+          "form": "ste voleli"
+        },
+        {
+          "person": "oni",
+          "form": "su voleli"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću voleti"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš voleti"
+        },
+        {
+          "person": "on/ona",
+          "form": "će voleti"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo voleti"
+        },
+        {
+          "person": "vi",
+          "form": "ćete voleti"
+        },
+        {
+          "person": "oni",
+          "form": "će voleti"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "voli"
+        },
+        {
+          "person": "mi",
+          "form": "volimo"
+        },
+        {
+          "person": "vi",
+          "form": "volite"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Volim te sve do meseca i nazad.",
+        "en": "I love you right up to the moon and back."
+      },
+      {
+        "sr": "Volim ovu priču!",
+        "en": "I love this story!"
+      }
+    ]
+  },
+  {
+    "sr": "videti",
+    "en": "to see",
+    "lemma": "videti",
+    "pos": "Verb",
+    "aspect": "Bi-aspectual",
+    "notes": "Ekavica form (Ijekavica: vidjeti).",
+    "aliases": [
+      "vidim",
+      "vidiš",
+      "vidi",
+      "videti",
+      "see"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "vidim"
+        },
+        {
+          "person": "ti",
+          "form": "vidiš"
+        },
+        {
+          "person": "on/ona",
+          "form": "vidi"
+        },
+        {
+          "person": "mi",
+          "form": "vidimo"
+        },
+        {
+          "person": "vi",
+          "form": "vidite"
+        },
+        {
+          "person": "oni",
+          "form": "vide"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam video/la"
+        },
+        {
+          "person": "ti",
+          "form": "si video/la"
+        },
+        {
+          "person": "on/ona",
+          "form": "je video/la"
+        },
+        {
+          "person": "mi",
+          "form": "smo videli"
+        },
+        {
+          "person": "vi",
+          "form": "ste videli"
+        },
+        {
+          "person": "oni",
+          "form": "su videli"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću videti"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš videti"
+        },
+        {
+          "person": "on/ona",
+          "form": "će videti"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo videti"
+        },
+        {
+          "person": "vi",
+          "form": "ćete videti"
+        },
+        {
+          "person": "oni",
+          "form": "će videti"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "vidi"
+        },
+        {
+          "person": "mi",
+          "form": "vidimo"
+        },
+        {
+          "person": "vi",
+          "form": "vidite"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Samo se srcem dobro vidi.",
+        "en": "It is only with the heart that one can see rightly."
+      },
+      {
+        "sr": "Vidiš li zlatno jaje?",
+        "en": "Do you see the golden egg?"
+      }
+    ]
+  },
+  {
+    "sr": "verovati",
+    "en": "to believe / trust",
+    "lemma": "verovati",
+    "pos": "Verb",
+    "aspect": "Imperfective",
+    "notes": "Verbs ending in -ovati change to -uj- in the present tense (verovati -> verujem).",
+    "aliases": [
+      "verujem",
+      "veruj",
+      "verovala",
+      "believe",
+      "believed",
+      "trust"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "verujem"
+        },
+        {
+          "person": "ti",
+          "form": "veruješ"
+        },
+        {
+          "person": "on/ona",
+          "form": "veruje"
+        },
+        {
+          "person": "mi",
+          "form": "verujemo"
+        },
+        {
+          "person": "vi",
+          "form": "verujete"
+        },
+        {
+          "person": "oni",
+          "form": "veruju"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam verovao/la"
+        },
+        {
+          "person": "ti",
+          "form": "si verovao/la"
+        },
+        {
+          "person": "on/ona",
+          "form": "je verovao/la"
+        },
+        {
+          "person": "mi",
+          "form": "smo verovali"
+        },
+        {
+          "person": "vi",
+          "form": "ste verovali"
+        },
+        {
+          "person": "oni",
+          "form": "su verovali"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću verovati"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš verovati"
+        },
+        {
+          "person": "on/ona",
+          "form": "će verovati"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo verovati"
+        },
+        {
+          "person": "vi",
+          "form": "ćete verovati"
+        },
+        {
+          "person": "oni",
+          "form": "će verovati"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "veruj"
+        },
+        {
+          "person": "mi",
+          "form": "verujmo"
+        },
+        {
+          "person": "vi",
+          "form": "verujte"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Verujem u vile!",
+        "en": "I believe in fairies!"
+      },
+      {
+        "sr": "Verovala sam u šest nemogućih stvari.",
+        "en": "I believed six impossible things."
+      }
+    ]
+  },
+  {
+    "sr": "slušati",
+    "en": "to listen",
+    "lemma": "slušati",
+    "pos": "Verb",
+    "aspect": "Imperfective",
+    "notes": "Regular -ati verb.",
+    "aliases": [
+      "slušaj",
+      "slušaš",
+      "listen"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "slušam"
+        },
+        {
+          "person": "ti",
+          "form": "slušaš"
+        },
+        {
+          "person": "on/ona",
+          "form": "sluša"
+        },
+        {
+          "person": "mi",
+          "form": "slušamo"
+        },
+        {
+          "person": "vi",
+          "form": "slušate"
+        },
+        {
+          "person": "oni",
+          "form": "slušaju"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam slušao/la"
+        },
+        {
+          "person": "ti",
+          "form": "si slušao/la"
+        },
+        {
+          "person": "on/ona",
+          "form": "je slušao/la"
+        },
+        {
+          "person": "mi",
+          "form": "smo slušali"
+        },
+        {
+          "person": "vi",
+          "form": "ste slušali"
+        },
+        {
+          "person": "oni",
+          "form": "su slušali"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću slušati"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš slušati"
+        },
+        {
+          "person": "on/ona",
+          "form": "će slušati"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo slušati"
+        },
+        {
+          "person": "vi",
+          "form": "ćete slušati"
+        },
+        {
+          "person": "oni",
+          "form": "će slušati"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "slušaj"
+        },
+        {
+          "person": "mi",
+          "form": "slušajmo"
+        },
+        {
+          "person": "vi",
+          "form": "slušajte"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Slušaj mene: sve može da bude!",
+        "en": "Listen to me: anything can be!"
+      },
+      {
+        "sr": "Ako pažljivo slušaš, čućeš priču.",
+        "en": "If you listen closely, you will hear a story."
+      }
+    ]
+  },
+  {
+    "sr": "trčati",
+    "en": "to run",
+    "lemma": "trčati",
+    "pos": "Verb",
+    "aspect": "Imperfective",
+    "notes": "Regular -ati/-im verb.",
+    "aliases": [
+      "trči",
+      "trčiš",
+      "run",
+      "running"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "trčim"
+        },
+        {
+          "person": "ti",
+          "form": "trčiš"
+        },
+        {
+          "person": "on/ona",
+          "form": "trči"
+        },
+        {
+          "person": "mi",
+          "form": "trčimo"
+        },
+        {
+          "person": "vi",
+          "form": "trčite"
+        },
+        {
+          "person": "oni",
+          "form": "trče"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam trčao/la"
+        },
+        {
+          "person": "ti",
+          "form": "si trčao/la"
+        },
+        {
+          "person": "on/ona",
+          "form": "je trčao/la"
+        },
+        {
+          "person": "mi",
+          "form": "smo trčali"
+        },
+        {
+          "person": "vi",
+          "form": "ste trčali"
+        },
+        {
+          "person": "oni",
+          "form": "su trčali"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću trčati"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš trčati"
+        },
+        {
+          "person": "on/ona",
+          "form": "će trčati"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo trčati"
+        },
+        {
+          "person": "vi",
+          "form": "ćete trčati"
+        },
+        {
+          "person": "oni",
+          "form": "će trčati"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "trči"
+        },
+        {
+          "person": "mi",
+          "form": "trčimo"
+        },
+        {
+          "person": "vi",
+          "form": "trčite"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Sada trči i nemoj da praviš nestašluke.",
+        "en": "Now run along and don't get into mischief."
+      },
+      {
+        "sr": "Moraš da trčiš brzo!",
+        "en": "You must run fast!"
+      }
+    ]
+  },
+  {
+    "sr": "piškiti",
+    "en": "to wee / pee",
+    "lemma": "piškiti",
+    "pos": "Verb",
+    "aspect": "Imperfective",
+    "notes": "Everyday child-friendly Serbian verb for 'to wee' ('Piški mi se!' = 'I need to wee!').",
+    "aliases": [
+      "piški",
+      "piškim",
+      "piškiš",
+      "wee"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "piškim"
+        },
+        {
+          "person": "ti",
+          "form": "piškiš"
+        },
+        {
+          "person": "on/ona",
+          "form": "piški"
+        },
+        {
+          "person": "mi",
+          "form": "piškimo"
+        },
+        {
+          "person": "vi",
+          "form": "piškite"
+        },
+        {
+          "person": "oni",
+          "form": "piške"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam piškio/la"
+        },
+        {
+          "person": "ti",
+          "form": "si piškio/la"
+        },
+        {
+          "person": "on/ona",
+          "form": "je piškio/la"
+        },
+        {
+          "person": "mi",
+          "form": "smo piškili"
+        },
+        {
+          "person": "vi",
+          "form": "ste piškili"
+        },
+        {
+          "person": "oni",
+          "form": "su piškili"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću piškiti"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš piškiti"
+        },
+        {
+          "person": "on/ona",
+          "form": "će piškiti"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo piškiti"
+        },
+        {
+          "person": "vi",
+          "form": "ćete piškiti"
+        },
+        {
+          "person": "oni",
+          "form": "će piškiti"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "piški"
+        },
+        {
+          "person": "mi",
+          "form": "piškimo"
+        },
+        {
+          "person": "vi",
+          "form": "piškite"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Piški mi se! Idem u toalet.",
+        "en": "I need to wee! I am going to the toilet."
+      },
+      {
+        "sr": "Bravo što si stala da piškiš!",
+        "en": "Well done for stopping to wee!"
+      }
+    ]
+  },
+  {
+    "sr": "kakiti",
+    "en": "to poo",
+    "lemma": "kakiti",
+    "pos": "Verb",
+    "aspect": "Imperfective",
+    "notes": "Everyday child-friendly Serbian verb for 'to poo' ('Kaki mi se!' = 'I need to poo!').",
+    "aliases": [
+      "kaki",
+      "kakim",
+      "kakiš",
+      "poo"
+    ],
+    "conjugation": {
+      "present": [
+        {
+          "person": "ja",
+          "form": "kakim"
+        },
+        {
+          "person": "ti",
+          "form": "kakiš"
+        },
+        {
+          "person": "on/ona",
+          "form": "kaki"
+        },
+        {
+          "person": "mi",
+          "form": "kakimo"
+        },
+        {
+          "person": "vi",
+          "form": "kakite"
+        },
+        {
+          "person": "oni",
+          "form": "kake"
+        }
+      ],
+      "past": [
+        {
+          "person": "ja",
+          "form": "sam kakio/la"
+        },
+        {
+          "person": "ti",
+          "form": "si kakio/la"
+        },
+        {
+          "person": "on/ona",
+          "form": "je kakio/la"
+        },
+        {
+          "person": "mi",
+          "form": "smo kakili"
+        },
+        {
+          "person": "vi",
+          "form": "ste kakili"
+        },
+        {
+          "person": "oni",
+          "form": "su kakili"
+        }
+      ],
+      "future": [
+        {
+          "person": "ja",
+          "form": "ću kakiti"
+        },
+        {
+          "person": "ti",
+          "form": "ćeš kakiti"
+        },
+        {
+          "person": "on/ona",
+          "form": "će kakiti"
+        },
+        {
+          "person": "mi",
+          "form": "ćemo kakiti"
+        },
+        {
+          "person": "vi",
+          "form": "ćete kakiti"
+        },
+        {
+          "person": "oni",
+          "form": "će kakiti"
+        }
+      ],
+      "imperative": [
+        {
+          "person": "ti",
+          "form": "kaki"
+        },
+        {
+          "person": "mi",
+          "form": "kakimo"
+        },
+        {
+          "person": "vi",
+          "form": "kakite"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "sr": "Kaki mi se! Moram odmah u toalet.",
+        "en": "I need to poo! I must go to the toilet right away."
+      },
+      {
+        "sr": "Bravo, princezo!",
+        "en": "Well done, princess!"
+      }
+    ]
+  },
+  {
+    "sr": "sever",
+    "en": "north",
+    "lemma": "sever",
+    "pos": "Noun (Masculine)",
+    "notes": "Compass direction: 'na sever' (to the north).",
+    "aliases": [
+      "north"
+    ],
+    "examples": [
+      {
+        "sr": "Idi dva koraka na sever.",
+        "en": "Go two steps north."
+      }
+    ]
+  },
+  {
+    "sr": "jug",
+    "en": "south",
+    "lemma": "jug",
+    "pos": "Noun (Masculine)",
+    "notes": "Compass direction: 'na jug' (to the south).",
+    "aliases": [
+      "south"
+    ],
+    "examples": [
+      {
+        "sr": "Idi tri koraka na jug.",
+        "en": "Go three steps south."
+      }
+    ]
+  },
+  {
+    "sr": "istok",
+    "en": "east",
+    "lemma": "istok",
+    "pos": "Noun (Masculine)",
+    "notes": "Compass direction: 'na istok' (to the east).",
+    "aliases": [
+      "east"
+    ],
+    "examples": [
+      {
+        "sr": "Sunce izlazi na istoku.",
+        "en": "The sun rises in the east."
+      }
+    ]
+  },
+  {
+    "sr": "zapad",
+    "en": "west",
+    "lemma": "zapad",
+    "pos": "Noun (Masculine)",
+    "notes": "Compass direction: 'na zapad' (to the west).",
+    "aliases": [
+      "west"
+    ],
+    "examples": [
+      {
+        "sr": "Šuma je na zapadu.",
+        "en": "The forest is to the west."
+      }
+    ]
+  },
+  {
+    "sr": "zelen",
+    "en": "green",
+    "lemma": "zelen",
+    "pos": "Adjective",
+    "notes": "Masculine: zelen, Feminine: zelena, Neuter: zeleno.",
+    "aliases": [
+      "zelena",
+      "zeleno",
+      "green"
+    ],
+    "examples": [
+      {
+        "sr": "Sačekaj dok znak ne postane zelen!",
+        "en": "Wait till the sign turns green!"
+      }
+    ]
+  },
+  {
+    "sr": "crven",
+    "en": "red",
+    "lemma": "crven",
+    "pos": "Adjective",
+    "notes": "Masculine: crven, Feminine: crvena, Neuter: crveno.",
+    "aliases": [
+      "crvena",
+      "crveno",
+      "crveni",
+      "red"
+    ],
+    "examples": [
+      {
+        "sr": "Crveni znak znači stani.",
+        "en": "The red sign means stop."
+      }
+    ]
+  },
+  {
+    "sr": "plav",
+    "en": "blue",
+    "lemma": "plav",
+    "pos": "Adjective",
+    "notes": "Masculine: plav, Feminine: plava, Neuter: plavo.",
+    "aliases": [
+      "plava",
+      "plavo",
+      "plavu",
+      "blue"
+    ],
+    "examples": [
+      {
+        "sr": "Plava princeza voli nebo.",
+        "en": "The blue princess loves the sky."
+      }
+    ]
+  },
+  {
+    "sr": "roze",
+    "en": "pink",
+    "lemma": "roze",
+    "pos": "Adjective (Invariable)",
+    "notes": "Invariable colour adjective in Serbian (same for m/f/n).",
+    "aliases": [
+      "pink"
+    ],
+    "examples": [
+      {
+        "sr": "Roze princeza ima lepu haljinu.",
+        "en": "The pink princess has a pretty dress."
+      }
+    ]
+  },
+  {
+    "sr": "srećan",
+    "en": "happy",
+    "lemma": "srećan",
+    "pos": "Adjective",
+    "notes": "Masculine: srećan, Feminine: srećna, Neuter: srećno.",
+    "aliases": [
+      "srećna",
+      "srećno",
+      "srećni",
+      "happy"
+    ],
+    "examples": [
+      {
+        "sr": "Ona je bila veoma srećna.",
+        "en": "She was very happy."
+      }
+    ]
+  },
+  {
+    "sr": "hrabar",
+    "en": "brave",
+    "lemma": "hrabar",
+    "pos": "Adjective",
+    "notes": "Masculine: hrabar, Feminine: hrabra, Neuter: hrabro.",
+    "aliases": [
+      "hrabra",
+      "hrabro",
+      "brave"
+    ],
+    "examples": [
+      {
+        "sr": "Budi hrabra, princezo!",
+        "en": "Be brave, princess!"
+      }
+    ]
+  },
+  {
+    "sr": "zajedno",
+    "en": "together",
+    "lemma": "zajedno",
+    "pos": "Adverb",
+    "notes": "Invariable adverb.",
+    "aliases": [
+      "together"
+    ],
+    "examples": [
+      {
+        "sr": "Sedeli su tamo, osećajući se srećno zajedno.",
+        "en": "They sat there, feeling happy together."
+      }
+    ]
+  },
+  {
+    "sr": "zauvek",
+    "en": "forever / always",
+    "lemma": "zauvek",
+    "pos": "Adverb",
+    "notes": "Ekavica form (Ijekavica: zauvijek).",
+    "aliases": [
+      "forever",
+      "always"
+    ],
+    "examples": [
+      {
+        "sr": "To traje zauvek.",
+        "en": "It lasts forever."
+      }
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   // Quick browser health-check: visit https://thps-gym.vercel.app/api/identify-snap
   if (req.method === 'GET') {
     return res.status(200).json({

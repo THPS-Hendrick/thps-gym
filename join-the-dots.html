@@ -613,8 +613,8 @@
         function resizeCanvasAndLoad(keepProgress = false) {
             const rect = traceCanvas.parentElement.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            const w = Math.max(300, rect.width);
-            const h = Math.max(260, rect.height);
+            const w = Math.max(160, rect.width);
+            const h = Math.max(120, rect.height);
             traceCanvas.width = Math.round(w * dpr);
             traceCanvas.height = Math.round(h * dpr);
 
@@ -893,50 +893,80 @@
                 });
                 ctx.restore();
 
-                // 4. Draw Numbered Dots (with big pulsing beacon on the NEXT dot to hit!)
-                state.strokes.forEach((st, sIdx) => {
-                    st.dots.forEach((d, dIdx) => {
-                        const isNext = !state.finished && sIdx === state.activeStrokeIdx && dIdx === state.activeDotIdx;
-                        // Avoid drawing closing dot on top of Dot 1 until it's actually the final step!
-                        if (d.isClosing && !isNext && !d.hit) return;
-
-                        if (isNext) {
-                            const pulse = dotR + 6 + Math.sin(state.animTime * 7) * 5;
-                            ctx.save();
-                            ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
-                            ctx.beginPath();
-                            ctx.arc(d.x, d.y, pulse, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.restore();
-                        }
-
+                // 4. Draw Numbered Dots with smart z-ordering:
+                //    4A. Back layer: Completed (hit) dots move behind all remaining dots
+                state.strokes.forEach((st) => {
+                    st.dots.forEach((d) => {
+                        if (!d.hit) return;
                         ctx.save();
-                        if (d.hit) {
-                            ctx.fillStyle = strokeColor;
-                            ctx.strokeStyle = '#ffffff';
-                            ctx.lineWidth = 3;
-                            ctx.beginPath();
-                            ctx.arc(d.x, d.y, dotR * 0.72, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.stroke();
-                        } else {
-                            ctx.fillStyle = isNext ? '#fde047' : '#ffffff';
-                            ctx.strokeStyle = isNext ? '#ea580c' : '#7c3aed';
-                            ctx.lineWidth = isNext ? 3.5 : 2.5;
-                            ctx.beginPath();
-                            ctx.arc(d.x, d.y, isNext ? dotR + 2 : dotR, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.stroke();
-
-                            ctx.fillStyle = isNext ? '#7c2d12' : '#4c1d95';
-                            ctx.font = `bold ${state.catKey === 'colours' ? 11 : 14}px Fredoka, sans-serif`;
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(String(d.num), d.x, d.y + 1);
-                        }
+                        ctx.fillStyle = strokeColor;
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.arc(d.x, d.y, dotR * 0.68, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
                         ctx.restore();
                     });
                 });
+
+                //    4B. Front layer: Unhit dots drawn in REVERSE order (highest -> lowest)
+                //        so earlier numbers ALWAYS sit on top of later overlapping numbers!
+                let nextDotRef = null;
+                for (let sIdx = state.strokes.length - 1; sIdx >= 0; sIdx--) {
+                    const st = state.strokes[sIdx];
+                    for (let dIdx = st.dots.length - 1; dIdx >= 0; dIdx--) {
+                        const d = st.dots[dIdx];
+                        if (d.hit) continue;
+                        const isNext = !state.finished && sIdx === state.activeStrokeIdx && dIdx === state.activeDotIdx;
+                        if (d.isClosing && !isNext) continue;
+                        if (isNext) {
+                            nextDotRef = d;
+                            continue; // Drawn last so it's always on the very top!
+                        }
+                        ctx.save();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.strokeStyle = '#7c3aed';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.arc(d.x, d.y, dotR, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#4c1d95';
+                        ctx.font = `bold ${state.catKey === 'colours' ? 11 : 14}px Fredoka, sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(String(d.num), d.x, d.y + 1);
+                        ctx.restore();
+                    }
+                }
+
+                //    4C. Topmost layer: Active next dot with pulsing yellow beacon
+                if (nextDotRef) {
+                    const d = nextDotRef;
+                    const pulse = dotR + 6 + Math.sin(state.animTime * 7) * 5;
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, pulse, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.strokeStyle = '#ea580c';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, dotR + 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#7c2d12';
+                    ctx.font = `bold ${state.catKey === 'colours' ? 11 : 14}px Fredoka, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(String(d.num), d.x, d.y + 1);
+                    ctx.restore();
+                }
 
                 // 5. Celebration Sparkles
                 for (let i = state.particles.length - 1; i >= 0; i--) {

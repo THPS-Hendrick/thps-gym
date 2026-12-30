@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Join the Dots! ✨ Letters, Numbers, Shapes &amp; Colours</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: 'Fredoka', sans-serif;
+            background: #1e1b4b;
+        }
+        .squish-btn {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+        }
+        .squish-btn:active { transform: scale(0.88); }
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-gentle { animation: floatGentle 2.8s ease-in-out infinite; }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        #trace-canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="relative w-full h-[100dvh] overflow-hidden bg-gradient-to-b from-indigo-900 via-purple-800 to-pink-700">
+
+    <!-- ========================================== -->
+    <!-- 1. MAIN CATEGORY SELECTION MENU            -->
+    <!-- ========================================== -->
+    <div id="menu-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <a href="index.html" class="squish-btn absolute top-3 left-3 h-10 px-3.5 rounded-full bg-white/90 border-2 border-purple-200 shadow-md flex items-center gap-1.5 text-sm font-bold text-purple-800 z-10">
+            ← Menu
+        </a>
+        <button id="menu-mute-btn" type="button" aria-label="Toggle Sound" class="squish-btn absolute top-3 right-3 w-10 h-10 rounded-full bg-white/90 border-2 border-purple-200 shadow-md flex items-center justify-center text-lg z-10">
+            🔊
+        </button>
+
+        <div class="relative z-10 bg-white/95 backdrop-blur-md rounded-[2.2rem] border-4 border-amber-200 shadow-2xl px-5 py-6 sm:px-8 sm:py-7 max-w-xl w-full text-center flex flex-col items-center gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-4xl font-bold text-purple-900 tracking-tight leading-tight">
+                    ✏️ Join the Dots! ✨
+                </h1>
+                <p class="text-xs sm:text-sm font-semibold text-purple-600 mt-1">
+                    Use your finger to connect the dots &amp; trace!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 w-full">
+                <!-- 1. Numbers -->
+                <button data-cat="numbers" type="button" class="cat-btn squish-btn rounded-3xl bg-gradient-to-b from-sky-100 to-blue-200 border-4 border-sky-400 p-4 flex flex-col items-center gap-1.5 shadow-lg">
+                    <span class="text-4xl sm:text-5xl leading-none">🔢</span>
+                    <span class="text-lg sm:text-xl font-bold text-blue-950">Numbers</span>
+                    <span class="text-xs font-semibold text-blue-800">0 through 9</span>
+                </button>
+
+                <!-- 2. Letters -->
+                <button data-cat="letters" type="button" class="cat-btn squish-btn rounded-3xl bg-gradient-to-b from-pink-100 to-rose-200 border-4 border-pink-400 p-4 flex flex-col items-center gap-1.5 shadow-lg">
+                    <span class="text-4xl sm:text-5xl leading-none">🔤</span>
+                    <span class="text-lg sm:text-xl font-bold text-rose-950">Letters</span>
+                    <span class="text-xs font-semibold text-rose-800">Aa through Zz</span>
+                </button>
+
+                <!-- 3. Shapes -->
+                <button data-cat="shapes" type="button" class="cat-btn squish-btn rounded-3xl bg-gradient-to-b from-emerald-100 to-teal-200 border-4 border-emerald-400 p-4 flex flex-col items-center gap-1.5 shadow-lg">
+                    <span class="text-4xl sm:text-5xl leading-none">🔷</span>
+                    <span class="text-lg sm:text-xl font-bold text-emerald-950">Shapes</span>
+                    <span class="text-xs font-semibold text-emerald-800">Triangle to Decagon</span>
+                </button>
+
+                <!-- 4. Colours -->
+                <button data-cat="colours" type="button" class="cat-btn squish-btn rounded-3xl bg-gradient-to-b from-amber-100 via-yellow-100 to-orange-200 border-4 border-amber-400 p-4 flex flex-col items-center gap-1.5 shadow-lg">
+                    <span class="text-4xl sm:text-5xl leading-none">🌈</span>
+                    <span class="text-lg sm:text-xl font-bold text-amber-950">Colours</span>
+                    <span class="text-xs font-semibold text-amber-800">Trace colour words!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. ITEM PICKER SUB-MENU                    -->
+    <!-- ========================================== -->
+    <div id="picker-screen" class="hidden fixed inset-0 z-30 flex flex-col items-center p-3 sm:p-5 overflow-hidden">
+        <div class="w-full max-w-3xl flex items-center justify-between gap-2 mb-3">
+            <button id="picker-back-btn" type="button" class="squish-btn h-10 px-4 rounded-full bg-white/95 border-2 border-purple-200 shadow-md font-bold text-sm text-purple-900">
+                ← Categories
+            </button>
+            <div class="bg-amber-50/95 px-4 py-1.5 rounded-full border-2 border-amber-300 shadow-md flex items-center gap-1.5">
+                <span id="picker-icon" class="text-xl leading-none">🔢</span>
+                <span id="picker-title" class="text-base sm:text-lg font-bold text-amber-950">Numbers</span>
+            </div>
+            <div id="picker-stars" class="bg-white/90 px-3 py-1.5 rounded-full border-2 border-yellow-300 shadow-md text-xs sm:text-sm font-bold text-purple-900">
+                ⭐ 0 / 10
+            </div>
+        </div>
+
+        <div class="flex-1 w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-[2rem] border-4 border-amber-200 shadow-2xl p-3 sm:p-5 overflow-y-auto">
+            <div id="picker-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 sm:gap-3"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. INTERACTIVE DOT-TO-DOT TRACING STAGE    -->
+    <!-- ========================================== -->
+    <div id="play-screen" class="hidden fixed inset-0 z-30 flex flex-col items-center justify-between p-2.5 sm:p-4">
+
+        <!-- Top Bar -->
+        <div class="w-full max-w-4xl flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+                <button id="play-back-btn" type="button" class="squish-btn h-10 px-3.5 rounded-full bg-white/95 border-2 border-purple-200 shadow font-bold text-xs sm:text-sm text-purple-900">
+                    ← Pick
+                </button>
+                <button id="play-speak-btn" type="button" title="Hear it!" class="squish-btn w-10 h-10 rounded-full bg-emerald-100 border-2 border-emerald-400 shadow flex items-center justify-center text-lg">
+                    🗣️
+                </button>
+            </div>
+
+            <!-- Title Pill -->
+            <div class="bg-amber-50/95 px-4 py-1.5 rounded-full border-2 border-amber-300 shadow-lg flex items-center gap-2">
+                <span id="play-badge" class="text-lg sm:text-xl leading-none">✏️</span>
+                <span id="play-title" class="text-sm sm:text-lg font-bold text-purple-950">Letter A a</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button id="play-guide-btn" type="button" class="squish-btn h-10 px-3 rounded-full bg-white/95 border-2 border-yellow-300 shadow font-bold text-xs sm:text-sm text-purple-900">
+                    👻 Guide: ON
+                </button>
+                <button id="play-mute-btn" type="button" aria-label="Toggle Sound" class="squish-btn w-10 h-10 rounded-full bg-white/95 border-2 border-purple-200 shadow flex items-center justify-center text-lg">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- Drawing Board -->
+        <div class="relative flex-1 w-full max-w-4xl my-2.5 bg-amber-50 rounded-[2rem] border-4 border-amber-300 shadow-2xl overflow-hidden flex items-center justify-center">
+            <canvas id="trace-canvas" class="w-full h-full block"></canvas>
+
+            <!-- Celebration Banner Overlay -->
+            <div id="win-banner" class="hidden absolute inset-x-4 bottom-4 sm:bottom-6 z-20 flex flex-col items-center pointer-events-auto">
+                <div class="pop-in bg-white/95 backdrop-blur-md rounded-3xl border-4 border-emerald-400 shadow-2xl px-5 py-3.5 max-w-md w-full text-center flex flex-col items-center gap-2">
+                    <div id="win-text" class="text-xl sm:text-2xl font-bold text-purple-950">🎉 Awesome! You traced A a!</div>
+                    <div class="flex items-center gap-2.5 w-full">
+                        <button id="win-again-btn" type="button" class="squish-btn flex-1 py-2.5 rounded-2xl bg-amber-200 text-amber-950 font-bold text-sm sm:text-base border-2 border-amber-400">
+                            Trace Again 🔄
+                        </button>
+                        <button id="win-next-btn" type="button" class="squish-btn flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold text-sm sm:text-base border-2 border-white shadow-lg">
+                            Next →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Controls: Prev | Reset | Progress | Next -->
+        <div class="w-full max-w-4xl flex items-center justify-between gap-2">
+            <button id="prev-item-btn" type="button" class="squish-btn h-11 px-4 rounded-full bg-white/95 border-3 border-white shadow-lg font-bold text-sm sm:text-base text-purple-900">
+                ⬅️ Prev
+            </button>
+
+            <div class="flex items-center gap-2">
+                <button id="reset-btn" type="button" class="squish-btn h-11 px-4 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 border-3 border-white shadow-lg font-bold text-sm sm:text-base text-purple-950">
+                    🔄 Start Over
+                </button>
+                <div id="dot-progress-pill" class="bg-white/90 px-3.5 py-2 rounded-full border-2 border-purple-200 shadow text-xs sm:text-sm font-bold text-purple-900">
+                    Dot 1 / 10
+                </div>
+            </div>
+
+            <button id="next-item-btn" type="button" class="squish-btn h-11 px-4 rounded-full bg-gradient-to-r from-pink-400 to-purple-500 border-3 border-white shadow-lg font-bold text-sm sm:text-base text-white">
+                Next ➡️
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. AUDIO SYNTHESIZER + FRIENDLY VOICE
+        // ==========================================
+        let audioCtx = null;
+        let isMuted = false;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(fStart, fEnd, dur = 0.12, type = 'sine', vol = 0.18, delay = 0) {
+            if (isMuted) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(fStart, now);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(50, fEnd), now + dur);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+        }
+
+        const SCALE = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 783.99, 880.00];
+        function playDotChime(idx) {
+            const f = SCALE[idx % SCALE.length];
+            playTone(f, f * 1.04, 0.16, 'triangle', 0.20, 0);
+        }
+        function playStrokeDone() {
+            playTone(523.25, 659.25, 0.12, 'triangle', 0.16, 0);
+            playTone(659.25, 783.99, 0.16, 'triangle', 0.16, 0.07);
+        }
+        function playVictoryFanfare() {
+            [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+                playTone(f, f * 1.02, 0.30, 'triangle', 0.20, i * 0.075);
+            });
+        }
+        function playUiPop(pitch = 520) {
+            playTone(pitch, pitch * 1.45, 0.08, 'sine', 0.15, 0);
+        }
+        function speak(text) {
+            if (isMuted || !text || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-AU';
+                u.pitch = 1.18;
+                u.rate = 0.96;
+                window.speechSynthesis.speak(u);
+            } catch {}
+        }
+
+        // ==========================================
+        // 2. GLYPH STROKE DEFINITIONS (SCHOOL PRINT STYLE)
+        //    Each glyph is an array of strokes.
+        //    Each stroke is an array of [x, y] points in normalized [0..1, 0..1] box.
+        // ==========================================
+        function arcPts(cx, cy, rx, ry, aStartDeg, aEndDeg, steps = 8) {
+            const pts = [];
+            for (let i = 0; i <= steps; i++) {
+                const a = (aStartDeg + (aEndDeg - aStartDeg) * (i / steps)) * Math.PI / 180;
+                pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
+            }
+            return pts;
+        }
+
+        const DIGITS = {
+            '0': [ arcPts(0.5, 0.5, 0.30, 0.44, -90, 270, 12) ],
+            '1': [ [[0.35, 0.22], [0.52, 0.08], [0.52, 0.92]] ],
+            '2': [ [...arcPts(0.5, 0.28, 0.28, 0.20, -170, 25, 7), [0.22, 0.92], [0.80, 0.92]] ],
+            '3': [ [...arcPts(0.48, 0.28, 0.26, 0.20, -160, 85, 6), ...arcPts(0.48, 0.70, 0.28, 0.22, -85, 165, 7)] ],
+            '4': [ [[0.64, 0.92], [0.64, 0.08], [0.20, 0.64], [0.82, 0.64]] ],
+            '5': [ [[0.76, 0.08], [0.28, 0.08], [0.26, 0.46], ...arcPts(0.48, 0.68, 0.28, 0.24, -110, 160, 7)] ],
+            '6': [ [...arcPts(0.52, 0.28, 0.24, 0.20, -35, -180, 4), [0.24, 0.66], ...arcPts(0.50, 0.68, 0.26, 0.24, 180, -180, 10)] ],
+            '7': [ [[0.22, 0.08], [0.80, 0.08], [0.40, 0.92]] ],
+            '8': [ [...arcPts(0.50, 0.28, 0.24, 0.20, -90, 270, 10)], [...arcPts(0.50, 0.70, 0.28, 0.22, -90, 270, 10)] ],
+            '9': [ [...arcPts(0.48, 0.30, 0.25, 0.22, 0, -360, 10), [0.73, 0.30], [0.73, 0.72], ...arcPts(0.48, 0.72, 0.25, 0.20, 0, 155, 5)] ]
+        };
+
+        const UPPER = {
+            'A': [ [[0.50, 0.08], [0.16, 0.92]], [[0.50, 0.08], [0.84, 0.92]], [[0.28, 0.62], [0.72, 0.62]] ],
+            'B': [ [[0.24, 0.08], [0.24, 0.92]], [[0.24, 0.08], ...arcPts(0.52, 0.28, 0.24, 0.20, -90, 90, 6), [0.24, 0.48]], [[0.24, 0.48], ...arcPts(0.54, 0.70, 0.26, 0.22, -90, 90, 6), [0.24, 0.92]] ],
+            'C': [ arcPts(0.56, 0.50, 0.34, 0.42, -45, -315, 10) ],
+            'D': [ [[0.24, 0.08], [0.24, 0.92]], [[0.24, 0.08], ...arcPts(0.42, 0.50, 0.38, 0.42, -90, 90, 8), [0.24, 0.92]] ],
+            'E': [ [[0.24, 0.08], [0.24, 0.92]], [[0.24, 0.08], [0.78, 0.08]], [[0.24, 0.50], [0.70, 0.50]], [[0.24, 0.92], [0.78, 0.92]] ],
+            'F': [ [[0.24, 0.08], [0.24, 0.92]], [[0.24, 0.08], [0.78, 0.08]], [[0.24, 0.50], [0.70, 0.50]] ],
+            'G': [ [...arcPts(0.54, 0.50, 0.34, 0.42, -40, -355, 11), [0.54, 0.52]] ],
+            'H': [ [[0.22, 0.08], [0.22, 0.92]], [[0.78, 0.08], [0.78, 0.92]], [[0.22, 0.50], [0.78, 0.50]] ],
+            'I': [ [[0.50, 0.08], [0.50, 0.92]], [[0.28, 0.08], [0.72, 0.08]], [[0.28, 0.92], [0.72, 0.92]] ],
+            'J': [ [[0.66, 0.08], [0.66, 0.70], ...arcPts(0.44, 0.70, 0.22, 0.22, 0, 175, 6)], [[0.38, 0.08], [0.84, 0.08]] ],
+            'K': [ [[0.24, 0.08], [0.24, 0.92]], [[0.78, 0.08], [0.24, 0.52]], [[0.38, 0.42], [0.80, 0.92]] ],
+            'L': [ [[0.24, 0.08], [0.24, 0.92], [0.78, 0.92]] ],
+            'M': [ [[0.16, 0.92], [0.16, 0.08], [0.50, 0.56], [0.84, 0.08], [0.84, 0.92]] ],
+            'N': [ [[0.20, 0.92], [0.20, 0.08], [0.80, 0.92], [0.80, 0.08]] ],
+            'O': [ arcPts(0.50, 0.50, 0.34, 0.42, -90, 270, 12) ],
+            'P': [ [[0.24, 0.08], [0.24, 0.92]], [[0.24, 0.08], ...arcPts(0.52, 0.30, 0.26, 0.22, -90, 90, 7), [0.24, 0.52]] ],
+            'Q': [ arcPts(0.50, 0.48, 0.34, 0.40, -90, 270, 12), [[0.56, 0.66], [0.84, 0.94]] ],
+            'R': [ [[0.24, 0.08], [0.24, 0.92]], [[0.24, 0.08], ...arcPts(0.52, 0.30, 0.26, 0.22, -90, 90, 7), [0.24, 0.52]], [[0.48, 0.52], [0.80, 0.92]] ],
+            'S': [ [...arcPts(0.50, 0.28, 0.26, 0.20, -25, -265, 7), ...arcPts(0.50, 0.70, 0.28, 0.22, -95, 165, 7)] ],
+            'T': [ [[0.16, 0.08], [0.84, 0.08]], [[0.50, 0.08], [0.50, 0.92]] ],
+            'U': [ [[0.22, 0.08], [0.22, 0.64], ...arcPts(0.50, 0.64, 0.28, 0.28, 180, 0, 7), [0.78, 0.08]] ],
+            'V': [ [[0.18, 0.08], [0.50, 0.92], [0.82, 0.08]] ],
+            'W': [ [[0.12, 0.08], [0.30, 0.92], [0.50, 0.42], [0.70, 0.92], [0.88, 0.08]] ],
+            'X': [ [[0.20, 0.08], [0.80, 0.92]], [[0.80, 0.08], [0.20, 0.92]] ],
+            'Y': [ [[0.18, 0.08], [0.50, 0.50]], [[0.82, 0.08], [0.50, 0.50], [0.50, 0.92]] ],
+            'Z': [ [[0.20, 0.08], [0.80, 0.08], [0.20, 0.92], [0.80, 0.92]] ]
+        };
+
+        const LOWER = {
+            'a': [ arcPts(0.46, 0.66, 0.26, 0.24, -20, -340, 10), [[0.72, 0.42], [0.72, 0.90]] ],
+            'b': [ [[0.26, 0.08], [0.26, 0.90]], arcPts(0.52, 0.66, 0.26, 0.24, -180, 180, 10) ],
+            'c': [ arcPts(0.54, 0.66, 0.26, 0.24, -40, -320, 9) ],
+            'd': [ arcPts(0.46, 0.66, 0.26, 0.24, 0, -360, 10), [[0.72, 0.08], [0.72, 0.90]] ],
+            'e': [ [[0.24, 0.66], [0.76, 0.66], ...arcPts(0.50, 0.66, 0.26, 0.24, 0, -320, 10)] ],
+            'f': [ [...arcPts(0.62, 0.24, 0.16, 0.16, -20, -180, 5), [0.46, 0.90]], [[0.28, 0.44], [0.68, 0.44]] ],
+            'g': [ arcPts(0.46, 0.56, 0.24, 0.20, 0, -360, 9), [[0.70, 0.36], [0.70, 0.86], ...arcPts(0.48, 0.84, 0.22, 0.14, 0, 160, 5)] ],
+            'h': [ [[0.26, 0.08], [0.26, 0.90]], [[0.26, 0.56], ...arcPts(0.50, 0.56, 0.24, 0.18, 180, 360, 6), [0.74, 0.90]] ],
+            'i': [ [[0.50, 0.42], [0.50, 0.90]], [[0.50, 0.20], [0.50, 0.24]] ],
+            'j': [ [[0.58, 0.42], [0.58, 0.84], ...arcPts(0.40, 0.84, 0.18, 0.14, 0, 170, 5)], [[0.58, 0.20], [0.58, 0.24]] ],
+            'k': [ [[0.26, 0.08], [0.26, 0.90]], [[0.72, 0.42], [0.26, 0.68]], [[0.42, 0.60], [0.74, 0.90]] ],
+            'l': [ [[0.50, 0.08], [0.50, 0.90]] ],
+            'm': [ [[0.14, 0.42], [0.14, 0.90]], [[0.14, 0.56], ...arcPts(0.32, 0.56, 0.18, 0.16, 180, 360, 5), [0.50, 0.90]], [[0.50, 0.56], ...arcPts(0.68, 0.56, 0.18, 0.16, 180, 360, 5), [0.86, 0.90]] ],
+            'n': [ [[0.26, 0.42], [0.26, 0.90]], [[0.26, 0.56], ...arcPts(0.50, 0.56, 0.24, 0.16, 180, 360, 6), [0.74, 0.90]] ],
+            'o': [ arcPts(0.50, 0.66, 0.26, 0.24, -90, 270, 10) ],
+            'p': [ [[0.26, 0.36], [0.26, 0.98]], arcPts(0.50, 0.58, 0.24, 0.20, -180, 180, 10) ],
+            'q': [ arcPts(0.48, 0.58, 0.24, 0.20, 0, -360, 10), [[0.72, 0.36], [0.72, 0.98]] ],
+            'r': [ [[0.32, 0.42], [0.32, 0.90]], [[0.32, 0.58], ...arcPts(0.54, 0.56, 0.22, 0.16, 180, 315, 5)] ],
+            's': [ [...arcPts(0.50, 0.52, 0.22, 0.13, -25, -265, 6), ...arcPts(0.50, 0.78, 0.23, 0.14, -95, 165, 6)] ],
+            't': [ [[0.48, 0.14], [0.48, 0.80], ...arcPts(0.60, 0.80, 0.12, 0.10, 180, 60, 4)], [[0.28, 0.40], [0.68, 0.40]] ],
+            'u': [ [[0.26, 0.42], [0.26, 0.72], ...arcPts(0.50, 0.72, 0.24, 0.18, 180, 0, 6), [0.74, 0.42], [0.74, 0.90]] ],
+            'v': [ [[0.22, 0.42], [0.50, 0.90], [0.78, 0.42]] ],
+            'w': [ [[0.14, 0.42], [0.32, 0.90], [0.50, 0.54], [0.68, 0.90], [0.86, 0.42]] ],
+            'x': [ [[0.24, 0.42], [0.76, 0.90]], [[0.76, 0.42], [0.24, 0.90]] ],
+            'y': [ [[0.24, 0.42], [0.50, 0.82]], [[0.76, 0.42], [0.38, 0.98]] ],
+            'z': [ [[0.24, 0.42], [0.76, 0.42], [0.24, 0.90], [0.76, 0.90]] ]
+        };
+
+        // Resample a polyline to evenly spaced dots so every stroke has crisp, kid-friendly dot spacing
+        function resamplePolyline(pts, spacing) {
+            if (pts.length <= 1) return pts.map(p => [...p]);
+            let totalLen = 0;
+            for (let i = 1; i < pts.length; i++) {
+                totalLen += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+            }
+            if (totalLen < 0.001) return [pts[0]];
+            const count = Math.max(2, Math.round(totalLen / spacing) + 1);
+            const out = [pts[0]];
+            const step = totalLen / (count - 1);
+            let target = step;
+            let acc = 0;
+            let segIdx = 1;
+
+            while (out.length < count - 1 && segIdx < pts.length) {
+                const p0 = pts[segIdx - 1], p1 = pts[segIdx];
+                const segLen = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+                if (acc + segLen >= target && segLen > 0) {
+                    const frac = (target - acc) / segLen;
+                    out.push([p0[0] + (p1[0] - p0[0]) * frac, p0[1] + (p1[1] - p0[1]) * frac]);
+                    target += step;
+                } else {
+                    acc += segLen;
+                    segIdx++;
+                }
+            }
+            out.push(pts[pts.length - 1]);
+            return out;
+        }
+
+        // ==========================================
+        // 3. BUILD ALL 4 CATEGORIES
+        // ==========================================
+        const SHAPES_DATA = [
+            { id: 'triangle',  name: 'Triangle',  sides: 3,  emoji: '🔺', color: '#ef4444' },
+            { id: 'square',    name: 'Square',    sides: 4,  emoji: '🟦', color: '#3b82f6' },
+            { id: 'pentagon',  name: 'Pentagon',  sides: 5,  emoji: '⬟',  color: '#10b981' },
+            { id: 'hexagon',   name: 'Hexagon',   sides: 6,  emoji: '⬢',  color: '#f59e0b' },
+            { id: 'heptagon',  name: 'Heptagon',  sides: 7,  emoji: '⭐', color: '#ec4899' },
+            { id: 'octagon',   name: 'Octagon',   sides: 8,  emoji: '🛑', color: '#8b5cf6' },
+            { id: 'nonagon',   name: 'Nonagon',   sides: 9,  emoji: '💠', color: '#06b6d4' },
+            { id: 'decagon',   name: 'Decagon',   sides: 10, emoji: '🌟', color: '#f97316' }
+        ];
+
+        const COLOURS_DATA = [
+            { id: 'red',    word: 'RED',    hex: '#ef4444', bg: '#fee2e2', emoji: '❤️' },
+            { id: 'orange', word: 'ORANGE', hex: '#f97316', bg: '#ffedd5', emoji: '🧡' },
+            { id: 'yellow', word: 'YELLOW', hex: '#eab308', bg: '#fef9c3', emoji: '💛' },
+            { id: 'green',  word: 'GREEN',  hex: '#22c55e', bg: '#dcfce7', emoji: '💚' },
+            { id: 'blue',   word: 'BLUE',   hex: '#3b82f6', bg: '#dbeafe', emoji: '💙' },
+            { id: 'purple', word: 'PURPLE', hex: '#a855f7', bg: '#f3e8ff', emoji: '💜' },
+            { id: 'pink',   word: 'PINK',   hex: '#ec4899', bg: '#fce7f3', emoji: '🩷' },
+            { id: 'brown',  word: 'BROWN',  hex: '#92400e', bg: '#fef3c7', emoji: '🤎' },
+            { id: 'black',  word: 'BLACK',  hex: '#1e293b', bg: '#e2e8f0', emoji: '🖤' },
+            { id: 'white',  word: 'WHITE',  hex: '#64748b', bg: '#f8fafc', emoji: '🤍' }
+        ];
+
+        const CATEGORIES = {
+            numbers: {
+                title: 'Numbers (0–9)',
+                icon: '🔢',
+                items: Array.from({ length: 10 }, (_, n) => ({
+                    id: `num_${n}`,
+                    label: String(n),
+                    title: `Number ${n}`,
+                    speakText: `Number ${n}`,
+                    winText: `Awesome! You traced number ${n}!`,
+                    color: ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#6366f1','#a855f7','#ec4899','#14b8a6'][n],
+                    buildStrokes: (w, h) => placeGlyphsInBox([DIGITS[String(n)]], w, h, 0.20)
+                }))
+            },
+            letters: {
+                title: 'Letters (Aa–Zz)',
+                icon: '🔤',
+                items: Array.from({ length: 26 }, (_, i) => {
+                    const up = String.fromCharCode(65 + i);
+                    const lo = String.fromCharCode(97 + i);
+                    return {
+                        id: `let_${up}`,
+                        label: `${up} ${lo}`,
+                        title: `Letter ${up} ${lo}`,
+                        speakText: `Letter ${up}`,
+                        winText: `Hooray! You wrote ${up} and ${lo}!`,
+                        color: ['#ec4899','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444'][i % 6],
+                        buildStrokes: (w, h) => placeGlyphsInBox([UPPER[up], LOWER[lo]], w, h, 0.24)
+                    };
+                })
+            },
+            shapes: {
+                title: 'Shapes (3–10 Sides)',
+                icon: '🔷',
+                items: SHAPES_DATA.map(sh => ({
+                    id: `shape_${sh.id}`,
+                    label: sh.name,
+                    sub: `${sh.sides} sides`,
+                    emoji: sh.emoji,
+                    title: `${sh.name} (${sh.sides} sides)`,
+                    speakText: `${sh.name}. It has ${sh.sides} sides!`,
+                    winText: `Amazing! You made a ${sh.name}!`,
+                    color: sh.color,
+                    buildStrokes: (w, h) => buildPolygonStroke(sh.sides, w, h)
+                }))
+            },
+            colours: {
+                title: 'Colour Words',
+                icon: '🌈',
+                items: COLOURS_DATA.map(c => ({
+                    id: `col_${c.id}`,
+                    label: c.word,
+                    emoji: c.emoji,
+                    swatch: c.hex,
+                    bg: c.bg,
+                    title: `Colour: ${c.word}`,
+                    speakText: c.word.toLowerCase(),
+                    winText: `Yay! You spelled ${c.word}! ${c.emoji}`,
+                    color: c.hex,
+                    buildStrokes: (w, h) => {
+                        const glyphs = c.word.split('').map(ch => UPPER[ch]);
+                        return placeGlyphsInBox(glyphs, w, h, 0.42);
+                    }
+                }))
+            }
+        };
+
+        // Places 1 or more glyphs side-by-side nicely centered inside canvas (w x h)
+        function placeGlyphsInBox(glyphList, w, h, dotSpacingNorm) {
+            const count = glyphList.length;
+            const padX = w * (count >= 4 ? 0.06 : 0.14);
+            const padY = h * 0.16;
+            const availW = w - padX * 2;
+            const availH = h - padY * 2;
+
+            const gapRatio = count === 1 ? 0 : (count === 2 ? 0.22 : 0.14);
+            const glyphAspect = 0.72; // width / height per character cell
+            const totalAspect = count * glyphAspect + (count - 1) * (glyphAspect * gapRatio);
+
+            let cellH = Math.min(availH, availW / totalAspect);
+            let cellW = cellH * glyphAspect;
+            let gapW = cellW * gapRatio;
+            let totalW = count * cellW + (count - 1) * gapW;
+
+            const startX = (w - totalW) / 2;
+            const startY = (h - cellH) / 2;
+
+            const strokes = [];
+            glyphList.forEach((glyphStrokes, gIdx) => {
+                const ox = startX + gIdx * (cellW + gapW);
+                glyphStrokes.forEach(rawPts => {
+                    const sampled = resamplePolyline(rawPts, dotSpacingNorm);
+                    const pixelPts = sampled.map(([nx, ny]) => ({
+                        x: ox + nx * cellW,
+                        y: startY + ny * cellH
+                    }));
+                    strokes.push({
+                        guidePts: rawPts.map(([nx, ny]) => ({ x: ox + nx * cellW, y: startY + ny * cellH })),
+                        dots: pixelPts
+                    });
+                });
+            });
+            return strokes;
+        }
+
+        function buildPolygonStroke(sides, w, h) {
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = Math.min(w, h) * 0.36;
+            // Rotate square by 45 deg so it sits flat; others start at top (-90 deg)
+            const startAngle = sides === 4 ? -Math.PI * 0.75 : -Math.PI / 2;
+            const pts = [];
+            for (let i = 0; i < sides; i++) {
+                const a = startAngle + (i * Math.PI * 2) / sides;
+                pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+            }
+            // Close the shape back to vertex 1!
+            pts.push({ x: pts[0].x, y: pts[0].y, isClosing: true });
+            return [{ guidePts: pts, dots: pts, isPolygon: true }];
+        }
+
+        // ==========================================
+        // 4. GAME STATE & COMPLETION TRACKING
+        // ==========================================
+        let completedSet = new Set();
+        try {
+            const saved = JSON.parse(localStorage.getItem('joinDots_completed_v1') || '[]');
+            if (Array.isArray(saved)) completedSet = new Set(saved);
+        } catch {}
+        function saveCompleted() {
+            try { localStorage.setItem('joinDots_completed_v1', JSON.stringify(Array.from(completedSet))); } catch {}
+        }
+
+        const state = {
+            catKey: 'numbers',
+            itemIdx: 0,
+            showGuide: true,
+            strokes: [],        // [{ guidePts, dots: [{x, y, num, hit}], completed }]
+            activeStrokeIdx: 0,
+            activeDotIdx: 0,
+            totalDots: 0,
+            hitDotsCount: 0,
+            isDragging: false,
+            pointerPos: null,
+            finished: false,
+            particles: [],
+            animTime: 0
+        };
+
+        // DOM Refs
+        const menuScreen = document.getElementById('menu-screen');
+        const pickerScreen = document.getElementById('picker-screen');
+        const playScreen = document.getElementById('play-screen');
+        const traceCanvas = document.getElementById('trace-canvas');
+        const ctx = traceCanvas.getContext('2d');
+        const winBanner = document.getElementById('win-banner');
+        const dotProgressPill = document.getElementById('dot-progress-pill');
+
+        function syncMuteIcons() {
+            const icon = isMuted ? '🔇' : '🔊';
+            document.getElementById('menu-mute-btn').textContent = icon;
+            document.getElementById('play-mute-btn').textContent = icon;
+        }
+
+        function showScreen(which) {
+            menuScreen.classList.toggle('hidden', which !== 'menu');
+            pickerScreen.classList.toggle('hidden', which !== 'picker');
+            playScreen.classList.toggle('hidden', which !== 'play');
+        }
+
+        function openCategoryPicker(catKey) {
+            state.catKey = catKey;
+            const cat = CATEGORIES[catKey];
+            document.getElementById('picker-icon').textContent = cat.icon;
+            document.getElementById('picker-title').textContent = cat.title;
+
+            const doneCount = cat.items.filter(it => completedSet.has(it.id)).length;
+            document.getElementById('picker-stars').textContent = `⭐ ${doneCount} / ${cat.items.length}`;
+
+            const grid = document.getElementById('picker-grid');
+            grid.innerHTML = '';
+            cat.items.forEach((item, idx) => {
+                const done = completedSet.has(item.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `squish-btn relative rounded-2xl border-3 p-3 flex flex-col items-center justify-center gap-1 shadow-sm ${
+                    done ? 'bg-amber-50 border-amber-400' : 'bg-white border-purple-200 hover:border-purple-400'
+                }`;
+                if (item.bg && !done) btn.style.backgroundColor = item.bg;
+
+                const starBadge = done ? `<span class="absolute top-1.5 right-2 text-sm">⭐</span>` : '';
+                const swatchHtml = item.swatch
+                    ? `<span class="w-7 h-7 rounded-full border-2 border-white shadow-inner" style="background:${item.swatch}"></span>`
+                    : (item.emoji ? `<span class="text-2xl leading-none">${item.emoji}</span>` : '');
+                const subHtml = item.sub ? `<span class="text-[11px] font-semibold text-slate-500">${item.sub}</span>` : '';
+                const labelSize = catKey === 'colours' ? 'text-sm sm:text-base' : (catKey === 'shapes' ? 'text-sm sm:text-base' : 'text-2xl sm:text-3xl');
+
+                btn.innerHTML = `
+                    ${starBadge}
+                    ${swatchHtml}
+                    <span class="${labelSize} font-bold leading-tight" style="color:${item.color || '#3b0764'}">${item.label}</span>
+                    ${subHtml}
+                `;
+                btn.addEventListener('click', () => {
+                    playUiPop(580);
+                    openTracingItem(catKey, idx);
+                });
+                grid.appendChild(btn);
+            });
+            showScreen('picker');
+        }
+
+        function resizeCanvasAndLoad(keepProgress = false) {
+            const rect = traceCanvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const w = Math.max(300, rect.width);
+            const h = Math.max(260, rect.height);
+            traceCanvas.width = Math.round(w * dpr);
+            traceCanvas.height = Math.round(h * dpr);
+
+            const item = CATEGORIES[state.catKey].items[state.itemIdx];
+            const rawStrokes = item.buildStrokes(w, h);
+
+            let num = 1;
+            const strokes = rawStrokes.map(st => ({
+                guidePts: st.guidePts,
+                isPolygon: Boolean(st.isPolygon),
+                completed: false,
+                dots: st.dots.map(d => ({
+                    x: d.x,
+                    y: d.y,
+                    isClosing: Boolean(d.isClosing),
+                    num: d.isClosing ? 1 : num++,
+                    hit: false
+                }))
+            }));
+
+            const prevHit = keepProgress ? state.hitDotsCount : 0;
+            state.strokes = strokes;
+            state.totalDots = strokes.reduce((acc, s) => acc + s.dots.length, 0);
+            state.activeStrokeIdx = 0;
+            state.activeDotIdx = 0;
+            state.hitDotsCount = 0;
+            state.finished = false;
+            state.isDragging = false;
+            state.pointerPos = null;
+
+            if (keepProgress && prevHit > 0) {
+                let rem = prevHit;
+                for (let s = 0; s < state.strokes.length && rem > 0; s++) {
+                    const st = state.strokes[s];
+                    for (let d = 0; d < st.dots.length && rem > 0; d++) {
+                        st.dots[d].hit = true;
+                        state.hitDotsCount++;
+                        rem--;
+                    }
+                    if (st.dots.every(dt => dt.hit)) {
+                        st.completed = true;
+                        state.activeStrokeIdx = s + 1;
+                        state.activeDotIdx = 0;
+                    } else {
+                        state.activeStrokeIdx = s;
+                        state.activeDotIdx = st.dots.findIndex(dt => !dt.hit);
+                    }
+                }
+                if (state.activeStrokeIdx >= state.strokes.length) state.finished = true;
+            }
+            updateDotProgressPill();
+        }
+
+        function openTracingItem(catKey, itemIdx) {
+            state.catKey = catKey;
+            state.itemIdx = itemIdx;
+            const item = CATEGORIES[catKey].items[itemIdx];
+
+            document.getElementById('play-badge').textContent = item.emoji || CATEGORIES[catKey].icon;
+            document.getElementById('play-title').textContent = item.title;
+            winBanner.classList.add('hidden');
+            state.particles = [];
+
+            showScreen('play');
+            requestAnimationFrame(() => {
+                resizeCanvasAndLoad(false);
+                speak(item.speakText);
+            });
+        }
+
+        function updateDotProgressPill() {
+            if (state.finished) {
+                dotProgressPill.textContent = `⭐ Done!`;
+            } else {
+                const cur = Math.min(state.hitDotsCount + 1, state.totalDots);
+                dotProgressPill.textContent = `Dot ${cur} / ${state.totalDots}`;
+            }
+        }
+
+        // ==========================================
+        // 5. POINTER / FINGER TRACING LOGIC
+        // ==========================================
+        function spawnBurst(x, y, count = 24) {
+            const emojis = ['⭐', '✨', '💖', '🎉', '🌟', '🌈'];
+            for (let i = 0; i < count; i++) {
+                const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const spd = 2.5 + Math.random() * 6;
+                state.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 3.5,
+                    g: 0.16,
+                    size: 18 + Math.random() * 14,
+                    emoji: emojis[i % emojis.length],
+                    life: 1.0,
+                    decay: 0.016 + Math.random() * 0.01
+                });
+            }
+        }
+
+        function getCanvasPoint(e) {
+            const rect = traceCanvas.getBoundingClientRect();
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        function checkDotHit(pt) {
+            if (state.finished || state.activeStrokeIdx >= state.strokes.length) return;
+            const st = state.strokes[state.activeStrokeIdx];
+            const targetDot = st.dots[state.activeDotIdx];
+            if (!targetDot) return;
+
+            // Generous touch radius for little fingers
+            const hitRadius = state.catKey === 'colours' ? 28 : 38;
+            if (Math.hypot(pt.x - targetDot.x, pt.y - targetDot.y) <= hitRadius) {
+                targetDot.hit = true;
+                state.hitDotsCount++;
+                playDotChime(state.hitDotsCount - 1);
+                spawnBurst(targetDot.x, targetDot.y, 6);
+
+                state.activeDotIdx++;
+                if (state.activeDotIdx >= st.dots.length) {
+                    st.completed = true;
+                    state.activeStrokeIdx++;
+                    state.activeDotIdx = 0;
+                    state.isDragging = false; // Lift between strokes naturally!
+
+                    if (state.activeStrokeIdx >= state.strokes.length) {
+                        // Whole page completed!
+                        state.finished = true;
+                        const item = CATEGORIES[state.catKey].items[state.itemIdx];
+                        completedSet.add(item.id);
+                        saveCompleted();
+                        playVictoryFanfare();
+                        const rect = traceCanvas.getBoundingClientRect();
+                        spawnBurst(rect.width * 0.35, rect.height * 0.45, 22);
+                        spawnBurst(rect.width * 0.65, rect.height * 0.45, 22);
+                        document.getElementById('win-text').textContent = `🎉 ${item.winText}`;
+                        winBanner.classList.remove('hidden');
+                        speak(item.winText);
+                    } else {
+                        playStrokeDone();
+                    }
+                }
+                updateDotProgressPill();
+            }
+        }
+
+        traceCanvas.addEventListener('pointerdown', (e) => {
+            if (state.finished) return;
+            ensureAudio();
+            if (traceCanvas.setPointerCapture) traceCanvas.setPointerCapture(e.pointerId);
+            const pt = getCanvasPoint(e);
+            state.isDragging = true;
+            state.pointerPos = pt;
+            checkDotHit(pt);
+        });
+
+        traceCanvas.addEventListener('pointermove', (e) => {
+            if (!state.isDragging || state.finished) return;
+            const pt = getCanvasPoint(e);
+            state.pointerPos = pt;
+            checkDotHit(pt);
+        });
+
+        const endPointer = () => {
+            state.isDragging = false;
+            state.pointerPos = null;
+        };
+        traceCanvas.addEventListener('pointerup', endPointer);
+        traceCanvas.addEventListener('pointercancel', endPointer);
+
+        // ==========================================
+        // 6. CANVAS RENDER LOOP
+        // ==========================================
+        function drawStage() {
+            state.animTime += 0.016;
+            if (!playScreen.classList.contains('hidden')) {
+                const dpr = window.devicePixelRatio || 1;
+                const w = traceCanvas.width / dpr;
+                const h = traceCanvas.height / dpr;
+                const item = CATEGORIES[state.catKey].items[state.itemIdx];
+                const strokeColor = item ? item.color : '#8b5cf6';
+
+                ctx.save();
+                ctx.scale(dpr, dpr);
+                ctx.clearRect(0, 0, w, h);
+
+                // Soft writing-paper ruled lines for Letters & Colour Words
+                if (state.catKey === 'letters' || state.catKey === 'colours') {
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+                    ctx.lineWidth = 2;
+                    [0.24, 0.56, 0.80].forEach((ry, i) => {
+                        ctx.beginPath();
+                        if (i === 1) ctx.setLineDash([8, 8]); else ctx.setLineDash([]);
+                        ctx.moveTo(20, h * ry);
+                        ctx.lineTo(w - 20, h * ry);
+                        ctx.stroke();
+                    });
+                    ctx.setLineDash([]);
+                }
+
+                const lineW = state.catKey === 'colours' ? 11 : 18;
+                const dotR = state.catKey === 'colours' ? 12 : 16;
+
+                // 1. Optional Ghost Guide Path
+                if (state.showGuide) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+                    ctx.lineWidth = lineW + 6;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    state.strokes.forEach(st => {
+                        if (st.guidePts.length < 2) return;
+                        ctx.beginPath();
+                        ctx.moveTo(st.guidePts[0].x, st.guidePts[0].y);
+                        for (let i = 1; i < st.guidePts.length; i++) {
+                            ctx.lineTo(st.guidePts[i].x, st.guidePts[i].y);
+                        }
+                        ctx.stroke();
+                    });
+                    ctx.restore();
+                }
+
+                // 2. Dashed Dotted Connector Lines for Current & Remaining Strokes
+                ctx.save();
+                ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([6, 8]);
+                ctx.lineCap = 'round';
+                state.strokes.forEach(st => {
+                    if (st.dots.length < 2) return;
+                    ctx.beginPath();
+                    ctx.moveTo(st.dots[0].x, st.dots[0].y);
+                    for (let i = 1; i < st.dots.length; i++) {
+                        ctx.lineTo(st.dots[i].x, st.dots[i].y);
+                    }
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // 3. Traced Ink Lines (Completed Strokes + In-Progress Stroke)
+                ctx.save();
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = lineW;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                state.strokes.forEach((st, sIdx) => {
+                    const hitPts = st.dots.filter(d => d.hit);
+                    if (hitPts.length >= 2) {
+                        ctx.beginPath();
+                        ctx.moveTo(hitPts[0].x, hitPts[0].y);
+                        for (let i = 1; i < hitPts.length; i++) {
+                            ctx.lineTo(hitPts[i].x, hitPts[i].y);
+                        }
+                        ctx.stroke();
+                    } else if (hitPts.length === 1 && st.dots.length === 1) {
+                        ctx.fillStyle = strokeColor;
+                        ctx.beginPath();
+                        ctx.arc(hitPts[0].x, hitPts[0].y, lineW * 0.6, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Elastic glowing preview line from last hit dot to finger
+                    if (sIdx === state.activeStrokeIdx && state.isDragging && state.pointerPos && hitPts.length > 0 && !state.finished) {
+                        const last = hitPts[hitPts.length - 1];
+                        ctx.save();
+                        ctx.strokeStyle = strokeColor;
+                        ctx.globalAlpha = 0.45;
+                        ctx.lineWidth = lineW * 0.7;
+                        ctx.beginPath();
+                        ctx.moveTo(last.x, last.y);
+                        ctx.lineTo(state.pointerPos.x, state.pointerPos.y);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                });
+                ctx.restore();
+
+                // 4. Draw Numbered Dots (with big pulsing beacon on the NEXT dot to hit!)
+                state.strokes.forEach((st, sIdx) => {
+                    st.dots.forEach((d, dIdx) => {
+                        const isNext = !state.finished && sIdx === state.activeStrokeIdx && dIdx === state.activeDotIdx;
+                        // Avoid drawing closing dot on top of Dot 1 until it's actually the final step!
+                        if (d.isClosing && !isNext && !d.hit) return;
+
+                        if (isNext) {
+                            const pulse = dotR + 6 + Math.sin(state.animTime * 7) * 5;
+                            ctx.save();
+                            ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+                            ctx.beginPath();
+                            ctx.arc(d.x, d.y, pulse, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.restore();
+                        }
+
+                        ctx.save();
+                        if (d.hit) {
+                            ctx.fillStyle = strokeColor;
+                            ctx.strokeStyle = '#ffffff';
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(d.x, d.y, dotR * 0.72, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.stroke();
+                        } else {
+                            ctx.fillStyle = isNext ? '#fde047' : '#ffffff';
+                            ctx.strokeStyle = isNext ? '#ea580c' : '#7c3aed';
+                            ctx.lineWidth = isNext ? 3.5 : 2.5;
+                            ctx.beginPath();
+                            ctx.arc(d.x, d.y, isNext ? dotR + 2 : dotR, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.stroke();
+
+                            ctx.fillStyle = isNext ? '#7c2d12' : '#4c1d95';
+                            ctx.font = `bold ${state.catKey === 'colours' ? 11 : 14}px Fredoka, sans-serif`;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(String(d.num), d.x, d.y + 1);
+                        }
+                        ctx.restore();
+                    });
+                });
+
+                // 5. Celebration Sparkles
+                for (let i = state.particles.length - 1; i >= 0; i--) {
+                    const p = state.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.g;
+                    p.life -= p.decay;
+                    if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.font = `${p.size}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(p.emoji, p.x, p.y);
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            }
+            requestAnimationFrame(drawStage);
+        }
+
+        // ==========================================
+        // 7. EVENT LISTENERS
+        // ==========================================
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                ensureAudio();
+                playUiPop(560);
+                openCategoryPicker(btn.dataset.cat);
+            });
+        });
+
+        document.getElementById('picker-back-btn').addEventListener('click', () => {
+            playUiPop(420);
+            showScreen('menu');
+        });
+
+        document.getElementById('play-back-btn').addEventListener('click', () => {
+            playUiPop(420);
+            openCategoryPicker(state.catKey);
+        });
+
+        document.getElementById('play-speak-btn').addEventListener('click', () => {
+            const item = CATEGORIES[state.catKey].items[state.itemIdx];
+            if (item) speak(item.speakText);
+        });
+
+        document.getElementById('play-guide-btn').addEventListener('click', () => {
+            playUiPop(500);
+            state.showGuide = !state.showGuide;
+            document.getElementById('play-guide-btn').textContent = state.showGuide ? '👻 Guide: ON' : '👻 Guide: OFF';
+        });
+
+        const toggleMute = () => {
+            isMuted = !isMuted;
+            syncMuteIcons();
+            if (!isMuted) playUiPop(520);
+        };
+        document.getElementById('menu-mute-btn').addEventListener('click', toggleMute);
+        document.getElementById('play-mute-btn').addEventListener('click', toggleMute);
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            playUiPop(460);
+            winBanner.classList.add('hidden');
+            resizeCanvasAndLoad(false);
+        });
+
+        document.getElementById('win-again-btn').addEventListener('click', () => {
+            playUiPop(480);
+            winBanner.classList.add('hidden');
+            resizeCanvasAndLoad(false);
+        });
+
+        const goNext = () => {
+            playUiPop(600);
+            const list = CATEGORIES[state.catKey].items;
+            openTracingItem(state.catKey, (state.itemIdx + 1) % list.length);
+        };
+        const goPrev = () => {
+            playUiPop(480);
+            const list = CATEGORIES[state.catKey].items;
+            openTracingItem(state.catKey, (state.itemIdx - 1 + list.length) % list.length);
+        };
+
+        document.getElementById('next-item-btn').addEventListener('click', goNext);
+        document.getElementById('win-next-btn').addEventListener('click', goNext);
+        document.getElementById('prev-item-btn').addEventListener('click', goPrev);
+
+        window.addEventListener('resize', () => {
+            if (!playScreen.classList.contains('hidden')) {
+                resizeCanvasAndLoad(true);
+            }
+        });
+
+        requestAnimationFrame(drawStage);
+    </script>
+</body>
+</html>

@@ -52,9 +52,12 @@
         <a href="index.html" class="squish-btn absolute top-3 left-3 h-10 px-3.5 rounded-full bg-white/90 border-2 border-purple-200 shadow-md flex items-center gap-1.5 text-sm font-bold text-purple-800 z-10">
             ← Menu
         </a>
-        <button id="menu-mute-btn" type="button" aria-label="Toggle Sound" class="squish-btn absolute top-3 right-3 w-10 h-10 rounded-full bg-white/90 border-2 border-purple-200 shadow-md flex items-center justify-center text-lg z-10">
-            🔊
-        </button>
+        <div class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+            <button type="button" aria-label="Toggle Full Screen" title="Toggle Full Screen" class="fs-toggle-btn squish-btn w-10 h-10 rounded-full bg-white/90 border-2 border-purple-200 shadow-md flex items-center justify-center text-purple-800"></button>
+            <button id="menu-mute-btn" type="button" aria-label="Toggle Sound" class="squish-btn w-10 h-10 rounded-full bg-white/90 border-2 border-purple-200 shadow-md flex items-center justify-center text-lg">
+                🔊
+            </button>
+        </div>
 
         <div class="relative z-10 bg-white/95 backdrop-blur-md rounded-[2.2rem] border-4 border-amber-200 shadow-2xl px-5 py-6 sm:px-8 sm:py-7 max-w-xl w-full text-center flex flex-col items-center gap-4">
             <div>
@@ -110,8 +113,11 @@
                 <span id="picker-icon" class="text-xl leading-none">🔢</span>
                 <span id="picker-title" class="text-base sm:text-lg font-bold text-amber-950">Numbers</span>
             </div>
-            <div id="picker-stars" class="bg-white/90 px-3 py-1.5 rounded-full border-2 border-yellow-300 shadow-md text-xs sm:text-sm font-bold text-purple-900">
-                ⭐ 0 / 10
+            <div class="flex items-center gap-1.5">
+                <div id="picker-stars" class="bg-white/90 px-3 py-1.5 rounded-full border-2 border-yellow-300 shadow-md text-xs sm:text-sm font-bold text-purple-900">
+                    ⭐ 0 / 10
+                </div>
+                <button type="button" aria-label="Toggle Full Screen" title="Toggle Full Screen" class="fs-toggle-btn squish-btn w-10 h-10 rounded-full bg-white/95 border-2 border-purple-200 shadow-md flex items-center justify-center text-purple-800"></button>
             </div>
         </div>
 
@@ -146,6 +152,7 @@
                 <button id="play-guide-btn" type="button" class="squish-btn h-10 px-3 rounded-full bg-white/95 border-2 border-yellow-300 shadow font-bold text-xs sm:text-sm text-purple-900">
                     👻 Guide: ON
                 </button>
+                <button type="button" aria-label="Toggle Full Screen" title="Toggle Full Screen" class="fs-toggle-btn squish-btn w-10 h-10 rounded-full bg-white/95 border-2 border-purple-200 shadow flex items-center justify-center text-purple-800"></button>
                 <button id="play-mute-btn" type="button" aria-label="Toggle Sound" class="squish-btn w-10 h-10 rounded-full bg-white/95 border-2 border-purple-200 shadow flex items-center justify-center text-lg">
                     🔊
                 </button>
@@ -253,6 +260,57 @@
                 u.rate = 0.96;
                 window.speechSynthesis.speak(u);
             } catch {}
+        }
+
+        // ==========================================
+        // 1B. FULL SCREEN TOGGLE HELPER
+        // ==========================================
+        const FS_ENTER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>`;
+        const FS_EXIT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>`;
+
+        function isFullScreenActive() {
+            return Boolean(
+                document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                document.mozFullScreenElement ||
+                document.msFullscreenElement
+            );
+        }
+
+        function syncFullScreenIcons() {
+            const active = isFullScreenActive();
+            document.querySelectorAll('.fs-toggle-btn').forEach(btn => {
+                btn.innerHTML = active ? FS_EXIT_SVG : FS_ENTER_SVG;
+                btn.title = active ? 'Exit Full Screen' : 'Enter Full Screen';
+                btn.setAttribute('aria-label', active ? 'Exit Full Screen' : 'Enter Full Screen');
+            });
+        }
+
+        async function toggleFullScreen() {
+            playUiPop(540);
+            try {
+                if (!isFullScreenActive()) {
+                    const el = document.documentElement;
+                    if (el.requestFullscreen) {
+                        await el.requestFullscreen();
+                    } else if (el.webkitRequestFullscreen) {
+                        el.webkitRequestFullscreen();
+                    } else if (el.msRequestFullscreen) {
+                        el.msRequestFullscreen();
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        await document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                        document.msExitFullscreen();
+                    }
+                }
+            } catch (err) {
+                console.warn('Full screen toggle failed:', err);
+            }
+            syncFullScreenIcons();
         }
 
         // ==========================================
@@ -1066,6 +1124,20 @@
         };
         document.getElementById('menu-mute-btn').addEventListener('click', toggleMute);
         document.getElementById('play-mute-btn').addEventListener('click', toggleMute);
+
+        // Full screen toggle buttons & browser state listeners
+        document.querySelectorAll('.fs-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', toggleFullScreen);
+        });
+        ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
+            document.addEventListener(evt, () => {
+                syncFullScreenIcons();
+                if (!playScreen.classList.contains('hidden')) {
+                    requestAnimationFrame(() => resizeCanvasAndLoad(true));
+                }
+            });
+        });
+        syncFullScreenIcons();
 
         document.getElementById('reset-btn').addEventListener('click', () => {
             playUiPop(460);

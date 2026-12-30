@@ -152,7 +152,7 @@
     <!-- Soft Camera Flash Overlay -->
     <div id="flash-overlay" class="absolute inset-0 bg-pink-50 pointer-events-none opacity-0 z-30"></div>
 
-    <!-- 2. TOP HUD BAR (Parent Badge, Star Counter, Hunt, Puzzle, Mute, Flip Camera) -->
+    <!-- 2. TOP HUD BAR (Parent Badge, Star Counter, Hunt, Puzzle, Full Screen, Mute, Flip Camera) -->
     <div class="absolute top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-start justify-between pointer-events-none">
 
         <!-- Left: Star Photo Counter & Subtle Parent Peace-of-Mind Badge -->
@@ -167,8 +167,8 @@
             </div>
         </div>
 
-        <!-- Right: Colour Hunt, Puzzle Mode, Mute & Camera Flip -->
-        <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+        <!-- Right: Colour Hunt, Puzzle Mode, Serbian Mode, Full Screen, Mute & Camera Flip -->
+        <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 pointer-events-auto max-w-[75vw] sm:max-w-none">
             <!-- Colour Hunt Mode Toggle -->
             <button id="hunt-toggle-btn" aria-label="Toggle Colour Hunt Game" class="squish-btn h-11 px-2.5 sm:px-3 rounded-full bg-white/90 backdrop-blur-md shadow-lg border-4 border-amber-300 flex items-center justify-center gap-1 text-purple-700 font-bold text-xs sm:text-sm">
                 <span class="text-lg leading-none">🎯</span>
@@ -184,6 +184,8 @@
                 <span class="text-lg leading-none">🇷🇸</span>
                 <span>Srpski</span>
             </button>
+            <!-- Full Screen Toggle Button -->
+            <button type="button" aria-label="Toggle Full Screen" title="Toggle Full Screen" class="fs-toggle-btn squish-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/85 backdrop-blur-md shadow-md border-2 border-purple-200 flex items-center justify-center text-purple-700"></button>
             <!-- Discreet Parent Mute Button -->
             <button id="mute-btn" aria-label="Toggle Sound" class="squish-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/85 backdrop-blur-md shadow-md border-2 border-purple-200 flex items-center justify-center text-lg sm:text-xl text-purple-700">
                 🔊
@@ -355,7 +357,7 @@
     <!-- 6. MAGIC JIGSAW PUZZLE OVERLAY (9 / 16 / 25 Jigsaw Pieces + Sideways-Scrolling Piece Tray) -->
     <div id="puzzle-overlay" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-indigo-950 via-purple-950 to-fuchsia-950 flex flex-col items-center justify-between p-3 sm:p-4">
 
-        <!-- Top Puzzle Bar: Size Picker, Hint Toggle & Close -->
+        <!-- Top Puzzle Bar: Size Picker, Hint Toggle, Full Screen & Close -->
         <div class="w-full max-w-md flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md p-1 rounded-full border-2 border-white/20">
                 <button data-puzzle-size="3" class="puzzle-size-btn squish-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white/80">9</button>
@@ -363,10 +365,11 @@
                 <button data-puzzle-size="5" class="puzzle-size-btn squish-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white/80">25</button>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2">
                 <button id="puzzle-hint-btn" class="squish-btn h-10 px-3 rounded-full bg-white/90 text-purple-800 font-bold text-xs sm:text-sm border-2 border-yellow-300 shadow">
                     👻 Hint: ON
                 </button>
+                <button type="button" aria-label="Toggle Full Screen" title="Toggle Full Screen" class="fs-toggle-btn squish-btn w-10 h-10 rounded-full bg-white/90 border-2 border-purple-200 shadow flex items-center justify-center text-purple-800"></button>
                 <button id="puzzle-close-btn" aria-label="Close Puzzle" class="squish-btn w-10 h-10 rounded-full bg-pink-500 text-white font-bold text-lg border-2 border-white shadow-lg flex items-center justify-center">
                     ✕
                 </button>
@@ -722,6 +725,57 @@
             gain.connect(audioCtx.destination);
             osc.start(now);
             osc.stop(now + 0.33);
+        }
+
+        // ==========================================
+        // 2B. FULL SCREEN TOGGLE HELPER
+        // ==========================================
+        const FS_ENTER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>`;
+        const FS_EXIT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>`;
+
+        function isFullScreenActive() {
+            return Boolean(
+                document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                document.mozFullScreenElement ||
+                document.msFullscreenElement
+            );
+        }
+
+        function syncFullScreenIcons() {
+            const active = isFullScreenActive();
+            document.querySelectorAll('.fs-toggle-btn').forEach(btn => {
+                btn.innerHTML = active ? FS_EXIT_SVG : FS_ENTER_SVG;
+                btn.title = active ? 'Exit Full Screen' : 'Enter Full Screen';
+                btn.setAttribute('aria-label', active ? 'Exit Full Screen' : 'Enter Full Screen');
+            });
+        }
+
+        async function toggleFullScreen() {
+            playPopSound(540);
+            try {
+                if (!isFullScreenActive()) {
+                    const el = document.documentElement;
+                    if (el.requestFullscreen) {
+                        await el.requestFullscreen();
+                    } else if (el.webkitRequestFullscreen) {
+                        el.webkitRequestFullscreen();
+                    } else if (el.msRequestFullscreen) {
+                        el.msRequestFullscreen();
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        await document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                        document.msExitFullscreen();
+                    }
+                }
+            } catch (err) {
+                console.warn('Full screen toggle failed:', err);
+            }
+            syncFullScreenIcons();
         }
 
         // ==========================================
@@ -1872,6 +1926,18 @@
                 playPopSound(500);
             }
         });
+
+        // Full screen toggle buttons & browser state listeners
+        document.querySelectorAll('.fs-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', toggleFullScreen);
+        });
+        ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
+            document.addEventListener(evt, () => {
+                syncFullScreenIcons();
+                requestAnimationFrame(resizeCanvases);
+            });
+        });
+        syncFullScreenIcons();
 
         flipBtn.addEventListener('click', () => {
             playBoingSound();

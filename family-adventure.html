@@ -151,12 +151,16 @@
                 </button>
             </div>
 
-            <!-- Location Ribbon -->
-            <div class="flex items-center gap-2 pointer-events-auto">
-                <div id="location-ribbon" class="bg-amber-50/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border-2 border-amber-300 shadow-lg flex items-center gap-1.5">
+            <!-- Location Ribbon + Serbian Lesson Progress Pill -->
+            <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <div id="location-ribbon" class="bg-amber-50/95 backdrop-blur-md px-3 py-1.5 rounded-full border-2 border-amber-300 shadow-lg flex items-center gap-1.5">
                     <span id="loc-icon" class="text-base sm:text-lg leading-none">🏡</span>
-                    <span id="loc-name" class="text-xs sm:text-base font-bold text-amber-950 leading-none">Home (Craigmore)</span>
+                    <span id="loc-name" class="text-xs sm:text-sm font-bold text-amber-950 leading-none">Home (Craigmore)</span>
                 </div>
+                <button id="btn-lesson-progress" type="button" title="Open this square's Serbian Lesson" class="squish-btn bg-emerald-100/95 backdrop-blur-md px-2.5 py-1.5 rounded-full border-2 border-emerald-400 shadow-lg flex items-center gap-1 text-xs font-bold text-emerald-950">
+                    <span>⭐</span>
+                    <span id="lesson-progress-text">0/110</span>
+                </button>
             </div>
 
             <div class="flex items-center gap-1.5 pointer-events-auto">
@@ -172,6 +176,12 @@
         <button id="dir-south" data-dir="south" aria-label="Walk South" class="dir-btn fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-14 h-12 sm:w-16 sm:h-13 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">⬇️</button>
         <button id="dir-west"  data-dir="west"  aria-label="Walk West"  class="dir-btn fixed left-3 top-1/2 -translate-y-1/2 z-30 w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">⬅️</button>
         <button id="dir-east"  data-dir="east"  aria-label="Walk East"  class="dir-btn fixed right-3 top-1/2 -translate-y-1/2 z-30 w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">➡️</button>
+
+        <!-- Square Serbian Lesson Button (Bottom-Left) -->
+        <button id="btn-open-lesson" type="button" class="squish-btn fixed bottom-4 left-4 z-30 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold text-xs sm:text-sm border-3 border-white shadow-xl flex items-center gap-1.5 max-w-[44vw]">
+            <span id="lesson-btn-icon" class="text-base leading-none">📖</span>
+            <span id="lesson-btn-label" class="truncate">Serbian Lesson</span>
+        </button>
 
         <!-- Action Button (Enter Classroom / Ride Bus / Board Airplane / Step Outside) -->
         <button id="btn-action" type="button" class="hidden squish-btn fixed bottom-4 right-4 z-30 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-1.5">
@@ -293,6 +303,65 @@
                 <span id="wi-grammar-arrow">▼</span>
             </button>
             <div id="wi-grammar-drawer" class="hidden overflow-y-auto flex-1 space-y-3 text-left pr-1"></div>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 6. SQUARE SERBIAN LESSON MODAL (WORD SPELLING & SENTENCE BUILDER) -->
+    <!-- ========================================== -->
+    <div id="lesson-modal" class="hidden fixed inset-0 z-[60] bg-indigo-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-amber-50 rounded-[2rem] border-4 border-emerald-400 shadow-2xl p-4 sm:p-5 max-w-lg w-full max-h-[90dvh] overflow-y-auto text-center flex flex-col items-center gap-3">
+            <div class="w-full flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span id="les-emoji" class="text-2xl sm:text-3xl leading-none">☀️</span>
+                    <div class="text-left leading-tight">
+                        <div id="les-topic" class="text-xs font-bold uppercase tracking-wider text-emerald-700">Morning Greeting</div>
+                        <div id="les-mode-badge" class="text-sm sm:text-base font-bold text-purple-950">Form the Serbian Sentence!</div>
+                    </div>
+                </div>
+                <button id="btn-les-close" type="button" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- English Prompt + Audio Button -->
+            <div class="w-full bg-white rounded-2xl border-2 border-amber-300 p-3 flex items-center justify-between gap-2 shadow-inner">
+                <div class="text-left">
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-purple-500">Say in Serbian:</div>
+                    <div id="les-prompt-en" class="text-lg sm:text-xl font-bold text-purple-950">Good morning!</div>
+                </div>
+                <button id="btn-les-speak" type="button" title="Hear the Serbian answer" class="squish-btn w-11 h-11 rounded-full bg-emerald-100 border-2 border-emerald-400 text-emerald-800 flex items-center justify-center text-xl flex-shrink-0 shadow-sm">
+                    🔊
+                </button>
+            </div>
+
+            <!-- Answer Slots (Letters or Words) -->
+            <div id="les-slots" class="w-full flex flex-wrap items-center justify-center gap-1.5 min-h-[48px] py-1"></div>
+
+            <!-- Jumbled Pool (Letters or Words) -->
+            <div id="les-pool" class="w-full flex flex-wrap items-center justify-center gap-1.5 min-h-[52px] bg-purple-100/75 rounded-2xl p-2.5 border-2 border-purple-200"></div>
+
+            <!-- Feedback / Tip -->
+            <div id="les-feedback" class="hidden text-xs sm:text-sm font-bold text-rose-600"></div>
+
+            <!-- Success Card (Shown on completion — words are tappable for Word Inspector!) -->
+            <div id="les-success-box" class="hidden w-full bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3 space-y-1.5">
+                <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">🎉 Bravo! Tap any Serbian word for grammar:</div>
+                <div id="les-success-sr" class="text-xl sm:text-2xl font-bold text-purple-950"></div>
+                <div id="les-success-tip" class="text-xs font-semibold text-emerald-900"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="w-full flex items-center justify-center gap-2 pt-0.5">
+                <button id="btn-les-hint" type="button" class="squish-btn flex-1 py-2.5 rounded-2xl bg-sky-100 text-sky-900 font-bold text-xs sm:text-sm border-2 border-sky-300">
+                    💡 Hint
+                </button>
+                <button id="btn-les-clear" type="button" class="squish-btn flex-1 py-2.5 rounded-2xl bg-amber-100 text-amber-950 font-bold text-xs sm:text-sm border-2 border-amber-300">
+                    🔄 Clear
+                </button>
+                <button id="btn-les-done" type="button" class="hidden squish-btn flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold text-sm border-2 border-white shadow-lg">
+                    ✓ Done!
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1051,6 +1120,7 @@
                 }
             }
             renderMiniCompass();
+            updateLessonUI();
         }
 
         function walkInDirection(dir) {
@@ -1172,7 +1242,8 @@
                     const isHere = x === state.x && y === state.y;
                     const cell = document.createElement('div');
                     cell.className = `rounded-[4px] flex items-center justify-center text-[10px] leading-none ${ZONE_COLORS[t.zone]} ${isHere ? 'ring-2 ring-white scale-110 z-10 shadow' : ''}`;
-                    cell.textContent = isHere ? '⭐' : (t.isLandmark ? t.icon : (y === OCEAN_Y ? '🌊' : ''));
+                    const lesDone = completedLessons.has(`${x},${y}`);
+                    cell.textContent = isHere ? '⭐' : (t.isLandmark ? t.icon : (lesDone ? '✓' : (y === OCEAN_Y ? '🌊' : '')));
                     grid.appendChild(cell);
                 }
             }
@@ -1357,6 +1428,221 @@
             if (e.key === 'ArrowDown') walkInDirection('south');
             if (e.key === 'ArrowLeft') walkInDirection('west');
             if (e.key === 'ArrowRight') walkInDirection('east');
+        });
+
+
+        // ==========================================
+        // 10. 110 REAL-WORLD SERBIAN LESSONS (1 PER WALKABLE SQUARE)
+        // ==========================================
+        const SQUARE_LESSONS = {"4,8": {"topic": "Morning Greeting", "emoji": "☀️", "type": "sentence", "en": "Good morning!", "sr": "Dobro jutro", "tip": "Say 'Dobro jutro' when you wake up!"}, "5,8": {"topic": "Greeting", "emoji": "👋", "type": "word", "en": "Hello / Hi", "sr": "zdravo", "tip": "Friendly way to say hello to anyone."}, "6,8": {"topic": "Greeting", "emoji": "😊", "type": "word", "en": "Bye / Hi (casual)", "sr": "ćao", "tip": "Used for both 'hi' and 'bye' with family and friends!"}, "7,8": {"topic": "Bedtime", "emoji": "🌙", "type": "sentence", "en": "Good night!", "sr": "Laku noć", "tip": "Say 'Laku noć' before going to sleep."}, "8,8": {"topic": "Family", "emoji": "👩", "type": "word", "en": "Mum / Mama", "sr": "mama", "tip": "Same warm word in Serbian!"}, "9,8": {"topic": "Family", "emoji": "👨", "type": "word", "en": "Dad / Daddy", "sr": "tata", "tip": "Serbian word for Daddy."}, "10,8": {"topic": "Family", "emoji": "👧", "type": "word", "en": "Sister", "sr": "sestra", "tip": "Ali and Zana are sisters — sestre!"}, "4,9": {"topic": "Family", "emoji": "👴", "type": "word", "en": "Grandpa", "sr": "deda", "tip": "Grandpa in Serbian."}, "5,9": {"topic": "Family", "emoji": "👵", "type": "word", "en": "Grandma", "sr": "baba", "tip": "Grandma in Serbian (also 'baka')."}, "6,9": {"topic": "Family", "emoji": "💖", "type": "sentence", "en": "I love you", "sr": "Volim te", "tip": "Tell Mama, Tata, Deda, and Baba: 'Volim te!'"}, "7,9": {"topic": "Breakfast", "emoji": "🥛", "type": "word", "en": "Milk", "sr": "mleko", "tip": "Ekavica Serbian for milk."}, "8,9": {"topic": "Breakfast", "emoji": "🍞", "type": "word", "en": "Bread", "sr": "hleb", "tip": "Fresh bread for breakfast."}, "9,9": {"topic": "Breakfast", "emoji": "🥚", "type": "word", "en": "Egg", "sr": "jaje", "tip": "One egg is 'jaje', eggs are 'jaja'."}, "10,9": {"topic": "Breakfast", "emoji": "💧", "type": "word", "en": "Water", "sr": "voda", "tip": "Ask for water: 'Vode, molim!'"}, "4,10": {"topic": "Breakfast", "emoji": "🥞", "type": "sentence", "en": "I am hungry", "sr": "Gladna sam", "tip": "Girls say 'Gladna sam' (boys say 'Gladan sam')."}, "5,10": {"topic": "Breakfast", "emoji": "🥤", "type": "sentence", "en": "I am thirsty", "sr": "Žedna sam", "tip": "Girls say 'Žedna sam' when they want a drink."}, "6,10": {"topic": "Getting Dressed", "emoji": "👗", "type": "word", "en": "Dress", "sr": "haljina", "tip": "A pretty dress — lepa haljina!"}, "7,10": {"topic": "Getting Dressed", "emoji": "👟", "type": "word", "en": "Shoes", "sr": "cipele", "tip": "Put on your shoes — obuj cipele!"}, "8,10": {"topic": "Getting Dressed", "emoji": "🧥", "type": "word", "en": "Jacket", "sr": "jakna", "tip": "Wear a jacket when it's chilly."}, "9,10": {"topic": "Getting Dressed", "emoji": "🧦", "type": "word", "en": "Socks", "sr": "čarape", "tip": "Warm socks for little feet."}, "10,10": {"topic": "Manners", "emoji": "🙏", "type": "sentence", "en": "Thank you very much", "sr": "Hvala puno", "tip": "Polite Serbian phrase you'll use every day!"}, "0,8": {"topic": "School", "emoji": "🏫", "type": "word", "en": "School", "sr": "škola", "tip": "Going to school — idem u školu!"}, "1,8": {"topic": "School", "emoji": "📚", "type": "word", "en": "Book", "sr": "knjiga", "tip": "Reading a book — čitam knjigu."}, "2,8": {"topic": "Play", "emoji": "🛝", "type": "sentence", "en": "Let's play!", "sr": "Hajde da se igramo", "tip": "Great phrase for playing with cousins!"}, "3,8": {"topic": "Play", "emoji": "🏖️", "type": "word", "en": "Sand", "sr": "pesak", "tip": "Playing in the sandpit — u pesku!"}, "0,9": {"topic": "Play", "emoji": "⚽", "type": "word", "en": "Ball", "sr": "lopta", "tip": "Throw the ball — baci loptu!"}, "1,9": {"topic": "Numbers", "emoji": "1️⃣", "type": "word", "en": "One", "sr": "jedan", "tip": "Counting in Serbian: jedan, dva, tri!"}, "2,9": {"topic": "Numbers", "emoji": "2️⃣", "type": "word", "en": "Two", "sr": "dva", "tip": "Two sisters — dve sestre!"}, "3,9": {"topic": "Numbers", "emoji": "3️⃣", "type": "word", "en": "Three", "sr": "tri", "tip": "Three — tri!"}, "0,10": {"topic": "Colours", "emoji": "❤️", "type": "word", "en": "Red", "sr": "crveno", "tip": "Red apple — crvena jabuka."}, "1,10": {"topic": "Colours", "emoji": "💙", "type": "word", "en": "Blue", "sr": "plavo", "tip": "Blue sky — plavo nebo."}, "2,10": {"topic": "Colours", "emoji": "💛", "type": "word", "en": "Yellow", "sr": "žuto", "tip": "Yellow sun — žuto sunce."}, "3,10": {"topic": "Friends", "emoji": "🤝", "type": "sentence", "en": "My name is Ali", "sr": "Ja se zovem Ali", "tip": "Or say 'Ja se zovem Zana'!"}, "0,5": {"topic": "Bus Travel", "emoji": "🚌", "type": "word", "en": "Bus", "sr": "autobus", "tip": "Almost the same as English!"}, "1,5": {"topic": "Airport", "emoji": "✈️", "type": "word", "en": "Airplane", "sr": "avion", "tip": "Flying on an airplane — letimo avionom!"}, "2,5": {"topic": "Airport", "emoji": "🛫", "type": "word", "en": "Airport", "sr": "aerodrom", "tip": "Where we catch our flight overseas."}, "3,5": {"topic": "Airport", "emoji": "🧳", "type": "word", "en": "Suitcase", "sr": "kofer", "tip": "Pack your suitcase!"}, "4,5": {"topic": "Airport", "emoji": "🛂", "type": "word", "en": "Passport", "sr": "pasoš", "tip": "Don't forget your passport!"}, "5,5": {"topic": "Travel", "emoji": "🎫", "type": "word", "en": "Ticket", "sr": "karta", "tip": "Bus ticket or plane ticket."}, "6,5": {"topic": "Travel", "emoji": "✈️", "type": "sentence", "en": "We are flying!", "sr": "Mi letimo", "tip": "Exciting phrase on the airplane!"}, "7,5": {"topic": "Travel", "emoji": "🏁", "type": "sentence", "en": "We have arrived!", "sr": "Stigli smo", "tip": "Say 'Stigli smo!' when you arrive at family's house."}, "8,5": {"topic": "Travel", "emoji": "🚽", "type": "sentence", "en": "Where is the toilet?", "sr": "Gde je toalet", "tip": "One of the most useful travel phrases!"}, "9,5": {"topic": "Travel", "emoji": "💺", "type": "sentence", "en": "Sit down please", "sr": "Sedi molim te", "tip": "Used on the bus or airplane."}, "10,5": {"topic": "City", "emoji": "🏙️", "type": "word", "en": "City", "sr": "grad", "tip": "Adelaide and Belgrade are both 'grad'."}, "0,6": {"topic": "City", "emoji": "🏢", "type": "word", "en": "Apartment", "sr": "stan", "tip": "Nanna & Poppa's apartment — stan!"}, "1,6": {"topic": "City", "emoji": "🛣️", "type": "word", "en": "Street", "sr": "ulica", "tip": "Walking down the street — niz ulicu."}, "2,6": {"topic": "City", "emoji": "🌳", "type": "word", "en": "Park", "sr": "park", "tip": "Going to the park — idemo u park!"}, "3,6": {"topic": "Family", "emoji": "🧑", "type": "word", "en": "Uncle", "sr": "ujak", "tip": "Mother's brother is 'ujak' (Uncle Matt / Uncle Sasha)."}, "4,6": {"topic": "Conversation", "emoji": "💬", "type": "sentence", "en": "How are you?", "sr": "Kako si", "tip": "Ask family and friends 'Kako si?'"}, "5,6": {"topic": "Conversation", "emoji": "😄", "type": "sentence", "en": "I am good", "sr": "Dobro sam", "tip": "The easiest answer to 'Kako si?'!"}, "6,6": {"topic": "Manners", "emoji": "🙏", "type": "word", "en": "Please", "sr": "molim", "tip": "Also means 'you're welcome'!"}, "7,6": {"topic": "Manners", "emoji": "😅", "type": "word", "en": "Sorry / Excuse me", "sr": "izvini", "tip": "Polite word when bumping into someone."}, "8,6": {"topic": "Basics", "emoji": "👍", "type": "word", "en": "Yes", "sr": "da", "tip": "Short and sweet: 'Da!'"}, "9,6": {"topic": "Basics", "emoji": "👎", "type": "word", "en": "No", "sr": "ne", "tip": "Short and sweet: 'Ne!'"}, "10,6": {"topic": "Verbs", "emoji": "🚶", "type": "sentence", "en": "I am going home", "sr": "Idem kući", "tip": "Very useful everyday sentence."}, "0,7": {"topic": "Verbs", "emoji": "👀", "type": "sentence", "en": "Look at this!", "sr": "Pogledaj ovo", "tip": "Kids love saying 'Pogledaj ovo!'"}, "1,7": {"topic": "Verbs", "emoji": "🤗", "type": "sentence", "en": "Give me a hug", "sr": "Zagrli me", "tip": "Sweet phrase for grandparents!"}, "2,7": {"topic": "Questions", "emoji": "❓", "type": "sentence", "en": "Where are you?", "sr": "Gde si", "tip": "Great for hide-and-seek too!"}, "3,7": {"topic": "Questions", "emoji": "❓", "type": "sentence", "en": "What is this?", "sr": "Šta je ovo", "tip": "Point at anything and ask 'Šta je ovo?'"}, "4,7": {"topic": "Feelings", "emoji": "😴", "type": "sentence", "en": "I am tired", "sr": "Umorna sam", "tip": "Girls say 'Umorna sam' after a big travel day."}, "5,7": {"topic": "Feelings", "emoji": "🥳", "type": "sentence", "en": "I am happy", "sr": "Srećna sam", "tip": "Girls say 'Srećna sam'!"}, "6,7": {"topic": "Food", "emoji": "🍎", "type": "word", "en": "Apple", "sr": "jabuka", "tip": "Healthy travel snack."}, "7,7": {"topic": "Food", "emoji": "🍌", "type": "word", "en": "Banana", "sr": "banana", "tip": "Same word in Serbian and English!"}, "8,7": {"topic": "Transport", "emoji": "🚗", "type": "word", "en": "Car", "sr": "auto", "tip": "A little toy car is 'autić'."}, "9,7": {"topic": "Time", "emoji": "📅", "type": "word", "en": "Today", "sr": "danas", "tip": "What are we doing today?"}, "10,7": {"topic": "Time", "emoji": "🌅", "type": "word", "en": "Tomorrow", "sr": "sutra", "tip": "See you tomorrow — vidimo se sutra!"}, "0,0": {"topic": "Weather", "emoji": "❄️", "type": "word", "en": "Snow", "sr": "sneg", "tip": "Ekavica Serbian for snow."}, "1,0": {"topic": "Weather", "emoji": "🥶", "type": "sentence", "en": "It is cold", "sr": "Hladno je", "tip": "Perfect for snowy Sweden!"}, "2,0": {"topic": "Weather", "emoji": "🌨️", "type": "sentence", "en": "It is snowing", "sr": "Pada sneg", "tip": "Literally 'snow is falling'."}, "3,0": {"topic": "Weather", "emoji": "💨", "type": "word", "en": "Wind", "sr": "vetar", "tip": "Windy weather — duva vetar."}, "0,1": {"topic": "Weather", "emoji": "🌧️", "type": "word", "en": "Rain", "sr": "kiša", "tip": "It is raining — pada kiša."}, "1,1": {"topic": "Weather", "emoji": "☀️", "type": "word", "en": "Sun", "sr": "sunce", "tip": "Sunny day — sunčan dan."}, "2,1": {"topic": "Winter Clothes", "emoji": "🧶", "type": "word", "en": "Jumper / Sweater", "sr": "džemper", "tip": "Warm jumper for winter!"}, "3,1": {"topic": "Winter Clothes", "emoji": "🧢", "type": "word", "en": "Hat / Beanie", "sr": "kapa", "tip": "Keep your head warm!"}, "0,2": {"topic": "Winter Clothes", "emoji": "🧤", "type": "word", "en": "Gloves", "sr": "rukavice", "tip": "For making snowballs!"}, "1,2": {"topic": "Winter Clothes", "emoji": "🥾", "type": "word", "en": "Boots", "sr": "čizme", "tip": "Snow boots — čizme za sneg."}, "2,2": {"topic": "Seasons", "emoji": "⛄", "type": "word", "en": "Winter", "sr": "zima", "tip": "Wintertime in Sweden!"}, "3,2": {"topic": "Nature", "emoji": "🌲", "type": "word", "en": "Forest", "sr": "šuma", "tip": "In the forest — u šumi."}, "0,3": {"topic": "Home", "emoji": "🏡", "type": "word", "en": "Little House / Cottage", "sr": "kućica", "tip": "A cozy cottage!"}, "1,3": {"topic": "Family", "emoji": "👩", "type": "word", "en": "Aunty", "sr": "tetka", "tip": "Aunty Selena — Tetka Selena!"}, "2,3": {"topic": "Drinks", "emoji": "☕", "type": "sentence", "en": "Hot chocolate", "sr": "Topla čokolada", "tip": "Yummy warm drink after playing in the snow!"}, "3,3": {"topic": "Play", "emoji": "☃️", "type": "sentence", "en": "Let's make a snowman", "sr": "Pravimo Sneška", "tip": "Snowman is 'Sneško Belić'!"}, "4,0": {"topic": "Greeting", "emoji": "🌤️", "type": "sentence", "en": "Good day!", "sr": "Dobar dan", "tip": "Standard polite greeting in shops and cafés!"}, "5,0": {"topic": "Goodbye", "emoji": "👋", "type": "word", "en": "Goodbye (polite)", "sr": "doviđenja", "tip": "Say 'Doviđenja!' when leaving a shop."}, "6,0": {"topic": "Café", "emoji": "🧃", "type": "sentence", "en": "One juice, please", "sr": "Jedan sok molim", "tip": "Order your own drink in Belgrade!"}, "4,1": {"topic": "Café", "emoji": "🍦", "type": "word", "en": "Ice cream", "sr": "sladoled", "tip": "Essential Serbian word for kids!"}, "5,1": {"topic": "Café", "emoji": "☕", "type": "word", "en": "Café", "sr": "kafić", "tip": "Belgrade is famous for its cozy cafés."}, "6,1": {"topic": "Bakery", "emoji": "🥐", "type": "word", "en": "Bakery", "sr": "pekara", "tip": "Smells like fresh warm bread and pastries!"}, "4,2": {"topic": "Bakery", "emoji": "🥧", "type": "word", "en": "Burek (pastry)", "sr": "burek", "tip": "Classic Serbian flaky pastry!"}, "5,2": {"topic": "Shopping", "emoji": "🛍️", "type": "word", "en": "Shop / Store", "sr": "prodavnica", "tip": "Going to the shop — u prodavnicu."}, "6,2": {"topic": "Shopping", "emoji": "💰", "type": "sentence", "en": "How much does it cost?", "sr": "Koliko košta", "tip": "Ask the shopkeeper 'Koliko košta?'"}, "4,3": {"topic": "Restaurant", "emoji": "🍽️", "type": "sentence", "en": "The bill, please", "sr": "Račun molim", "tip": "Polite way to ask for the bill at a café."}, "5,3": {"topic": "Food", "emoji": "😋", "type": "sentence", "en": "It is delicious!", "sr": "Ukusno je", "tip": "Compliment the cook or Baba!"}, "6,3": {"topic": "Polite", "emoji": "🌟", "type": "word", "en": "Here you go / Welcome", "sr": "izvolite", "tip": "Shopkeepers say 'Izvolite!' when greeting you."}, "7,0": {"topic": "Countryside", "emoji": "🌾", "type": "word", "en": "Village", "sr": "selo", "tip": "In the village — na selu!"}, "8,0": {"topic": "People", "emoji": "👨‍🌾", "type": "word", "en": "Neighbour", "sr": "komšija", "tip": "Friendly village neighbour."}, "9,0": {"topic": "Animals", "emoji": "🐄", "type": "word", "en": "Cow", "sr": "krava", "tip": "The cow says 'Muuu'!"}, "10,0": {"topic": "Animals", "emoji": "🐑", "type": "word", "en": "Sheep", "sr": "ovca", "tip": "Fluffy sheep in the hills."}, "7,1": {"topic": "Animals", "emoji": "🐔", "type": "word", "en": "Chicken", "sr": "kokoška", "tip": "Chicken says 'Kokodak'!"}, "8,1": {"topic": "Animals", "emoji": "🐶", "type": "word", "en": "Dog", "sr": "pas", "tip": "A cute puppy is 'kuca'."}, "9,1": {"topic": "Animals", "emoji": "🐱", "type": "word", "en": "Cat", "sr": "mačka", "tip": "A cute kitty is 'maca'."}, "10,1": {"topic": "Animals", "emoji": "🐴", "type": "word", "en": "Horse", "sr": "konj", "tip": "A horse in the country!"}, "7,2": {"topic": "Nature", "emoji": "🌿", "type": "word", "en": "Grass", "sr": "trava", "tip": "Green grass — zelena trava."}, "8,2": {"topic": "Nature", "emoji": "🌸", "type": "word", "en": "Flower", "sr": "cvet", "tip": "Ekavica word for flower."}, "9,2": {"topic": "Nature", "emoji": "🌳", "type": "word", "en": "Tree", "sr": "drvo", "tip": "Tall tree — visoko drvo."}, "10,2": {"topic": "Fruit", "emoji": "🍓", "type": "word", "en": "Strawberry", "sr": "jagoda", "tip": "Sweet summer berries in Serbia!"}, "7,3": {"topic": "Weather", "emoji": "🌡️", "type": "sentence", "en": "It is warm", "sr": "Toplo je", "tip": "Warm sunny day in Valjevo!"}, "8,3": {"topic": "Compliment", "emoji": "✨", "type": "sentence", "en": "It is beautiful", "sr": "Lepo je", "tip": "Say 'Lepo je!' when you see something pretty."}, "9,3": {"topic": "Family", "emoji": "🏡", "type": "sentence", "en": "Welcome!", "sr": "Dobro došli", "tip": "What Serbian family says when you arrive!"}, "10,3": {"topic": "Action", "emoji": "🤗", "type": "sentence", "en": "Come here!", "sr": "Dođi ovamo", "tip": "Calling someone over to play!"}};
+        const TOTAL_LESSONS = Object.keys(SQUARE_LESSONS).length;
+        const LESSONS_KEY = 'familyWorld_completedLessons_v1';
+        let completedLessons = new Set();
+        try {
+            const savedLes = JSON.parse(localStorage.getItem(LESSONS_KEY) || '[]');
+            if (Array.isArray(savedLes)) completedLessons = new Set(savedLes);
+        } catch {}
+        function saveCompletedLessons() {
+            try { localStorage.setItem(LESSONS_KEY, JSON.stringify(Array.from(completedLessons))); } catch {}
+        }
+
+        const lessonModal = document.getElementById('lesson-modal');
+        const lesSlotsEl = document.getElementById('les-slots');
+        const lesPoolEl = document.getElementById('les-pool');
+        const lesFeedbackEl = document.getElementById('les-feedback');
+        const lesSuccessBox = document.getElementById('les-success-box');
+        const btnLesDone = document.getElementById('btn-les-done');
+        const btnLesHint = document.getElementById('btn-les-hint');
+        const btnLesClear = document.getElementById('btn-les-clear');
+        const btnOpenLesson = document.getElementById('btn-open-lesson');
+
+        let activeLesson = null; // { key, data, targetTokens, pool, placed, solved }
+
+        function shuffleTokensNotExact(tokens) {
+            const arr = tokens.map((text, uid) => ({ uid, text, used: false }));
+            if (arr.length <= 1) return arr;
+            const orig = tokens.join('|').toLowerCase();
+            for (let tries = 0; tries < 25; tries++) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                if (arr.map(t => t.text).join('|').toLowerCase() !== orig) break;
+            }
+            return arr;
+        }
+
+        function updateLessonUI() {
+            const progEl = document.getElementById('lesson-progress-text');
+            if (progEl) progEl.textContent = `${completedLessons.size}/${TOTAL_LESSONS}`;
+
+            const key = `${state.x},${state.y}`;
+            const les = SQUARE_LESSONS[key];
+            if (!les || state.interior || state.phase !== 'idle') {
+                btnOpenLesson.classList.add('hidden');
+                return;
+            }
+            const isDone = completedLessons.has(key);
+            document.getElementById('lesson-btn-icon').textContent = isDone ? '✅' : les.emoji;
+            document.getElementById('lesson-btn-label').textContent = isDone
+                ? `${les.sr}`
+                : `Lesson: ${les.topic}`;
+            btnOpenLesson.className = isDone
+                ? 'squish-btn fixed bottom-4 left-4 z-30 px-3.5 py-2.5 rounded-full bg-white/95 text-emerald-900 font-bold text-xs sm:text-sm border-3 border-emerald-400 shadow-xl flex items-center gap-1.5 max-w-[44vw]'
+                : 'squish-btn fixed bottom-4 left-4 z-30 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold text-xs sm:text-sm border-3 border-white shadow-xl flex items-center gap-1.5 max-w-[44vw]';
+            btnOpenLesson.classList.remove('hidden');
+        }
+
+        function renderLessonBoard() {
+            if (!activeLesson) return;
+            const isWord = activeLesson.data.type === 'word';
+            lesSlotsEl.innerHTML = '';
+            activeLesson.placed.forEach((uid, idx) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                if (uid !== null) {
+                    const tok = activeLesson.pool.find(t => t.uid === uid);
+                    b.className = activeLesson.solved
+                        ? `squish-btn ${isWord ? 'w-10 h-11 text-lg' : 'px-3.5 py-2 text-base'} rounded-xl bg-emerald-400 border-3 border-emerald-600 text-white font-bold shadow flex items-center justify-center`
+                        : `squish-btn ${isWord ? 'w-10 h-11 text-lg' : 'px-3.5 py-2 text-base'} rounded-xl bg-amber-300 border-3 border-amber-600 text-amber-950 font-bold shadow flex items-center justify-center`;
+                    b.textContent = tok ? tok.text : '';
+                    b.addEventListener('click', () => {
+                        if (activeLesson.solved) return;
+                        playUiPop(420);
+                        if (tok) tok.used = false;
+                        activeLesson.placed[idx] = null;
+                        lesFeedbackEl.classList.add('hidden');
+                        renderLessonBoard();
+                    });
+                } else {
+                    b.className = `${isWord ? 'w-10 h-11 text-lg' : 'min-w-[64px] px-3 py-2 text-sm'} rounded-xl bg-white/85 border-2 border-dashed border-purple-400 text-purple-300 font-bold flex items-center justify-center`;
+                    b.textContent = isWord ? '_' : '___';
+                    b.disabled = true;
+                }
+                lesSlotsEl.appendChild(b);
+            });
+
+            lesPoolEl.innerHTML = '';
+            activeLesson.pool.forEach(tok => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                if (tok.used) {
+                    b.className = `${isWord ? 'w-10 h-11 text-lg' : 'px-3.5 py-2 text-base'} rounded-xl bg-purple-200/40 border-2 border-purple-200/50 text-transparent font-bold pointer-events-none`;
+                    b.textContent = tok.text;
+                    b.disabled = true;
+                } else {
+                    b.className = `squish-btn ${isWord ? 'w-10 h-11 text-lg' : 'px-3.5 py-2 text-base'} rounded-xl bg-white border-3 border-purple-400 text-purple-950 font-bold shadow-md hover:bg-amber-100 flex items-center justify-center`;
+                    b.textContent = tok.text;
+                    b.addEventListener('click', () => {
+                        if (activeLesson.solved) return;
+                        const emptyIdx = activeLesson.placed.indexOf(null);
+                        if (emptyIdx === -1) return;
+                        playUiPop(580);
+                        tok.used = true;
+                        activeLesson.placed[emptyIdx] = tok.uid;
+                        lesFeedbackEl.classList.add('hidden');
+                        renderLessonBoard();
+                        checkLessonAnswer();
+                    });
+                }
+                lesPoolEl.appendChild(b);
+            });
+        }
+
+        function checkLessonAnswer() {
+            if (!activeLesson || activeLesson.placed.includes(null)) return;
+            const isWord = activeLesson.data.type === 'word';
+            const guess = activeLesson.placed.map(uid => {
+                const t = activeLesson.pool.find(p => p.uid === uid);
+                return t ? t.text : '';
+            }).join(isWord ? '' : ' ').toLowerCase();
+            const target = activeLesson.targetTokens.join(isWord ? '' : ' ').toLowerCase();
+
+            if (guess === target) {
+                activeLesson.solved = true;
+                completedLessons.add(activeLesson.key);
+                saveCompletedLessons();
+                playChime();
+                speakSerbian(activeLesson.data.sr);
+                renderLessonBoard();
+                renderTappableText(document.getElementById('les-success-sr'), activeLesson.data.sr, 'sr');
+                document.getElementById('les-success-tip').textContent = activeLesson.data.tip || '';
+                lesSuccessBox.classList.remove('hidden');
+                btnLesDone.classList.remove('hidden');
+                btnLesHint.classList.add('hidden');
+                btnLesClear.classList.add('hidden');
+                updateLessonUI();
+            } else {
+                playUiPop(280);
+                lesFeedbackEl.textContent = 'Almost! Tap a tile above to move it back, or tap 💡 Hint!';
+                lesFeedbackEl.classList.remove('hidden');
+            }
+        }
+
+        function openSquareLesson(coordKey) {
+            const les = SQUARE_LESSONS[coordKey];
+            if (!les) return;
+            playUiPop(560);
+            const isWord = les.type === 'word';
+            const targetTokens = isWord
+                ? Array.from(les.sr.toUpperCase())
+                : les.sr.split(/\s+/);
+
+            activeLesson = {
+                key: coordKey,
+                data: les,
+                targetTokens,
+                pool: shuffleTokensNotExact(targetTokens),
+                placed: new Array(targetTokens.length).fill(null),
+                solved: false
+            };
+
+            document.getElementById('les-emoji').textContent = les.emoji;
+            document.getElementById('les-topic').textContent = les.topic;
+            document.getElementById('les-mode-badge').textContent = isWord
+                ? 'Spell the Serbian Word!'
+                : 'Form the Serbian Sentence!';
+            document.getElementById('les-prompt-en').textContent = les.en;
+            lesFeedbackEl.classList.add('hidden');
+            lesSuccessBox.classList.add('hidden');
+            btnLesDone.classList.add('hidden');
+            btnLesHint.classList.remove('hidden');
+            btnLesClear.classList.remove('hidden');
+
+            renderLessonBoard();
+            lessonModal.classList.remove('hidden');
+            speakSerbian(les.sr);
+        }
+
+        btnOpenLesson.addEventListener('click', () => openSquareLesson(`${state.x},${state.y}`));
+        document.getElementById('btn-lesson-progress').addEventListener('click', () => openSquareLesson(`${state.x},${state.y}`));
+        document.getElementById('btn-les-close').addEventListener('click', () => lessonModal.classList.add('hidden'));
+        btnLesDone.addEventListener('click', () => { playUiPop(520); lessonModal.classList.add('hidden'); });
+        document.getElementById('btn-les-speak').addEventListener('click', () => {
+            if (activeLesson) speakSerbian(activeLesson.data.sr);
+        });
+        btnLesClear.addEventListener('click', () => {
+            if (!activeLesson || activeLesson.solved) return;
+            playUiPop(420);
+            activeLesson.pool.forEach(t => t.used = false);
+            activeLesson.placed.fill(null);
+            lesFeedbackEl.classList.add('hidden');
+            renderLessonBoard();
+        });
+        btnLesHint.addEventListener('click', () => {
+            if (!activeLesson || activeLesson.solved) return;
+            const emptyIdx = activeLesson.placed.indexOf(null);
+            if (emptyIdx === -1) return;
+            const needed = activeLesson.targetTokens[emptyIdx].toLowerCase();
+            const match = activeLesson.pool.find(t => !t.used && t.text.toLowerCase() === needed);
+            if (match) {
+                playUiPop(620);
+                match.used = true;
+                activeLesson.placed[emptyIdx] = match.uid;
+                lesFeedbackEl.classList.add('hidden');
+                renderLessonBoard();
+                checkLessonAnswer();
+            }
         });
 
         // Boot

@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Storybook Maker 📚 Create Your Own Picture Book</title>
+    <title>Storybook Maker 📚 Create & Reformat Picture Books</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -23,7 +24,7 @@
             transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
         }
         .squish-btn:active { transform: scale(0.90); }
-        .opt-pill.active {
+        .opt-pill.active, .mode-tab.active {
             background: linear-gradient(135deg, #f59e0b, #ec4899);
             color: #ffffff;
             border-color: #ffffff;
@@ -54,87 +55,150 @@
     </header>
 
     <!-- ========================================== -->
-    <!-- STEP 1: SETUP & PHOTO UPLOAD STUDIO        -->
+    <!-- STEP 1: SETUP & UPLOAD STUDIO              -->
     <!-- ========================================== -->
     <main id="setup-view" class="max-w-3xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
 
-        <!-- Title & Settings Card -->
+        <!-- Mode Switcher Tabs -->
+        <div class="grid grid-cols-2 gap-2.5 bg-indigo-950/40 p-2 rounded-[1.75rem] border-2 border-white/20 backdrop-blur-sm">
+            <button type="button" id="tab-create" class="mode-tab active squish-btn py-3 px-3 rounded-2xl border-2 border-transparent bg-white/90 text-purple-950 font-bold text-xs sm:text-base flex items-center justify-center gap-1.5">
+                <span>✨</span><span>Create New Book</span>
+            </button>
+            <button type="button" id="tab-reformat" class="mode-tab squish-btn py-3 px-3 rounded-2xl border-2 border-transparent bg-white/90 text-purple-950 font-bold text-xs sm:text-base flex items-center justify-center gap-1.5">
+                <span>📖</span><span>Reformat Existing Book</span>
+            </button>
+        </div>
+
+        <!-- Title Card (Shared) -->
         <section class="bg-white/95 backdrop-blur-md rounded-[2rem] border-4 border-amber-200 shadow-2xl p-4 sm:p-6 space-y-4">
             <div>
                 <label for="book-title-input" class="block text-xs font-bold uppercase tracking-wider text-purple-700 mb-1">
                     ✨ Book Title / Naslov Knjige
                 </label>
-                <input id="book-title-input" type="text" placeholder="e.g., Ali & Zana's Kitchen Adventure" class="w-full px-4 py-3 rounded-2xl border-3 border-purple-200 bg-amber-50/60 text-base sm:text-lg font-bold text-purple-950 focus:outline-none focus:border-pink-400" />
+                <input id="book-title-input" type="text" placeholder="e.g., The Tale of Jemima Puddle-Duck" class="w-full px-4 py-3 rounded-2xl border-2 border-purple-200 bg-amber-50/60 text-base sm:text-lg font-bold text-purple-950 focus:outline-none focus:border-pink-400" />
             </div>
 
-            <!-- Reading Comprehension Level -->
-            <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-purple-700 mb-1.5">
-                    📖 Reading Level
+            <!-- CREATE MODE OPTIONS -->
+            <div id="create-options" class="space-y-4">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-purple-700 mb-1.5">
+                        📖 Reading Level
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" data-level="age3" class="level-btn opt-pill active squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900">
+                            <div class="text-sm sm:text-base">🐣 Age 3 — Simple</div>
+                            <div class="text-[11px] opacity-85 font-medium">1–2 short, easy sentences</div>
+                        </button>
+                        <button type="button" data-level="age4" class="level-btn opt-pill squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900">
+                            <div class="text-sm sm:text-base">🦋 Age 4 — Storyteller</div>
+                            <div class="text-[11px] opacity-85 font-medium">2–3 playful sentences</div>
+                        </button>
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" data-level="age3" class="level-btn opt-pill active squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900">
-                        <div class="text-sm sm:text-base">🐣 Age 3 — Simple</div>
-                        <div class="text-[11px] opacity-85 font-medium">1–2 short, easy sentences</div>
-                    </button>
-                    <button type="button" data-level="age4" class="level-btn opt-pill squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900">
-                        <div class="text-sm sm:text-base">🦋 Age 4 — Storyteller</div>
-                        <div class="text-[11px] opacity-85 font-medium">2–3 playful sentences</div>
-                    </button>
+
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-purple-700 mb-1.5">
+                        🎭 Book Genre / Style
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button type="button" data-genre="rhyming" class="genre-btn opt-pill active squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900 text-xs sm:text-sm">
+                            🎩 Dr. Seuss Rhyme
+                        </button>
+                        <button type="button" data-genre="story" class="genre-btn opt-pill squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900 text-xs sm:text-sm">
+                            📖 Classic Story
+                        </button>
+                        <button type="button" data-genre="silly" class="genre-btn opt-pill squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900 text-xs sm:text-sm">
+                            🤪 Silly Adventure
+                        </button>
+                        <button type="button" data-genre="bedtime" class="genre-btn opt-pill squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900 text-xs sm:text-sm">
+                            🌙 Bedtime Lullaby
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Genre / Style -->
-            <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-purple-700 mb-1.5">
-                    🎭 Book Genre / Style
+            <!-- REFORMAT MODE OPTIONS -->
+            <div id="reformat-options" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+                    <div>
+                        <div class="text-sm font-bold text-emerald-950">🇷🇸 Include Serbian Translations</div>
+                        <div class="text-xs font-medium text-emerald-700">Placed underneath the English text on odd pages</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input id="toggle-include-sr" type="checkbox" checked class="sr-only peer">
+                        <div class="w-12 h-7 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                    </label>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <button type="button" data-genre="rhyming" class="genre-btn opt-pill active squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900 text-xs sm:text-sm">
-                        🎩 Dr. Seuss Rhyme
-                    </button>
-                    <button type="button" data-genre="story" class="genre-btn opt-pill squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900 text-xs sm:text-sm">
-                        📖 Classic Story
-                    </button>
-                    <button type="button" data-genre="silly" class="genre-btn opt-pill squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900 text-xs sm:text-sm">
-                        🤪 Silly Adventure
-                    </button>
-                    <button type="button" data-genre="bedtime" class="genre-btn opt-pill squish-btn rounded-2xl border-2 border-purple-200 bg-purple-50 p-2.5 text-center font-bold text-purple-900 text-xs sm:text-sm">
-                        🌙 Bedtime Lullaby
-                    </button>
+
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-purple-700 mb-1.5">
+                        ✂️ Words per Page Chunk
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-words="25-40" class="words-btn opt-pill squish-btn rounded-xl border-2 border-purple-200 bg-purple-50 py-2 text-xs sm:text-sm font-bold text-purple-900">25–40 words</button>
+                        <button type="button" data-words="25-50" class="words-btn opt-pill active squish-btn rounded-xl border-2 border-purple-200 bg-purple-50 py-2 text-xs sm:text-sm font-bold text-purple-900">25–50 words</button>
+                        <button type="button" data-words="40-70" class="words-btn opt-pill squish-btn rounded-xl border-2 border-purple-200 bg-purple-50 py-2 text-xs sm:text-sm font-bold text-purple-900">40–70 words</button>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Photo Illustrations Card -->
+        <!-- REFORMAT MODE: SOURCE BOOK TEXT CARD -->
+        <section id="source-text-card" class="hidden bg-white/95 backdrop-blur-md rounded-[2rem] border-4 border-sky-200 shadow-2xl p-4 sm:p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-purple-950">📄 Source Book Text</h2>
+                    <p class="text-xs font-semibold text-purple-600">Upload a PDF/TXT, paste text, or snap photos of printed pages</p>
+                </div>
+                <span id="source-word-count" class="px-3 py-1 rounded-full bg-sky-100 border border-sky-300 text-xs font-bold text-sky-950">
+                    0 words
+                </span>
+            </div>
+
+            <input id="doc-upload-input" type="file" accept=".pdf,.txt,application/pdf,text/plain" class="hidden" />
+            <input id="text-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btn-upload-doc" type="button" class="squish-btn py-2.5 px-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white font-bold text-xs sm:text-sm border-2 border-white shadow flex items-center justify-center gap-1.5">
+                    <span>📂</span><span>Upload PDF / TXT</span>
+                </button>
+                <button id="btn-snap-text" type="button" class="squish-btn py-2.5 px-3 rounded-2xl bg-gradient-to-r from-teal-400 to-emerald-500 text-white font-bold text-xs sm:text-sm border-2 border-white shadow flex items-center justify-center gap-1.5">
+                    <span>📷</span><span>Photo of Text Page</span>
+                </button>
+            </div>
+
+            <div id="text-photo-thumbs" class="hidden flex flex-wrap gap-2 pt-1"></div>
+
+            <textarea id="source-text-input" rows="5" placeholder="Extracted PDF text will appear here, or paste your public domain story text directly..." class="w-full p-3 rounded-2xl border-2 border-purple-200 bg-sky-50/40 text-xs sm:text-sm font-medium text-purple-950 focus:outline-none focus:border-sky-400"></textarea>
+        </section>
+
+        <!-- Photo / Illustrations Card (Shared) -->
         <section class="bg-white/95 backdrop-blur-md rounded-[2rem] border-4 border-amber-200 shadow-2xl p-4 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-purple-950">📸 Page Illustrations</h2>
-                    <p class="text-xs font-semibold text-purple-600">Add up to 10 photos — each photo becomes one page!</p>
+                    <h2 id="illus-heading" class="text-lg sm:text-xl font-bold text-purple-950">📸 Page Illustrations</h2>
+                    <p id="illus-sub" class="text-xs font-semibold text-purple-600">Add up to 10 photos — each photo becomes one page!</p>
                 </div>
                 <span id="photo-count-pill" class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-950">
                     0 / 10 photos
                 </span>
             </div>
 
-            <!-- Hidden file inputs for Camera & Gallery -->
             <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
             <input id="gallery-input" type="file" accept="image/*" multiple class="hidden" />
 
             <div class="grid grid-cols-2 gap-3">
-                <button id="btn-take-photo" type="button" class="squish-btn py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-lg flex items-center justify-center gap-2">
+                <button id="btn-take-photo" type="button" class="squish-btn py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 text-white font-bold text-sm sm:text-base border-2 border-white shadow-lg flex items-center justify-center gap-2">
                     <span>📷</span><span>Take Photo</span>
                 </button>
-                <button id="btn-upload-photos" type="button" class="squish-btn py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-400 to-purple-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-lg flex items-center justify-center gap-2">
-                    <span>🖼️</span><span>Upload Photos</span>
+                <button id="btn-upload-photos" type="button" class="squish-btn py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-400 to-purple-500 text-white font-bold text-sm sm:text-base border-2 border-white shadow-lg flex items-center justify-center gap-2">
+                    <span>🖼️</span><span>Upload Illustrations</span>
                 </button>
             </div>
 
-            <!-- Thumbnail Grid (Reorder / Remove) -->
-            <div id="photo-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            <div id="photo-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
             <div id="photo-empty-hint" class="text-center py-6 text-sm font-semibold text-purple-400 border-2 border-dashed border-purple-200 rounded-2xl">
-                No photos yet — snap or upload photos to illustrate your book! ✨
+                No illustrations yet — snap or upload illustrations to build your book! ✨
             </div>
         </section>
 
@@ -143,8 +207,8 @@
 
         <!-- Generate Button -->
         <button id="btn-generate-book" type="button" class="squish-btn w-full py-4 px-6 rounded-full bg-gradient-to-r from-emerald-400 via-teal-500 to-sky-500 text-white font-bold text-lg sm:text-xl border-4 border-white shadow-2xl flex items-center justify-center gap-2">
-            <span>✨</span>
-            <span>Write My Storybook!</span>
+            <span id="gen-icon-left">✨</span>
+            <span id="gen-btn-text">Write My Storybook!</span>
             <span>📚</span>
         </button>
     </main>
@@ -154,8 +218,8 @@
     <!-- ========================================== -->
     <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-indigo-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white gap-4">
         <div class="text-6xl animate-bounce">🪄</div>
-        <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">Writing Your Storybook...</h2>
-        <p class="text-sm sm:text-base text-purple-200 max-w-sm">
+        <h2 id="loading-title" class="text-2xl sm:text-3xl font-bold text-amber-300">Writing Your Storybook...</h2>
+        <p id="loading-sub" class="text-sm sm:text-base text-purple-200 max-w-sm">
             Gemini is looking at your photos and crafting matching English &amp; Serbian pages!
         </p>
     </div>
@@ -168,7 +232,7 @@
         <!-- Reader Action Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2">
             <button id="btn-back-setup" type="button" class="squish-btn h-10 px-4 rounded-full bg-white/95 border-2 border-purple-200 shadow font-bold text-xs sm:text-sm text-purple-900">
-                ← Edit Photos
+                ← Edit Setup
             </button>
 
             <div class="flex items-center gap-2">
@@ -184,10 +248,10 @@
         <!-- Book Cover / Spread Stage -->
         <div class="book-spread relative bg-amber-50 rounded-[2rem] border-4 border-amber-300 overflow-hidden">
 
-            <!-- COVER SPREAD (spreadIdx === 0) -->
+            <!-- COVER (spreadIdx === 0) -->
             <div id="cover-spread" class="p-6 sm:p-10 flex flex-col items-center text-center gap-4 bg-gradient-to-b from-amber-50 via-pink-50 to-purple-50">
                 <span class="px-3.5 py-1 rounded-full bg-amber-200 text-amber-950 text-xs font-bold uppercase tracking-wider">
-                    ✨ Front Cover ✨
+                    ✨ Front Cover (Page 1) ✨
                 </span>
                 <div class="w-full max-w-xs aspect-[4/3] rounded-3xl overflow-hidden border-4 border-white shadow-xl bg-purple-100">
                     <img id="cover-img" src="" alt="Cover" class="w-full h-full object-cover" />
@@ -200,26 +264,26 @@
                         <input id="cover-title-sr-edit" type="text" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-300 bg-white text-center font-bold text-emerald-900" placeholder="Serbian Title" />
                     </div>
                 </div>
-                <p class="text-xs font-semibold text-purple-500">Tap Next Page → to start reading!</p>
+                <p class="text-xs font-semibold text-purple-500">Tap Next ➡️ to view even/odd spreads!</p>
             </div>
 
-            <!-- STORY PAGE SPREAD (spreadIdx >= 1): Left = Illustration, Right = Text -->
+            <!-- STORY SPREAD (spreadIdx >= 1): Left = Even (Illustration), Right = Odd (Text) -->
             <div id="page-spread" class="hidden relative grid grid-cols-1 md:grid-cols-2 min-h-[380px] sm:min-h-[440px]">
-                <!-- Subtle center spine on desktop -->
                 <div class="hidden md:block book-spine pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 z-10"></div>
 
-                <!-- Left Page: Photo Illustration -->
-                <div class="p-4 sm:p-6 flex flex-col items-center justify-center bg-white/70 border-b md:border-b-0 md:border-r border-amber-200">
+                <!-- Left (Even Page): Illustration -->
+                <div class="p-4 sm:p-6 flex flex-col items-center justify-center gap-2 bg-white/70 border-b md:border-b-0 md:border-r border-amber-200">
                     <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-purple-100">
                         <img id="spread-img" src="" alt="Page Illustration" class="w-full h-full object-cover" />
                     </div>
+                    <div id="spread-even-num" class="w-full text-left text-xs font-bold text-amber-700 pl-1">Page 2</div>
                 </div>
 
-                <!-- Right Page: Story Text + Read-Aloud + Inline Editor -->
+                <!-- Right (Odd Page): Story Text -->
                 <div class="p-5 sm:p-8 flex flex-col justify-between gap-4 bg-amber-50/90">
                     <div class="flex items-center justify-between">
                         <span id="spread-page-badge" class="px-3 py-1 rounded-full bg-amber-200 text-amber-950 text-xs font-bold">
-                            Page 1
+                            Spread 1
                         </span>
                         <div class="flex items-center gap-1.5">
                             <button id="btn-read-en" type="button" class="squish-btn px-3 py-1.5 rounded-full bg-sky-100 border-2 border-sky-300 text-sky-900 text-xs font-bold">
@@ -231,61 +295,70 @@
                         </div>
                     </div>
 
-                    <!-- Read Mode Text -->
                     <div id="spread-read-box" class="flex-1 flex flex-col justify-center gap-4 py-2">
-                        <p id="spread-text-en" class="text-xl sm:text-2xl font-bold text-purple-950 leading-relaxed"></p>
-                        <p id="spread-text-sr" class="text-lg sm:text-xl font-semibold text-emerald-800 italic leading-relaxed border-t-2 border-amber-200 pt-3"></p>
+                        <p id="spread-text-en" class="text-lg sm:text-xl font-bold text-purple-950 leading-relaxed"></p>
+                        <p id="spread-text-sr" class="text-base sm:text-lg font-semibold text-emerald-800 italic leading-relaxed border-t-2 border-amber-200 pt-3"></p>
                     </div>
 
-                    <!-- Edit Mode Textareas -->
                     <div id="spread-edit-box" class="hidden flex-1 flex flex-col justify-center gap-3">
                         <div>
                             <label class="text-[11px] font-bold uppercase text-purple-700">🇬🇧 English Text</label>
-                            <textarea id="edit-text-en" rows="3" class="w-full mt-1 p-2.5 rounded-xl border-2 border-purple-300 bg-white text-sm sm:text-base font-bold text-purple-950 focus:outline-none focus:border-pink-400"></textarea>
+                            <textarea id="edit-text-en" rows="4" class="w-full mt-1 p-2.5 rounded-xl border-2 border-purple-300 bg-white text-sm sm:text-base font-bold text-purple-950 focus:outline-none focus:border-pink-400"></textarea>
                         </div>
                         <div>
                             <label class="text-[11px] font-bold uppercase text-emerald-700">🇷🇸 Serbian Text (Ekavica)</label>
-                            <textarea id="edit-text-sr" rows="3" class="w-full mt-1 p-2.5 rounded-xl border-2 border-emerald-300 bg-white text-sm sm:text-base font-semibold text-emerald-950 focus:outline-none focus:border-emerald-500"></textarea>
+                            <textarea id="edit-text-sr" rows="4" class="w-full mt-1 p-2.5 rounded-xl border-2 border-emerald-300 bg-white text-sm sm:text-base font-semibold text-emerald-950 focus:outline-none focus:border-emerald-500"></textarea>
                         </div>
                     </div>
 
-                    <div id="spread-footer-num" class="text-right text-xs font-bold text-amber-700">1</div>
+                    <div id="spread-odd-num" class="text-right text-xs font-bold text-amber-700">Page 3</div>
                 </div>
             </div>
         </div>
 
         <!-- Spread Navigation -->
         <div class="flex items-center justify-between gap-3">
-            <button id="btn-prev-spread" type="button" class="squish-btn h-12 px-5 rounded-full bg-white/95 border-3 border-white shadow-lg font-bold text-sm sm:text-base text-purple-900">
+            <button id="btn-prev-spread" type="button" class="squish-btn h-12 px-5 rounded-full bg-white/95 border-2 border-white shadow-lg font-bold text-sm sm:text-base text-purple-900">
                 ⬅️ Prev
             </button>
             <div id="spread-indicator" class="bg-white/90 px-4 py-2 rounded-full border-2 border-amber-300 shadow text-xs sm:text-sm font-bold text-purple-950">
                 Cover
             </div>
-            <button id="btn-next-spread" type="button" class="squish-btn h-12 px-5 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 border-3 border-white shadow-lg font-bold text-sm sm:text-base text-white">
+            <button id="btn-next-spread" type="button" class="squish-btn h-12 px-5 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 border-2 border-white shadow-lg font-bold text-sm sm:text-base text-white">
                 Next ➡️
             </button>
         </div>
     </main>
 
     <script>
-        const MAX_PHOTOS = 10;
+        // Configure PDF.js worker
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
 
         const state = {
+            mode: 'create',        // 'create' | 'reformat'
             level: 'age3',
             genre: 'rhyming',
-            langMode: 'both', // 'en' | 'sr' | 'both'
-            photos: [],       // [{ id, dataUrl }]
-            book: null,       // { titleEn, titleSr, pages: [{ pageNumber, textEn, textSr, dataUrl }] }
-            spreadIdx: 0,     // 0 = Cover, 1..N = Story Pages
+            wordsPerPage: '25-50',
+            includeSerbian: true,
+            langMode: 'both',      // 'en' | 'sr' | 'both'
+            photos: [],            // [{ id, dataUrl, apiDataUrl }]
+            textPhotos: [],        // [{ id, dataUrl }] (for reformat OCR)
+            book: null,
+            spreadIdx: 0,
             editMode: false
         };
+
+        const getMaxPhotos = () => state.mode === 'reformat' ? 40 : 10;
 
         // DOM Refs
         const setupView = document.getElementById('setup-view');
         const readerView = document.getElementById('reader-view');
         const loadingOverlay = document.getElementById('loading-overlay');
         const titleInput = document.getElementById('book-title-input');
+        const sourceTextInput = document.getElementById('source-text-input');
+        const sourceWordCount = document.getElementById('source-word-count');
         const photoGrid = document.getElementById('photo-grid');
         const photoEmptyHint = document.getElementById('photo-empty-hint');
         const photoCountPill = document.getElementById('photo-count-pill');
@@ -293,9 +366,29 @@
         const btnLangMode = document.getElementById('btn-lang-mode');
 
         // ==========================================
-        // 1. IMAGE COMPRESSION (CANVAS -> ~720px JPEG)
+        // 1. MODE SWITCHING
         // ==========================================
-        function compressImageFile(file) {
+        function setMode(newMode) {
+            state.mode = newMode;
+            const isReformat = newMode === 'reformat';
+            document.getElementById('tab-create').classList.toggle('active', !isReformat);
+            document.getElementById('tab-reformat').classList.toggle('active', isReformat);
+            document.getElementById('create-options').classList.toggle('hidden', isReformat);
+            document.getElementById('reformat-options').classList.toggle('hidden', !isReformat);
+            document.getElementById('source-text-card').classList.toggle('hidden', !isReformat);
+
+            document.getElementById('illus-heading').textContent = isReformat ? '🎨 Book Illustrations (Even Pages)' : '📸 Page Illustrations';
+            document.getElementById('illus-sub').textContent = isReformat
+                ? 'Upload up to 40 illustrations — image #1 is also used as the Cover!'
+                : 'Add up to 10 photos — each photo becomes one page!';
+            document.getElementById('gen-btn-text').textContent = isReformat ? 'Reformat My Book!' : 'Write My Storybook!';
+            renderPhotoGrid();
+        }
+
+        // ==========================================
+        // 2. IMAGE COMPRESSION & PDF TEXT EXTRACTION
+        // ==========================================
+        function compressImageFile(file, maxDim = 800, quality = 0.78) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error('Could not read image'));
@@ -303,7 +396,6 @@
                     const img = new Image();
                     img.onerror = () => reject(new Error('Invalid image'));
                     img.onload = () => {
-                        const maxDim = 720;
                         let w = img.width, h = img.height;
                         if (w > maxDim || h > maxDim) {
                             if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
@@ -315,7 +407,7 @@
                         ctx.fillStyle = '#ffffff';
                         ctx.fillRect(0, 0, w, h);
                         ctx.drawImage(img, 0, 0, w, h);
-                        resolve(c.toDataURL('image/jpeg', 0.72));
+                        resolve(c.toDataURL('image/jpeg', quality));
                     };
                     img.src = reader.result;
                 };
@@ -323,31 +415,100 @@
             });
         }
 
-        async function handleFiles(fileList) {
+        async function handleIllustrationFiles(fileList) {
             setupError.classList.add('hidden');
             const files = Array.from(fileList || []);
+            const max = getMaxPhotos();
             for (const f of files) {
-                if (state.photos.length >= MAX_PHOTOS) break;
+                if (state.photos.length >= max) break;
                 try {
-                    const dataUrl = await compressImageFile(f);
-                    state.photos.push({ id: Date.now() + Math.random(), dataUrl });
+                    const dataUrl = await compressImageFile(f, 800, 0.80);
+                    // Smaller thumbnail sent to Gemini so large batches fit safely in serverless payloads
+                    const apiDataUrl = await compressImageFile(f, 380, 0.55);
+                    state.photos.push({ id: Date.now() + Math.random(), dataUrl, apiDataUrl });
                 } catch {}
             }
             renderPhotoGrid();
         }
 
+        async function handleTextPhotoFiles(fileList) {
+            const files = Array.from(fileList || []);
+            for (const f of files) {
+                if (state.textPhotos.length >= 12) break;
+                try {
+                    const dataUrl = await compressImageFile(f, 900, 0.72);
+                    state.textPhotos.push({ id: Date.now() + Math.random(), dataUrl });
+                } catch {}
+            }
+            renderTextPhotoThumbs();
+        }
+
+        function renderTextPhotoThumbs() {
+            const container = document.getElementById('text-photo-thumbs');
+            container.classList.toggle('hidden', state.textPhotos.length === 0);
+            container.innerHTML = '';
+            state.textPhotos.forEach((tp, idx) => {
+                const div = document.createElement('div');
+                div.className = 'relative w-16 h-20 rounded-xl overflow-hidden border-2 border-teal-400 shadow';
+                div.innerHTML = `<img src="${tp.dataUrl}" class="w-full h-full object-cover" />
+                    <button type="button" class="absolute top-0 right-0 bg-rose-600 text-white text-[10px] w-5 h-5 font-bold">×</button>`;
+                div.querySelector('button').addEventListener('click', () => {
+                    state.textPhotos.splice(idx, 1);
+                    renderTextPhotoThumbs();
+                });
+                container.appendChild(div);
+            });
+        }
+
+        async function handleDocUpload(file) {
+            if (!file) return;
+            setupError.classList.add('hidden');
+            try {
+                if (file.type === 'text/plain' || file.name.toLowerCase().endsWith('.txt')) {
+                    const text = await file.text();
+                    sourceTextInput.value = text.trim();
+                } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                    if (!window.pdfjsLib) throw new Error('PDF reader library did not load.');
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    let fullText = '';
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const content = await page.getTextContent();
+                        const pageStr = content.items.map(item => item.str).join(' ');
+                        fullText += pageStr + '\n\n';
+                    }
+                    sourceTextInput.value = fullText.trim();
+                    if (!titleInput.value.trim()) {
+                        titleInput.value = file.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ');
+                    }
+                }
+                updateWordCount();
+            } catch (err) {
+                setupError.textContent = `⚠️ Could not read file: ${err.message}`;
+                setupError.classList.remove('hidden');
+            }
+        }
+
+        function updateWordCount() {
+            const words = (sourceTextInput.value.trim().match(/\S+/g) || []).length;
+            sourceWordCount.textContent = `${words} words`;
+        }
+
         function renderPhotoGrid() {
-            photoCountPill.textContent = `${state.photos.length} / ${MAX_PHOTOS} photos`;
+            const max = getMaxPhotos();
+            photoCountPill.textContent = `${state.photos.length} / ${max} images`;
             photoEmptyHint.classList.toggle('hidden', state.photos.length > 0);
             photoGrid.innerHTML = '';
 
             state.photos.forEach((p, idx) => {
+                const badgeText = idx === 0 && state.mode === 'reformat' ? 'Cover & Pg 2' : (state.mode === 'reformat' ? `Pg ${(idx + 1) * 2}` : `Page ${idx + 1}`);
                 const card = document.createElement('div');
                 card.className = 'relative bg-amber-50 rounded-2xl border-2 border-amber-300 p-1.5 shadow flex flex-col gap-1.5';
                 card.innerHTML = `
                     <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-purple-100">
-                        <img src="${p.dataUrl}" alt="Page ${idx + 1}" class="w-full h-full object-cover" />
-                        <span class="absolute top-1 left-1 px-2 py-0.5 rounded-full bg-purple-900/80 text-white text-[10px] font-bold">Page ${idx + 1}</span>
+                        <img src="${p.dataUrl}" alt="Illustration ${idx + 1}" class="w-full h-full object-cover" />
+                        <span class="absolute top-1 left-1 px-2 py-0.5 rounded-full bg-purple-900/85 text-white text-[10px] font-bold">${badgeText}</span>
                     </div>
                     <div class="flex items-center justify-between gap-1">
                         <button type="button" data-act="left" class="squish-btn flex-1 py-1 rounded-lg bg-white border border-purple-200 text-xs font-bold text-purple-800 ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">⬅️</button>
@@ -376,49 +537,84 @@
         }
 
         // ==========================================
-        // 2. GENERATE STORYBOOK VIA GEMINI API
+        // 3. GENERATE OR REFORMAT VIA GEMINI API
         // ==========================================
         async function generateBook() {
             setupError.classList.add('hidden');
-            const title = titleInput.value.trim() || 'Our Special Adventure';
+            const title = titleInput.value.trim() || 'Our Special Storybook';
             if (state.photos.length === 0) {
-                setupError.textContent = '📸 Please take or upload at least 1 photo first!';
+                setupError.textContent = '📸 Please upload at least 1 illustration first!';
                 setupError.classList.remove('hidden');
                 return;
             }
 
+            if (state.mode === 'reformat' && !sourceTextInput.value.trim() && state.textPhotos.length === 0) {
+                setupError.textContent = '📄 Please upload a PDF/TXT, paste book text, or take a photo of a text page!';
+                setupError.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('loading-title').textContent = state.mode === 'reformat' ? 'Reformatting Your Book...' : 'Writing Your Storybook...';
+            document.getElementById('loading-sub').textContent = state.mode === 'reformat'
+                ? 'Splitting your story into bite-sized chunks and matching them to your illustrations...'
+                : 'Gemini is looking at your photos and crafting matching English & Serbian pages!';
             loadingOverlay.classList.remove('hidden');
+
             try {
-                const res = await fetch('/api/generate-book', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
+                const payload = state.mode === 'reformat'
+                    ? {
+                        mode: 'reformat',
+                        title,
+                        sourceText: sourceTextInput.value.trim(),
+                        textPageImages: state.textPhotos.map(tp => tp.dataUrl),
+                        images: state.photos.map(p => p.apiDataUrl),
+                        includeSerbian: document.getElementById('toggle-include-sr').checked,
+                        wordsPerPage: state.wordsPerPage
+                    }
+                    : {
+                        mode: 'create',
                         title,
                         level: state.level,
                         genre: state.genre,
-                        images: state.photos.map(p => p.dataUrl)
-                    })
+                        images: state.photos.map(p => p.apiDataUrl)
+                    };
+
+                const res = await fetch('/api/generate-book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
                 });
                 if (!res.ok) {
                     const errData = await res.json().catch(() => ({}));
                     throw new Error(errData.error || `Server error (${res.status})`);
                 }
                 const data = await res.json();
+
                 const pages = state.photos.map((p, i) => {
                     const aiPage = (data.pages || [])[i] || {};
                     return {
                         pageNumber: i + 1,
-                        textEn: aiPage.textEn || `Page ${i + 1} of ${title}.`,
-                        textSr: aiPage.textSr || `Strana ${i + 1}.`,
+                        textEn: aiPage.textEn || `Page ${i + 1}`,
+                        textSr: aiPage.textSr || '',
                         dataUrl: p.dataUrl
                     };
                 });
 
                 state.book = {
                     titleEn: data.titleEn || title,
-                    titleSr: data.titleSr || title,
+                    titleSr: data.titleSr || '',
                     pages
                 };
+
+                // If user disabled Serbian in reformat mode, default reader view to English
+                if (state.mode === 'reformat' && !document.getElementById('toggle-include-sr').checked) {
+                    state.langMode = 'en';
+                    btnLangMode.textContent = '🇬🇧 EN';
+                } else {
+                    state.langMode = 'both';
+                    btnLangMode.textContent = '🇬🇧+🇷🇸';
+                }
+
                 state.spreadIdx = 0;
                 state.editMode = false;
                 loadingOverlay.classList.add('hidden');
@@ -427,13 +623,13 @@
                 renderSpread();
             } catch (err) {
                 loadingOverlay.classList.add('hidden');
-                setupError.textContent = `⚠️ Could not generate book: ${err.message}`;
+                setupError.textContent = `⚠️ Error: ${err.message}`;
                 setupError.classList.remove('hidden');
             }
         }
 
         // ==========================================
-        // 3. STORYBOOK SPREAD READER & INLINE EDITOR
+        // 4. SPREAD READER & INLINE EDITOR
         // ==========================================
         function saveActiveEdits() {
             if (!state.book) return;
@@ -441,7 +637,7 @@
                 const enVal = document.getElementById('cover-title-en-edit').value.trim();
                 const srVal = document.getElementById('cover-title-sr-edit').value.trim();
                 if (enVal) state.book.titleEn = enVal;
-                if (srVal) state.book.titleSr = srVal;
+                state.book.titleSr = srVal;
             } else {
                 const pg = state.book.pages[state.spreadIdx - 1];
                 if (pg) {
@@ -453,7 +649,7 @@
 
         function renderSpread() {
             if (!state.book) return;
-            const totalPages = state.book.pages.length;
+            const totalSpreads = state.book.pages.length;
             const isCover = state.spreadIdx === 0;
 
             document.getElementById('cover-spread').classList.toggle('hidden', !isCover);
@@ -461,43 +657,43 @@
             document.getElementById('btn-toggle-edit').textContent = state.editMode ? '✓ Done Editing' : '✏️ Edit Text';
 
             document.getElementById('btn-prev-spread').classList.toggle('opacity-40', isCover);
-            document.getElementById('btn-next-spread').classList.toggle('opacity-40', state.spreadIdx >= totalPages);
-            document.getElementById('spread-indicator').textContent = isCover
-                ? 'Cover'
-                : `Page ${state.spreadIdx} of ${totalPages}`;
+            document.getElementById('btn-next-spread').classList.toggle('opacity-40', state.spreadIdx >= totalSpreads);
 
             if (isCover) {
+                document.getElementById('spread-indicator').textContent = 'Cover (Page 1)';
                 document.getElementById('cover-img').src = state.book.pages[0].dataUrl;
                 const enEl = document.getElementById('cover-title-display');
                 const srEl = document.getElementById('cover-title-sr-display');
                 enEl.textContent = state.book.titleEn;
                 srEl.textContent = state.book.titleSr;
                 enEl.classList.toggle('hidden', state.editMode || state.langMode === 'sr');
-                srEl.classList.toggle('hidden', state.editMode || state.langMode === 'en');
+                srEl.classList.toggle('hidden', state.editMode || state.langMode === 'en' || !state.book.titleSr);
 
-                const editBox = document.getElementById('cover-edit-box');
-                editBox.classList.toggle('hidden', !state.editMode);
+                document.getElementById('cover-edit-box').classList.toggle('hidden', !state.editMode);
                 document.getElementById('cover-title-en-edit').value = state.book.titleEn;
                 document.getElementById('cover-title-sr-edit').value = state.book.titleSr;
             } else {
                 const pg = state.book.pages[state.spreadIdx - 1];
-                document.getElementById('spread-img').src = pg.dataUrl;
-                document.getElementById('spread-page-badge').textContent = `Page ${pg.pageNumber}`;
-                document.getElementById('spread-footer-num').textContent = String(pg.pageNumber);
+                const evenPageNum = state.spreadIdx * 2;
+                const oddPageNum = evenPageNum + 1;
 
-                const readBox = document.getElementById('spread-read-box');
-                const editBox = document.getElementById('spread-edit-box');
-                readBox.classList.toggle('hidden', state.editMode);
-                editBox.classList.toggle('hidden', !state.editMode);
+                document.getElementById('spread-indicator').textContent = `Pages ${evenPageNum}–${oddPageNum} (${state.spreadIdx}/${totalSpreads})`;
+                document.getElementById('spread-img').src = pg.dataUrl;
+                document.getElementById('spread-even-num').textContent = `Page ${evenPageNum}`;
+                document.getElementById('spread-odd-num').textContent = `Page ${oddPageNum}`;
+                document.getElementById('spread-page-badge').textContent = `Spread ${state.spreadIdx}`;
+
+                document.getElementById('spread-read-box').classList.toggle('hidden', state.editMode);
+                document.getElementById('spread-edit-box').classList.toggle('hidden', !state.editMode);
 
                 const enEl = document.getElementById('spread-text-en');
                 const srEl = document.getElementById('spread-text-sr');
                 enEl.textContent = pg.textEn;
                 srEl.textContent = pg.textSr;
                 enEl.classList.toggle('hidden', state.langMode === 'sr');
-                srEl.classList.toggle('hidden', state.langMode === 'en');
-                srEl.classList.toggle('border-t-2', state.langMode === 'both');
-                srEl.classList.toggle('pt-3', state.langMode === 'both');
+                srEl.classList.toggle('hidden', state.langMode === 'en' || !pg.textSr);
+                srEl.classList.toggle('border-t-2', state.langMode === 'both' && Boolean(pg.textSr));
+                srEl.classList.toggle('pt-3', state.langMode === 'both' && Boolean(pg.textSr));
 
                 document.getElementById('edit-text-en').value = pg.textEn;
                 document.getElementById('edit-text-sr').value = pg.textSr;
@@ -516,17 +712,16 @@
         }
 
         // ==========================================
-        // 4. CLIENT-SIDE LANDSCAPE PICTURE-BOOK PDF EXPORT (jsPDF)
+        // 5. PDF EXPORT (Page 1 Cover, Even = Illustration, Odd = Text)
         // ==========================================
         function downloadBookPdf() {
             if (!state.book || !window.jspdf) return;
             if (state.editMode) saveActiveEdits();
 
             const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }); // 297 x 210 mm
-            const pw = 297, ph = 210;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }); // 210 x 297 mm
+            const pw = 210, ph = 297;
 
-            // Helper: draw image nicely fitted into box (bx, by, bw, bh)
             const drawFitImg = (dataUrl, bx, by, bw, bh) => {
                 const props = doc.getImageProperties(dataUrl);
                 const imgRatio = props.width / props.height;
@@ -541,71 +736,79 @@
                 doc.addImage(dataUrl, 'JPEG', dx, dy, dw, dh);
             };
 
-            // 1. COVER PAGE
+            // PAGE 1: COVER
             doc.setFillColor(255, 251, 235);
             doc.rect(0, 0, pw, ph, 'F');
             doc.setDrawColor(251, 191, 36);
             doc.setLineWidth(2);
-            doc.roundedRect(10, 10, pw - 20, ph - 20, 8, 8, 'S');
+            doc.roundedRect(12, 12, pw - 24, ph - 24, 8, 8, 'S');
 
-            drawFitImg(state.book.pages[0].dataUrl, 68, 22, 161, 105);
+            drawFitImg(state.book.pages[0].dataUrl, 24, 34, 162, 145);
 
             doc.setTextColor(59, 7, 100);
             doc.setFont('helvetica', 'bold');
-            let titleY = 148;
+            let titleY = 210;
             if (state.langMode !== 'sr') {
                 doc.setFontSize(26);
-                const enLines = doc.splitTextToSize(state.book.titleEn, 230);
+                const enLines = doc.splitTextToSize(state.book.titleEn, 165);
                 doc.text(enLines, pw / 2, titleY, { align: 'center' });
-                titleY += enLines.length * 11 + 4;
+                titleY += enLines.length * 12 + 6;
             }
-            if (state.langMode !== 'en') {
+            if (state.langMode !== 'en' && state.book.titleSr) {
                 doc.setTextColor(4, 120, 87);
-                doc.setFontSize(20);
-                const srLines = doc.splitTextToSize(state.book.titleSr, 230);
+                doc.setFontSize(19);
+                const srLines = doc.splitTextToSize(state.book.titleSr, 165);
                 doc.text(srLines, pw / 2, titleY, { align: 'center' });
             }
 
-            // 2. FACING SPREAD PAGES (Left = Illustration, Right = Text)
-            state.book.pages.forEach((pg) => {
+            // EVEN PAGES (2, 4, 6...) = ILLUSTRATION | ODD PAGES (3, 5, 7...) = TEXT
+            state.book.pages.forEach((pg, idx) => {
+                const evenPageNum = (idx + 1) * 2;
+                const oddPageNum = evenPageNum + 1;
+
+                // Even Page: Full Illustration
+                doc.addPage();
+                doc.setFillColor(255, 251, 235);
+                doc.rect(0, 0, pw, ph, 'F');
+                drawFitImg(pg.dataUrl, 16, 28, pw - 32, ph - 62);
+                doc.setTextColor(146, 64, 14);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.text(String(evenPageNum), 18, ph - 14);
+
+                // Odd Page: English + Optional Serbian Text Underneath
                 doc.addPage();
                 doc.setFillColor(255, 251, 235);
                 doc.rect(0, 0, pw, ph, 'F');
 
-                // Subtle center fold line
-                doc.setDrawColor(226, 200, 160);
-                doc.setLineWidth(0.5);
-                doc.line(pw / 2, 12, pw / 2, ph - 12);
-
-                // Left Page: Illustration
-                drawFitImg(pg.dataUrl, 16, 20, 124, 166);
-
-                // Right Page: Story Text
-                const rx = pw / 2 + 16;
-                const rw = pw / 2 - 32;
-                let ty = 62;
+                const mx = 22;
+                const mw = pw - 44;
+                let ty = 78;
 
                 if (state.langMode !== 'sr') {
                     doc.setTextColor(59, 7, 100);
                     doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(18);
-                    const linesEn = doc.splitTextToSize(pg.textEn, rw);
-                    doc.text(linesEn, rx, ty);
-                    ty += linesEn.length * 9 + 14;
+                    doc.setFontSize(20);
+                    const linesEn = doc.splitTextToSize(pg.textEn, mw);
+                    doc.text(linesEn, pw / 2, ty, { align: 'center' });
+                    ty += linesEn.length * 10 + 18;
                 }
-                if (state.langMode !== 'en') {
+                if (state.langMode !== 'en' && pg.textSr) {
+                    doc.setDrawColor(251, 191, 36);
+                    doc.setLineWidth(0.6);
+                    doc.line(pw / 2 - 35, ty - 10, pw / 2 + 35, ty - 10);
+
                     doc.setTextColor(4, 120, 87);
                     doc.setFont('helvetica', 'italic');
-                    doc.setFontSize(16);
-                    const linesSr = doc.splitTextToSize(pg.textSr, rw);
-                    doc.text(linesSr, rx, ty);
+                    doc.setFontSize(17);
+                    const linesSr = doc.splitTextToSize(pg.textSr, mw);
+                    doc.text(linesSr, pw / 2, ty + 4, { align: 'center' });
                 }
 
-                // Page Number
                 doc.setTextColor(146, 64, 14);
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(11);
-                doc.text(`Page ${pg.pageNumber}`, pw - 18, ph - 12, { align: 'right' });
+                doc.text(String(oddPageNum), pw - 18, ph - 14, { align: 'right' });
             });
 
             const safeName = (state.book.titleEn || 'storybook').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -613,8 +816,11 @@
         }
 
         // ==========================================
-        // 5. EVENT LISTENERS
+        // 6. EVENT LISTENERS
         // ==========================================
+        document.getElementById('tab-create').addEventListener('click', () => setMode('create'));
+        document.getElementById('tab-reformat').addEventListener('click', () => setMode('reformat'));
+
         document.querySelectorAll('.level-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 state.level = btn.dataset.level;
@@ -629,10 +835,23 @@
             });
         });
 
+        document.querySelectorAll('.words-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.wordsPerPage = btn.dataset.words;
+                document.querySelectorAll('.words-btn').forEach(b => b.classList.toggle('active', b === btn));
+            });
+        });
+
+        document.getElementById('btn-upload-doc').addEventListener('click', () => document.getElementById('doc-upload-input').click());
+        document.getElementById('doc-upload-input').addEventListener('change', (e) => { handleDocUpload(e.target.files[0]); e.target.value = ''; });
+        document.getElementById('btn-snap-text').addEventListener('click', () => document.getElementById('text-camera-input').click());
+        document.getElementById('text-camera-input').addEventListener('change', (e) => { handleTextPhotoFiles(e.target.files); e.target.value = ''; });
+        sourceTextInput.addEventListener('input', updateWordCount);
+
         document.getElementById('btn-take-photo').addEventListener('click', () => document.getElementById('camera-input').click());
         document.getElementById('btn-upload-photos').addEventListener('click', () => document.getElementById('gallery-input').click());
-        document.getElementById('camera-input').addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
-        document.getElementById('gallery-input').addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
+        document.getElementById('camera-input').addEventListener('change', (e) => { handleIllustrationFiles(e.target.files); e.target.value = ''; });
+        document.getElementById('gallery-input').addEventListener('change', (e) => { handleIllustrationFiles(e.target.files); e.target.value = ''; });
 
         document.getElementById('btn-generate-book').addEventListener('click', generateBook);
 

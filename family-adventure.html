@@ -408,6 +408,51 @@
         </div>
     </div>
 
+
+    <!-- ========================================== -->
+    <!-- 8. MINI ROLEPLAY FILL-IN-THE-BLANK MODAL -->
+    <!-- ========================================== -->
+    <div id="roleplay-modal" class="hidden fixed inset-0 z-[62] bg-indigo-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-amber-50 rounded-[2rem] border-4 border-pink-400 shadow-2xl p-4 sm:p-5 max-w-lg w-full max-h-[90dvh] overflow-y-auto text-center flex flex-col items-center gap-3">
+            <div class="w-full flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span id="rp-emoji" class="text-3xl leading-none">👩</span>
+                    <div class="text-left leading-tight">
+                        <div id="rp-npc-name" class="text-xs font-bold uppercase tracking-wider text-pink-700">Mama</div>
+                        <div id="rp-title" class="text-sm sm:text-base font-bold text-purple-950">Getting Dressed</div>
+                    </div>
+                </div>
+                <button id="btn-rp-close" type="button" class="squish-btn w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold text-base flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- Incomplete Serbian Sentence Card -->
+            <div class="w-full bg-white rounded-2xl border-2 border-amber-300 p-3.5 shadow-inner flex flex-col items-center gap-2">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-purple-500">Pick the right Serbian word:</div>
+                <div id="rp-sentence" class="text-lg sm:text-xl font-bold text-purple-950 leading-snug"></div>
+                <button id="btn-rp-speak" type="button" class="squish-btn px-3.5 py-1 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-xs font-bold flex items-center gap-1">
+                    <span>🔊</span><span>Hear Serbian</span>
+                </button>
+            </div>
+
+            <!-- 4 Multiple Choice Serbian Options -->
+            <div id="rp-options" class="w-full grid grid-cols-2 gap-2.5"></div>
+
+            <!-- Wrong Answer Feedback -->
+            <div id="rp-feedback" class="hidden text-xs sm:text-sm font-bold text-rose-600"></div>
+
+            <!-- Revealed English Translation + Grammar Note on Success -->
+            <div id="rp-reveal-box" class="hidden w-full bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3 space-y-1.5 text-center">
+                <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">🎉 Tačno! English Translation:</div>
+                <div id="rp-en-reveal" class="text-base sm:text-lg font-bold text-purple-950"></div>
+                <div id="rp-grammar-note" class="text-xs font-semibold text-emerald-900 pt-1 border-t border-emerald-200"></div>
+            </div>
+
+            <button id="btn-rp-done" type="button" class="hidden squish-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold text-base border-2 border-white shadow-lg">
+                ✓ Done Reading / Gotovo!
+            </button>
+        </div>
+    </div>
+
     <script>
         const GRID_SIZE = 11;
         const OCEAN_Y = 4; // y=4 is the Ocean barrier: Australia is y=5..10, Overseas is y=0..3
@@ -645,56 +690,47 @@
                 ];
             }
 
-            // Populate blank non-landmark squares with an interactable common object, person, or animal!
-            const prop = getAmbientPropForTile(x, y);
-            if (prop) {
-                return [{
-                    id: `prop_${x}_${y}`,
-                    name: `${prop.sr}`,
-                    emoji: prop.emoji,
-                    x: 0.26 + ((x * 7 + y * 3) % 5) * 0.11,
-                    y: 0.67,
-                    isEmojiProp: true,
-                    en: `${prop.emoji} ${prop.en}! In Serbian we say: "${prop.sr}"!`,
-                    sr: `${prop.emoji} Ovo je ${prop.sr}! (${prop.en})`
-                }];
+            // Every blank walkable tile has a 100% unique Kitchen/Clothing/Animal item OR an NPC Fill-in-the-Blank Roleplay!
+            const content = BLANK_TILE_CONTENT[key];
+            if (content) {
+                const posX = 0.25 + ((x * 7 + y * 3) % 5) * 0.12;
+                if (content.kind === 'roleplay') {
+                    const npcDef = content.npc;
+                    if (npcDef.isOtherSister) {
+                        return [{
+                            id: `rp_${key}`,
+                            name: `${otherSisterName} 💬`,
+                            isSister: otherSisterKey,
+                            x: posX, y: 0.67,
+                            roleplay: { ...content, key, displayNpcName: otherSisterName, displayEmoji: otherSisterKey === 'ali' ? '💙' : '💖' }
+                        }];
+                    }
+                    return [{
+                        id: `rp_${key}`,
+                        name: `${npcDef.name} 💬`,
+                        emoji: npcDef.emoji,
+                        shirt: npcDef.shirt,
+                        hair: npcDef.hair,
+                        isKid: Boolean(npcDef.isKid),
+                        x: posX, y: 0.67,
+                        roleplay: { ...content, key, displayNpcName: npcDef.name, displayEmoji: npcDef.emoji }
+                    }];
+                } else {
+                    return [{
+                        id: `item_${key}`,
+                        name: content.sr,
+                        emoji: content.emoji,
+                        x: posX, y: 0.67,
+                        isEmojiProp: true,
+                        en: `${content.emoji} (${content.cat}) ${content.en}! In Serbian: "${content.sr}"`,
+                        sr: `${content.emoji} Ovo je ${content.sr}! (${content.en})`
+                    }];
+                }
             }
             return [];
         }
 
-        const AMBIENT_PROPS = [
-            { emoji: '🐶', en: 'Dog', sr: 'Pas' },
-            { emoji: '🐱', en: 'Cat', sr: 'Mačka' },
-            { emoji: '🐦', en: 'Bird', sr: 'Ptica' },
-            { emoji: '🦋', en: 'Butterfly', sr: 'Leptir' },
-            { emoji: '🐝', en: 'Bee', sr: 'Pčela' },
-            { emoji: '🦆', en: 'Duck', sr: 'Patka' },
-            { emoji: '🚗', en: 'Car', sr: 'Auto' },
-            { emoji: '🚲', en: 'Bicycle', sr: 'Bicikl' },
-            { emoji: '🌸', en: 'Flower', sr: 'Cvet' },
-            { emoji: '🌻', en: 'Sunflower', sr: 'Suncokret' },
-            { emoji: '🌳', en: 'Tree', sr: 'Drvo' },
-            { emoji: '🍎', en: 'Apple', sr: 'Jabuka' },
-            { emoji: '🍦', en: 'Ice cream', sr: 'Sladoled' },
-            { emoji: '⚽', en: 'Ball', sr: 'Lopta' },
-            { emoji: '🪑', en: 'Bench', sr: 'Klupa' },
-            { emoji: '☁️', en: 'Cloud', sr: 'Oblak' },
-            { emoji: '🦊', en: 'Fox', sr: 'Lisica' },
-            { emoji: '🐰', en: 'Rabbit', sr: 'Zec' },
-            { emoji: '🐢', en: 'Turtle', sr: 'Kornjača' },
-            { emoji: '🎈', en: 'Balloon', sr: 'Balon' },
-            { emoji: '⛄', en: 'Snowman', sr: 'Sneško' },
-            { emoji: '🌲', en: 'Pine tree', sr: 'Bor' },
-            { emoji: '🥐', en: 'Bread roll', sr: 'Kifla' },
-            { emoji: '☕', en: 'Coffee', sr: 'Kafa' }
-        ];
-
-        function getAmbientPropForTile(x, y) {
-            if (y === OCEAN_Y || LANDMARKS[`${x},${y}`]) return null;
-            // Deterministic selection so every blank square has a memorable Serbian object/animal!
-            const idx = (x * 13 + y * 7) % AMBIENT_PROPS.length;
-            return AMBIENT_PROPS[idx];
-        }
+        const BLANK_TILE_CONTENT = {"4,8": {"kind": "roleplay", "npc": {"name": "Daddy", "emoji": "👨", "shirt": "#2563eb", "hair": "#451a03"}, "title": "Morning Breakfast", "srBefore": "Dobro jutro! Hoćeš li da piješ toplo", "srAfter": "?", "answer": "mleko", "options": ["mleko", "mleka", "mleku", "mlekom"], "en": "Good morning! Would you like to drink warm milk?", "note": "'mleko' (neuter) stays 'mleko' in the Accusative case."}, "6,8": {"kind": "roleplay", "npc": {"name": "Mama", "emoji": "👩", "shirt": "#a855f7", "hair": "#78350f"}, "title": "Getting Dressed", "srBefore": "Hajde, obuci svoju lepu", "srAfter": "!", "answer": "haljinu", "options": ["haljina", "haljinu", "haljini", "haljine"], "en": "Come on, put on your pretty dress!", "note": "Feminine nouns ending in -a change to -u after 'obuci' (Accusative: haljina → haljinu)."}, "8,8": {"kind": "roleplay", "npc": {"name": "Baba", "emoji": "👵", "shirt": "#db2777", "hair": "#e2e8f0"}, "title": "Baba's Kitchen", "srBefore": "Baba je napravila sveže", "srAfter": "za tebe!", "answer": "palačinke", "options": ["palačinka", "palačinke", "palačinku", "palačinki"], "en": "Baba made fresh pancakes for you!", "note": "Plural feminine Accusative: 'palačinke' (pancakes)."}, "10,8": {"kind": "roleplay", "npc": {"name": "Deda", "emoji": "👴", "shirt": "#0f766e", "hair": "#cbd5e1"}, "title": "Walking to the Park", "srBefore": "Hajde da idemo u", "srAfter": "da se igramo!", "answer": "park", "options": ["park", "parku", "parka", "parkom"], "en": "Let's go to the park to play!", "note": "Motion towards a place uses 'u' + Accusative ('u park')."}, "5,9": {"kind": "roleplay", "npc": {"name": "Sister", "isOtherSister": true}, "title": "Sharing Toys", "srBefore": "Molim te, dodaj mi crvenu", "srAfter": "!", "answer": "loptu", "options": ["lopta", "loptu", "lopti", "lopte"], "en": "Please, pass me the red ball!", "note": "'lopta' (ball) becomes 'loptu' in the Accusative case."}, "8,9": {"kind": "roleplay", "npc": {"name": "Daddy", "emoji": "👨", "shirt": "#2563eb", "hair": "#451a03"}, "title": "Shoes On!", "srBefore": "Idemo napolje, obuj svoje", "srAfter": "!", "answer": "cipele", "options": ["cipela", "cipelu", "cipele", "cipeli"], "en": "We're going outside, put on your shoes!", "note": "'cipele' is plural for shoes."}, "4,10": {"kind": "roleplay", "npc": {"name": "Mama", "emoji": "👩", "shirt": "#a855f7", "hair": "#78350f"}, "title": "Bedtime Story", "srBefore": "Sada čitamo jednu lepu", "srAfter": ".", "answer": "knjigu", "options": ["knjiga", "knjigu", "knjizi", "knjige"], "en": "Now we are reading a nice book.", "note": "After 'čitamo' (we read), 'knjiga' takes Accusative '-u' → 'knjigu'."}, "6,10": {"kind": "roleplay", "npc": {"name": "Baba", "emoji": "👵", "shirt": "#db2777", "hair": "#e2e8f0"}, "title": "Are You Hungry?", "srBefore": "Dušo, jesi li", "srAfter": "?", "answer": "gladna", "options": ["gladan", "gladna", "gladno", "gladni"], "en": "Sweetheart, are you hungry?", "note": "Feminine adjective 'gladna' is used when speaking to a girl!"}, "0,8": {"kind": "roleplay", "npc": {"name": "Ms Kelly", "emoji": "👩‍🏫", "shirt": "#ec4899", "hair": "#f59e0b"}, "title": "Morning Roll Call", "srBefore": "Dobro jutro! Kako", "srAfter": "danas?", "answer": "si", "options": ["sam", "si", "je", "smo"], "en": "Good morning! How are you today?", "note": "'Kako si?' uses 'si' (you are, singular)."}, "2,8": {"kind": "roleplay", "npc": {"name": "Ms Jing", "emoji": "👩‍🏫", "shirt": "#10b981", "hair": "#1e293b"}, "title": "Painting Time", "srBefore": "Hajde da crtamo žuto", "srAfter": "!", "answer": "sunce", "options": ["sunce", "sunca", "suncu", "suncem"], "en": "Let's draw a yellow sun!", "note": "'sunce' is neuter, so it matches 'žuto' (yellow)."}, "0,9": {"kind": "roleplay", "npc": {"name": "Ms Kelly", "emoji": "👩‍🏫", "shirt": "#ec4899", "hair": "#f59e0b"}, "title": "Sandpit Play", "srBefore": "Deca se igraju u", "srAfter": ".", "answer": "pesku", "options": ["pesak", "pesku", "peska", "peskom"], "en": "The children are playing in the sand.", "note": "Being inside a place uses Locative: 'u pesku' (in the sand)."}, "3,9": {"kind": "roleplay", "npc": {"name": "Ms Jing", "emoji": "👩‍🏫", "shirt": "#10b981", "hair": "#1e293b"}, "title": "Drinking Water", "srBefore": "Molim te, popij malo", "srAfter": ".", "answer": "vode", "options": ["voda", "vode", "vodu", "vodi"], "en": "Please, drink a little water.", "note": "After 'malo' (a little), Serbian uses Genitive: 'malo vode'."}, "0,5": {"kind": "roleplay", "npc": {"name": "Nanna", "emoji": "👵", "shirt": "#f472b6", "hair": "#e2e8f0"}, "title": "At the Apartment", "srBefore": "Dobro došla u naš", "srAfter": "!", "answer": "stan", "options": ["stan", "stanu", "stana", "stanom"], "en": "Welcome to our apartment!", "note": "'u naš stan' (into our apartment) uses Accusative."}, "3,5": {"kind": "roleplay", "npc": {"name": "Poppa", "emoji": "👴", "shirt": "#1d4ed8", "hair": "#cbd5e1"}, "title": "Spotting Airplanes", "srBefore": "Pogledaj! Veliki", "srAfter": "leti na nebu!", "answer": "avion", "options": ["avion", "aviona", "avionu", "avionom"], "en": "Look! A big airplane is flying in the sky!", "note": "Subject of the sentence uses Nominative: 'Veliki avion'."}, "6,5": {"kind": "roleplay", "npc": {"name": "Uncle Matt (Stric)", "emoji": "🧑", "shirt": "#16a34a", "hair": "#78350f"}, "title": "Catching the Bus", "srBefore": "Putujemo u grad", "srAfter": "!", "answer": "autobusom", "options": ["autobus", "autobusa", "autobusom", "autobusu"], "en": "We are travelling to the city by bus!", "note": "Travelling 'by' transport uses Instrumental case: 'autobusom'."}, "10,5": {"kind": "roleplay", "npc": {"name": "Uncle Alex (Stric)", "emoji": "👨", "shirt": "#0284c7", "hair": "#451a03"}, "title": "Packing for a Trip", "srBefore": "Spakovali smo veliki", "srAfter": "za put!", "answer": "kofer", "options": ["kofer", "kofera", "koferu", "koferom"], "en": "We packed a big suitcase for the trip!", "note": "Inanimate masculine Accusative stays 'kofer'."}, "2,6": {"kind": "roleplay", "npc": {"name": "Aunty Lucy (Strina)", "emoji": "👩", "shirt": "#ec4899", "hair": "#f59e0b"}, "title": "With Baby Isla", "srBefore": "Beba Isla je veoma", "srAfter": "!", "answer": "slatka", "options": ["sladak", "slatka", "slatko", "slatki"], "en": "Baby Isla is very cute!", "note": "'beba' is feminine in Serbian, so it takes 'slatka'."}, "8,6": {"kind": "roleplay", "npc": {"name": "Nanna", "emoji": "👵", "shirt": "#f472b6", "hair": "#e2e8f0"}, "title": "Healthy Snack", "srBefore": "Hoćeš li crvenu", "srAfter": "?", "answer": "jabuku", "options": ["jabuka", "jabuku", "jabuke", "jabuci"], "en": "Would you like a red apple?", "note": "Feminine Accusative: 'crvenu jabuku'."}, "0,7": {"kind": "roleplay", "npc": {"name": "Poppa", "emoji": "👴", "shirt": "#1d4ed8", "hair": "#cbd5e1"}, "title": "At the Airport", "srBefore": "Ne zaboravi svoj", "srAfter": "!", "answer": "pasoš", "options": ["pasoš", "pasoša", "pasošu", "pasošem"], "en": "Don't forget your passport!", "note": "'svoj pasoš' (your passport) — inanimate masculine Accusative."}, "3,7": {"kind": "roleplay", "npc": {"name": "Uncle Matt (Stric)", "emoji": "🧑", "shirt": "#16a34a", "hair": "#78350f"}, "title": "Flying Overseas", "srBefore": "Sutra", "srAfter": "avionom u Evropu!", "answer": "letimo", "options": ["letim", "letiš", "leti", "letimo"], "en": "Tomorrow we are flying by airplane to Europe!", "note": "'letimo' = we fly (1st person plural)."}, "6,7": {"kind": "roleplay", "npc": {"name": "Aunty Lucy (Strina)", "emoji": "👩", "shirt": "#ec4899", "hair": "#f59e0b"}, "title": "Asking for the Toilet", "srBefore": "Izvinite, gde", "srAfter": "toalet?", "answer": "je", "options": ["sam", "si", "je", "su"], "en": "Excuse me, where is the toilet?", "note": "'je' means 'is' (singular)."}, "0,0": {"kind": "roleplay", "npc": {"name": "Uncle Sasha", "emoji": "👨", "shirt": "#1e40af", "hair": "#451a03"}, "title": "Snowy Weather", "srBefore": "Pogledaj napolje! Pada beli", "srAfter": "!", "answer": "sneg", "options": ["sneg", "snega", "snegu", "snegom"], "en": "Look outside! White snow is falling!", "note": "Ekavica Serbian for snow is 'sneg'."}, "2,0": {"kind": "roleplay", "npc": {"name": "Aunty Selena", "emoji": "👩", "shirt": "#dc2626", "hair": "#f59e0b"}, "title": "Warm Clothes", "srBefore": "Hladno je! Stavi toplu", "srAfter": "na glavu.", "answer": "kapu", "options": ["kapa", "kapu", "kapi", "kape"], "en": "It's cold! Put a warm hat on your head.", "note": "'kapa' → 'kapu' in the Accusative case."}, "0,1": {"kind": "roleplay", "npc": {"name": "Anjabelle", "emoji": "👧", "shirt": "#a855f7", "hair": "#f59e0b", "isKid": true}, "title": "Forest Walk", "srBefore": "Šetamo zajedno u snežnoj", "srAfter": "!", "answer": "šumi", "options": ["šuma", "šumu", "šumi", "šume"], "en": "We are walking together in the snowy forest!", "note": "Location 'in the forest' uses Locative: 'u šumi'."}, "3,1": {"kind": "roleplay", "npc": {"name": "Maverick", "emoji": "👦", "shirt": "#16a34a", "hair": "#78350f", "isKid": true}, "title": "Snowball Fight", "srBefore": "Obuj tople", "srAfter": "za sneg!", "answer": "čizme", "options": ["čizma", "čizme", "čizmu", "čizmi"], "en": "Put on warm boots for the snow!", "note": "'čizme' is plural for boots."}, "1,2": {"kind": "roleplay", "npc": {"name": "Cleo", "emoji": "👧", "shirt": "#ec4899", "hair": "#92400e", "isKid": true}, "title": "Hot Chocolate", "srBefore": "Pijemo toplu", "srAfter": "u kućici!", "answer": "čokoladu", "options": ["čokolada", "čokoladu", "čokolade", "čokoladi"], "en": "We are drinking hot chocolate in the cottage!", "note": "Feminine Accusative: 'toplu čokoladu'."}, "0,3": {"kind": "roleplay", "npc": {"name": "Allegra", "emoji": "👧", "shirt": "#0ea5e9", "hair": "#f59e0b", "isKid": true}, "title": "Cold Hands", "srBefore": "Gde su moje", "srAfter": "?", "answer": "rukavice", "options": ["rukavica", "rukavice", "rukavicu", "rukavici"], "en": "Where are my gloves?", "note": "'su' (are) pairs with plural 'rukavice' (gloves)."}, "4,0": {"kind": "roleplay", "npc": {"name": "Kafić Waiter", "emoji": "☕", "shirt": "#1e293b", "hair": "#451a03"}, "title": "Ordering at a Café", "srBefore": "Dobar dan! Jedan", "srAfter": "od jabuke, molim.", "answer": "sok", "options": ["sok", "soka", "soku", "sokom"], "en": "Good day! One apple juice, please.", "note": "'Jedan sok' (one juice) — masculine Accusative."}, "6,0": {"kind": "roleplay", "npc": {"name": "Pekara Baker", "emoji": "🥐", "shirt": "#ffffff", "hair": "#78350f"}, "title": "At the Bakery", "srBefore": "Ovaj sveži burek je veoma", "srAfter": "!", "answer": "ukusan", "options": ["ukusan", "ukusna", "ukusno", "ukusni"], "en": "This fresh burek is very delicious!", "note": "'burek' is masculine, so it takes 'ukusan'."}, "6,1": {"kind": "roleplay", "npc": {"name": "Shopkeeper", "emoji": "🛍️", "shirt": "#0d9488", "hair": "#1e293b"}, "title": "Asking the Price", "srBefore": "Izvinite, koliko", "srAfter": "ovaj sladoled?", "answer": "košta", "options": ["košta", "koštam", "koštaju", "koštaš"], "en": "Excuse me, how much does this ice cream cost?", "note": "For one item, ask 'Koliko košta?'"}, "5,2": {"kind": "roleplay", "npc": {"name": "Kafić Waiter", "emoji": "☕", "shirt": "#1e293b", "hair": "#451a03"}, "title": "Paying the Bill", "srBefore": "Hvala puno! Molim Vas,", "srAfter": ".", "answer": "račun", "options": ["račun", "računa", "računu", "računom"], "en": "Thank you very much! The bill, please.", "note": "'Molim Vas, račun' is the polite way to ask for the bill."}, "7,0": {"kind": "roleplay", "npc": {"name": "Valjevo Neighbour", "emoji": "👨‍🌾", "shirt": "#15803d", "hair": "#78350f"}, "title": "Village Greeting", "srBefore": "Dobar dan! Dobro", "srAfter": "u Valjevo!", "answer": "došli", "options": ["došao", "došla", "došli", "došlo"], "en": "Good day! Welcome to Valjevo!", "note": "'Dobro došli' is plural/polite 'Welcome!' for the whole family."}, "10,0": {"kind": "roleplay", "npc": {"name": "Valjevo Neighbour", "emoji": "👨‍🌾", "shirt": "#15803d", "hair": "#78350f"}, "title": "On the Farm", "srBefore": "Krava jede zelenu", "srAfter": ".", "answer": "travu", "options": ["trava", "travu", "trave", "travi"], "en": "The cow eats green grass.", "note": "Feminine Accusative: 'zelenu travu'."}, "10,1": {"kind": "roleplay", "npc": {"name": "Valjevo Neighbour", "emoji": "👨‍🌾", "shirt": "#15803d", "hair": "#78350f"}, "title": "Picking Fruit", "srBefore": "Ove crvene", "srAfter": "su slatke!", "answer": "jagode", "options": ["jagoda", "jagodu", "jagode", "jagodi"], "en": "These red strawberries are sweet!", "note": "'Ove crvene jagode' — feminine plural."}, "10,2": {"kind": "roleplay", "npc": {"name": "Valjevo Neighbour", "emoji": "👨‍🌾", "shirt": "#15803d", "hair": "#78350f"}, "title": "Sunny Countryside", "srBefore": "Danas je veoma", "srAfter": "i sunčano!", "answer": "toplo", "options": ["topao", "topla", "toplo", "topli"], "en": "Today it is very warm and sunny!", "note": "Weather expressions use neuter: 'Toplo je' (It is warm)."}, "5,8": {"kind": "item", "cat": "Kitchen", "emoji": "🥄", "en": "Spoon", "sr": "Kašika"}, "7,8": {"kind": "item", "cat": "Kitchen", "emoji": "🍴", "en": "Fork", "sr": "Viljuška"}, "9,8": {"kind": "item", "cat": "Kitchen", "emoji": "🔪", "en": "Knife", "sr": "Nož"}, "4,9": {"kind": "item", "cat": "Kitchen", "emoji": "🍽️", "en": "Plate", "sr": "Tanjir"}, "7,9": {"kind": "item", "cat": "Kitchen", "emoji": "🥣", "en": "Bowl", "sr": "Činija"}, "10,9": {"kind": "item", "cat": "Kitchen", "emoji": "☕", "en": "Cup / Mug", "sr": "Šolja"}, "5,10": {"kind": "item", "cat": "Kitchen", "emoji": "🥛", "en": "Glass", "sr": "Čaša"}, "7,10": {"kind": "item", "cat": "Kitchen", "emoji": "🍼", "en": "Bottle", "sr": "Flaša"}, "8,10": {"kind": "item", "cat": "Kitchen", "emoji": "🍲", "en": "Pot", "sr": "Šerpa"}, "9,10": {"kind": "item", "cat": "Kitchen", "emoji": "🍳", "en": "Frying pan", "sr": "Tiganj"}, "10,10": {"kind": "item", "cat": "Kitchen", "emoji": "🫖", "en": "Teapot / Kettle", "sr": "Čajnik"}, "1,8": {"kind": "item", "cat": "Kitchen", "emoji": "🧊", "en": "Fridge", "sr": "Frižider"}, "3,8": {"kind": "item", "cat": "Kitchen", "emoji": "🪑", "en": "Chair", "sr": "Stolica"}, "2,9": {"kind": "item", "cat": "Kitchen", "emoji": "🪵", "en": "Table", "sr": "Sto"}, "0,10": {"kind": "item", "cat": "Kitchen", "emoji": "🧻", "en": "Napkin", "sr": "Salveta"}, "1,10": {"kind": "item", "cat": "Kitchen", "emoji": "🧂", "en": "Salt", "sr": "So"}, "2,10": {"kind": "item", "cat": "Kitchen", "emoji": "🍯", "en": "Honey", "sr": "Med"}, "3,10": {"kind": "item", "cat": "Kitchen", "emoji": "🧀", "en": "Cheese", "sr": "Sir"}, "1,5": {"kind": "item", "cat": "Kitchen", "emoji": "🧈", "en": "Butter", "sr": "Puter"}, "2,5": {"kind": "item", "cat": "Kitchen", "emoji": "🍰", "en": "Cake", "sr": "Torta"}, "4,5": {"kind": "item", "cat": "Clothing", "emoji": "👕", "en": "T-shirt", "sr": "Majica"}, "5,5": {"kind": "item", "cat": "Clothing", "emoji": "👖", "en": "Pants / Trousers", "sr": "Pantalone"}, "7,5": {"kind": "item", "cat": "Clothing", "emoji": "🩳", "en": "Shorts", "sr": "Šorts"}, "8,5": {"kind": "item", "cat": "Clothing", "emoji": "👗", "en": "Skirt", "sr": "Suknja"}, "0,6": {"kind": "item", "cat": "Clothing", "emoji": "🧥", "en": "Coat", "sr": "Kaput"}, "1,6": {"kind": "item", "cat": "Clothing", "emoji": "🧣", "en": "Scarf", "sr": "Šal"}, "3,6": {"kind": "item", "cat": "Clothing", "emoji": "🧤", "en": "Mittens / Gloves", "sr": "Rukavice"}, "7,6": {"kind": "item", "cat": "Clothing", "emoji": "🧢", "en": "Cap", "sr": "Kačket"}, "9,6": {"kind": "item", "cat": "Clothing", "emoji": "👒", "en": "Sun hat", "sr": "Šešir"}, "10,6": {"kind": "item", "cat": "Clothing", "emoji": "🧦", "en": "Socks", "sr": "Čarape"}, "1,7": {"kind": "item", "cat": "Clothing", "emoji": "👟", "en": "Sneakers", "sr": "Patike"}, "2,7": {"kind": "item", "cat": "Clothing", "emoji": "🩴", "en": "Sandals", "sr": "Sandale"}, "4,7": {"kind": "item", "cat": "Clothing", "emoji": "🥾", "en": "Boots", "sr": "Čizme"}, "5,7": {"kind": "item", "cat": "Clothing", "emoji": "👘", "en": "Pyjamas", "sr": "Pidžama"}, "7,7": {"kind": "item", "cat": "Clothing", "emoji": "🕶️", "en": "Sunglasses", "sr": "Naočare"}, "8,7": {"kind": "item", "cat": "Clothing", "emoji": "☂️", "en": "Umbrella", "sr": "Kišobran"}, "9,7": {"kind": "item", "cat": "Clothing", "emoji": "🎒", "en": "Backpack", "sr": "Ranac"}, "10,7": {"kind": "item", "cat": "Clothing", "emoji": "🎀", "en": "Ribbon / Bow", "sr": "Mašna"}, "1,0": {"kind": "item", "cat": "Animal", "emoji": "🐶", "en": "Dog", "sr": "Pas"}, "3,0": {"kind": "item", "cat": "Animal", "emoji": "🐱", "en": "Cat", "sr": "Mačka"}, "2,1": {"kind": "item", "cat": "Animal", "emoji": "🐦", "en": "Bird", "sr": "Ptica"}, "0,2": {"kind": "item", "cat": "Animal", "emoji": "🦋", "en": "Butterfly", "sr": "Leptir"}, "3,2": {"kind": "item", "cat": "Animal", "emoji": "🐝", "en": "Bee", "sr": "Pčela"}, "1,3": {"kind": "item", "cat": "Animal", "emoji": "🦆", "en": "Duck", "sr": "Patka"}, "2,3": {"kind": "item", "cat": "Animal", "emoji": "🦊", "en": "Fox", "sr": "Lisica"}, "3,3": {"kind": "item", "cat": "Animal", "emoji": "🐰", "en": "Rabbit", "sr": "Zec"}, "5,0": {"kind": "item", "cat": "Animal", "emoji": "🐢", "en": "Turtle", "sr": "Kornjača"}, "4,1": {"kind": "item", "cat": "Animal", "emoji": "🐸", "en": "Frog", "sr": "Žaba"}, "4,2": {"kind": "item", "cat": "Animal", "emoji": "🦉", "en": "Owl", "sr": "Sova"}, "6,2": {"kind": "item", "cat": "Animal", "emoji": "🐿️", "en": "Squirrel", "sr": "Veverica"}, "4,3": {"kind": "item", "cat": "Animal", "emoji": "🦔", "en": "Hedgehog", "sr": "Jež"}, "6,3": {"kind": "item", "cat": "Animal", "emoji": "🐻", "en": "Bear", "sr": "Medved"}, "8,0": {"kind": "item", "cat": "Animal", "emoji": "🦌", "en": "Deer", "sr": "Jelen"}, "9,0": {"kind": "item", "cat": "Animal", "emoji": "🐟", "en": "Fish", "sr": "Riba"}, "7,1": {"kind": "item", "cat": "Animal", "emoji": "🐴", "en": "Horse", "sr": "Konj"}, "8,1": {"kind": "item", "cat": "Animal", "emoji": "🐷", "en": "Pig", "sr": "Svinja"}, "7,2": {"kind": "item", "cat": "Animal", "emoji": "🐐", "en": "Goat", "sr": "Koza"}, "9,2": {"kind": "item", "cat": "Animal", "emoji": "🐭", "en": "Mouse", "sr": "Miš"}, "7,3": {"kind": "item", "cat": "Animal", "emoji": "🐞", "en": "Ladybird", "sr": "Bubamara"}, "8,3": {"kind": "item", "cat": "Animal", "emoji": "🐌", "en": "Snail", "sr": "Puž"}, "9,3": {"kind": "item", "cat": "Animal", "emoji": "🦘", "en": "Kangaroo", "sr": "Kengur"}, "10,3": {"kind": "item", "cat": "Animal", "emoji": "🐨", "en": "Koala", "sr": "Koala"}};
 
         // ==========================================
         // 4. AUDIO & SPEECH SYNTHESIS
@@ -1465,6 +1501,10 @@
             const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
             for (const hb of state.activeHitBoxes) {
                 if (Math.hypot(tx - hb.x, ty - hb.y) <= hb.r) {
+                    if (hb.npc.roleplay) {
+                        openRoleplayModal(hb.npc.roleplay);
+                        return;
+                    }
                     if (hb.npc.lesson) {
                         openCustomLesson(hb.npc.lesson);
                         return;
@@ -2019,6 +2059,91 @@
             btnCleanClothes.classList.add('hidden');
             showSpeech('👗 Yay! Your clean colourful clothes are back on!', '👗 Jupi! Tvoja čista šarena odeća je ponovo na tebi!');
         });
+
+
+        // ==========================================
+        // 13. MINI ROLEPLAY FILL-IN-THE-BLANK ENGINE
+        // ==========================================
+        const roleplayModal = document.getElementById('roleplay-modal');
+        const rpSentenceEl = document.getElementById('rp-sentence');
+        const rpOptionsEl = document.getElementById('rp-options');
+        const rpFeedbackEl = document.getElementById('rp-feedback');
+        const rpRevealBox = document.getElementById('rp-reveal-box');
+        const btnRpDone = document.getElementById('btn-rp-done');
+        let activeRoleplay = null;
+
+        function buildFullRpSentence(rp) {
+            return `${rp.srBefore} ${rp.answer}${rp.srAfter && !/^[?!.,]/.test(rp.srAfter) ? ' ' : ''}${rp.srAfter}`;
+        }
+
+        function renderRoleplaySentence(filledWord) {
+            if (!activeRoleplay) return;
+            const rp = activeRoleplay;
+            if (filledWord) {
+                const fullSr = buildFullRpSentence(rp);
+                renderTappableText(rpSentenceEl, fullSr, 'sr');
+            } else {
+                const sep = rp.srAfter && !/^[?!.,]/.test(rp.srAfter) ? ' ' : '';
+                rpSentenceEl.innerHTML = `${rp.srBefore} <span class="inline-block px-3 py-0.5 mx-1 rounded-xl bg-amber-200 border-2 border-dashed border-amber-500 text-amber-900">_____</span>${sep}${rp.srAfter}`;
+            }
+        }
+
+        function openRoleplayModal(rp) {
+            playUiPop(580);
+            activeRoleplay = rp;
+            document.getElementById('rp-emoji').textContent = rp.displayEmoji || '💬';
+            document.getElementById('rp-npc-name').textContent = rp.displayNpcName || 'Family';
+            document.getElementById('rp-title').textContent = rp.title || 'Serbian Roleplay';
+            rpFeedbackEl.classList.add('hidden');
+            rpRevealBox.classList.add('hidden');
+            btnRpDone.classList.add('hidden');
+
+            renderRoleplaySentence(null);
+
+            // Shuffle multiple-choice options
+            const opts = [...rp.options];
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+
+            rpOptionsEl.innerHTML = '';
+            opts.forEach(opt => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'squish-btn py-3 px-3 rounded-2xl bg-white border-3 border-purple-300 shadow font-bold text-base sm:text-lg text-purple-950 hover:bg-amber-50';
+                b.textContent = opt;
+                b.addEventListener('click', () => {
+                    if (!btnRpDone.classList.contains('hidden')) return;
+                    if (opt === rp.answer) {
+                        playChime();
+                        b.className = 'py-3 px-3 rounded-2xl bg-emerald-400 border-3 border-emerald-600 shadow font-bold text-base sm:text-lg text-white';
+                        rpFeedbackEl.classList.add('hidden');
+                        renderRoleplaySentence(opt);
+                        document.getElementById('rp-en-reveal').textContent = rp.en;
+                        document.getElementById('rp-grammar-note').textContent = `💡 ${rp.note}`;
+                        rpRevealBox.classList.remove('hidden');
+                        btnRpDone.classList.remove('hidden');
+                        speakSerbian(buildFullRpSentence(rp));
+                    } else {
+                        playUiPop(260);
+                        b.classList.add('opacity-45', 'border-rose-300', 'bg-rose-50');
+                        rpFeedbackEl.textContent = 'Not quite that form! Try another Serbian word! 💛';
+                        rpFeedbackEl.classList.remove('hidden');
+                    }
+                });
+                rpOptionsEl.appendChild(b);
+            });
+
+            roleplayModal.classList.remove('hidden');
+        }
+
+        document.getElementById('btn-rp-speak').addEventListener('click', () => {
+            if (!activeRoleplay) return;
+            speakSerbian(buildFullRpSentence(activeRoleplay));
+        });
+        document.getElementById('btn-rp-close').addEventListener('click', () => roleplayModal.classList.add('hidden'));
+        btnRpDone.addEventListener('click', () => { playUiPop(500); roleplayModal.classList.add('hidden'); });
 
         // Boot
         document.getElementById('lang-mode-label').textContent = state.langMode === 'en' ? '🇬🇧 EN' : (state.langMode === 'sr' ? '🇷🇸 SR' : '🇬🇧+🇷🇸');

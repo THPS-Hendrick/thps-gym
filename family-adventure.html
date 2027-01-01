@@ -177,6 +177,18 @@
         <button id="dir-west"  data-dir="west"  aria-label="Walk West"  class="dir-btn fixed left-3 top-1/2 -translate-y-1/2 z-30 w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">⬅️</button>
         <button id="dir-east"  data-dir="east"  aria-label="Walk East"  class="dir-btn fixed right-3 top-1/2 -translate-y-1/2 z-30 w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-purple-800 font-bold">➡️</button>
 
+        <!-- Toilet Training Button (Top-Right below HUD, appears after 15 steps) -->
+        <button id="btn-go-toilet" type="button" class="hidden squish-btn fixed top-16 right-3 z-30 px-4 py-2.5 rounded-full bg-gradient-to-r from-sky-400 to-teal-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-1.5 float-gentle">
+            <span class="text-xl leading-none">🚽</span>
+            <span id="toilet-btn-label">Go Toilet!</span>
+        </button>
+
+        <!-- Clean Clothes Button (Appears inside Home if in monochrome clothes) -->
+        <button id="btn-clean-clothes" type="button" class="hidden squish-btn fixed bottom-16 right-4 z-30 px-4 py-2.5 rounded-full bg-gradient-to-r from-pink-400 to-purple-500 text-white font-bold text-sm sm:text-base border-3 border-white shadow-xl flex items-center gap-1.5 float-gentle">
+            <span class="text-xl leading-none">👗</span>
+            <span id="clean-clothes-label">Clean Clothes! / Čista odeća!</span>
+        </button>
+
         <!-- Square Serbian Lesson Button (Bottom-Left) -->
         <button id="btn-open-lesson" type="button" class="squish-btn fixed bottom-4 left-4 z-30 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold text-xs sm:text-sm border-3 border-white shadow-xl flex items-center gap-1.5 max-w-[44vw]">
             <span id="lesson-btn-icon" class="text-base leading-none">📖</span>
@@ -365,6 +377,37 @@
         </div>
     </div>
 
+
+    <!-- ========================================== -->
+    <!-- 7. TOILET TRAINING 6-STEP ROUTINE MODAL -->
+    <!-- ========================================== -->
+    <div id="toilet-modal" class="hidden fixed inset-0 z-[65] bg-indigo-950/85 backdrop-blur-md flex items-center justify-center p-3">
+        <div class="bg-sky-50 rounded-[2rem] border-4 border-sky-400 shadow-2xl p-4 sm:p-5 max-w-lg w-full max-h-[92dvh] overflow-y-auto text-center flex flex-col items-center gap-3">
+            <div class="w-full flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-3xl leading-none">🚽</span>
+                    <div class="text-left leading-tight">
+                        <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Toilet Time / Vreme za toalet</div>
+                        <div id="toilet-modal-title" class="text-base sm:text-lg font-bold text-purple-950">Tap the 6 steps in order!</div>
+                    </div>
+                </div>
+                <span id="toilet-step-pill" class="px-3 py-1 rounded-full bg-sky-200 text-sky-950 font-bold text-xs">Step 1 / 6</span>
+            </div>
+
+            <!-- Progress Checkmarks -->
+            <div id="toilet-progress-bar" class="w-full grid grid-cols-6 gap-1.5"></div>
+
+            <!-- 6 Jumbled Step Buttons (English + Serbian) -->
+            <div id="toilet-steps-grid" class="w-full grid grid-cols-2 gap-2.5"></div>
+
+            <div id="toilet-feedback" class="hidden text-xs sm:text-sm font-bold text-rose-600"></div>
+
+            <button id="btn-toilet-done" type="button" class="hidden squish-btn w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold text-base border-3 border-white shadow-lg">
+                🎉 All Clean! Back to Adventure / Gotovo!
+            </button>
+        </div>
+    </div>
+
     <script>
         const GRID_SIZE = 11;
         const OCEAN_Y = 4; // y=4 is the Ocean barrier: Australia is y=5..10, Overseas is y=0..3
@@ -400,7 +443,8 @@
             posX: 0.5,
             posY: 0.72,
             scale: 1.0,
-            interior: null,   // null | 'school_classroom'
+            interior: null,   // null | 'home' | 'deda_baba' | 'nanna_poppa' | 'alex_lucy' | 'school_classroom' | 'sweden_cottage' | 'valjevo_village'
+            toilet: { stepsSince: 0, needType: null, stepsOverdue: 0, plainClothes: false },
             visited: new Set(['9,9']),
             langMode: localStorage.getItem('familyWorld_langMode_v1') || 'both', // 'en' | 'sr' | 'both'
             serbianLookup: {},
@@ -432,6 +476,7 @@
             '5,6': { id: 'nanna_poppa',     zone: 'city',      name: "Nanna & Poppa's Apt",    nameSr: 'Stan Nane i Pope',        icon: '🏢', region: 'australia' },
             '4,6': { id: 'bus_station',     zone: 'city',      name: 'City Bus Station',       nameSr: 'Autobuska Stanica',       icon: '🚌', region: 'australia', transport: 'bus' },
             '6,6': { id: 'adelaide_air',    zone: 'city',      name: 'Adelaide Airport',       nameSr: 'Aerodrom Adelajd',        icon: '✈️', region: 'australia', transport: 'airport' },
+            '9,5': { id: 'alex_lucy',       zone: 'city',      name: "Alex & Lucy's House",    nameSr: 'Kuća Strica Aleksa i Strine Lusi', icon: '🏡', region: 'australia' },
             '1,1': { id: 'sweden_cottage',  zone: 'sweden',    name: "Sasha & Selena's Cottage", nameSr: 'Švedska Kućica (Saša i Selena)', icon: '❄️', region: 'overseas' },
             '2,2': { id: 'sweden_air',      zone: 'sweden',    name: 'Sweden Airport',         nameSr: 'Švedski Aerodrom',        icon: '✈️', region: 'overseas', transport: 'airport' },
             '5,1': { id: 'belgrade_center', zone: 'belgrade',  name: 'Belgrade Cafés & Shops', nameSr: 'Beograd — Kafići i Radnje', icon: '☕', region: 'overseas' },
@@ -463,15 +508,29 @@
             const otherSisterKey = state.playerKey === 'ali' ? 'zana' : 'ali';
             const otherSisterName = otherSisterKey === 'ali' ? 'Ali' : 'Zana';
 
-            if (state.interior === 'school_classroom') {
-                return [
-                    { id: 'ms_kelly', name: 'Ms Kelly', emoji: '👩‍🏫', x: 0.28, y: 0.62, shirt: '#ec4899', hair: '#f59e0b',
-                      en: 'Ms Kelly: "Good morning! Ready to read and paint today?"',
-                      sr: 'Učiteljica Keli: "Dobro jutro! Jesi li spremna da čitamo i slikamo danas?"' },
-                    { id: 'ms_jing',  name: 'Ms Jing',  emoji: '👩‍🏫', x: 0.72, y: 0.62, shirt: '#10b981', hair: '#1e293b',
-                      en: 'Ms Jing: "Hello! You are doing such wonderful work in class!"',
-                      sr: 'Učiteljica Džing: "Zdravo! Radiš tako divan posao u učionici!"' }
-                ];
+            if (state.interior) {
+                if (state.interior === 'school_classroom') {
+                    return [
+                        { id: 'ms_kelly', name: 'Ms Kelly', emoji: '👩‍🏫', x: 0.24, y: 0.62, shirt: '#ec4899', hair: '#f59e0b',
+                          en: 'Ms Kelly: "Good morning! Ready to read and paint today?"',
+                          sr: 'Učiteljica Keli: "Dobro jutro! Jesi li spremna da čitamo i slikamo danas?"' },
+                        { id: 'ms_jing',  name: 'Ms Jing',  emoji: '👩‍🏫', x: 0.76, y: 0.62, shirt: '#10b981', hair: '#1e293b',
+                          en: 'Ms Jing: "Hello! You are doing such wonderful work in class!"',
+                          sr: 'Učiteljica Džing: "Zdravo! Radiš tako divan posao u učionici!"' },
+                        { id: 'in_paint', name: 'Paint Lesson', emoji: '🎨', x: 0.50, y: 0.54, isEmojiProp: true,
+                          lesson: { key: 'in_school_paint', topic: 'Classroom Activity', emoji: '🎨', type: 'sentence', en: 'Let\'s draw!', sr: 'Hajde da crtamo', tip: 'Ask to draw or paint in Serbian!' } }
+                    ];
+                }
+                const roomLessons = HOUSE_INTERIOR_LESSONS[state.interior] || [];
+                return roomLessons.map((rl, i) => ({
+                    id: rl.key,
+                    name: rl.label,
+                    emoji: rl.emoji,
+                    x: i === 0 ? 0.24 : (i === 1 ? 0.50 : 0.76),
+                    y: i === 1 ? 0.54 : 0.64,
+                    isEmojiProp: true,
+                    lesson: rl
+                }));
             }
 
             if (key === '9,9') {
@@ -505,9 +564,9 @@
                     { id: 'poppa', name: 'Poppa', emoji: '👴', x: 0.38, y: 0.65, shirt: '#1d4ed8', hair: '#cbd5e1',
                       en: 'Poppa: "G\'day! Can you see the buses and airplanes from our balcony?"',
                       sr: 'Popa: "Zdravo! Vidiš li autobuse i avione sa našeg balkona?"' },
-                    { id: 'uncle_matt', name: 'Uncle Matt', emoji: '🧑', x: 0.75, y: 0.65, shirt: '#16a34a', hair: '#78350f',
-                      en: 'Uncle Matt: "Hey kiddo! High five! The bus station and airport are right next door!"',
-                      sr: 'Ujka Met: "Hej malena! Baci pet! Autobuska stanica i aerodrom su odmah pored!"' }
+                    { id: 'uncle_matt', name: 'Uncle Matt (Stric)', emoji: '🧑', x: 0.75, y: 0.65, shirt: '#16a34a', hair: '#78350f',
+                      en: 'Uncle Matt: "Hey kiddo! High five! In Serbian, Dad\'s brother is Stric!"',
+                      sr: 'Stric Met: "Hej malena! Baci pet! Tatin brat je Stric! Autobuska stanica i aerodrom su odmah pored!"' }
                 ];
             }
             if (key === '1,9') {
@@ -572,7 +631,69 @@
                       sr: 'Kokoška: "Kokodak! Dobro jutro!"' }
                 ];
             }
+            if (key === '9,5') {
+                return [
+                    { id: 'uncle_alex', name: 'Uncle Alex (Stric)', emoji: '👨', x: 0.24, y: 0.65, shirt: '#0284c7', hair: '#451a03',
+                      en: 'Uncle Alex: "Welcome! Come inside our house to say hello to Baby Isla!"',
+                      sr: 'Stric Aleks: "Dobro došla! Uđi u našu kuću da pozdraviš Bebu Islu!"' },
+                    { id: 'aunty_lucy', name: 'Aunty Lucy (Strina)', emoji: '👩', x: 0.39, y: 0.66, shirt: '#ec4899', hair: '#f59e0b',
+                      en: 'Aunty Lucy: "Hi sweetie! In Serbian, Dad\'s brother\'s wife is Strina!"',
+                      sr: 'Strina Lusi: "Ćao dušo! Tako nam je drago što si došla u posetu!"' },
+                    { id: 'baby_isla', name: 'Baby Isla', emoji: '👶', x: 0.75, y: 0.68, isKid: true, shirt: '#fde047', hair: '#f59e0b',
+                      en: 'Baby Isla: "Goo-goo! Hehe!"',
+                      sr: 'Beba Isla: "Gu-gu! Hehe! Zdravo!"' }
+                ];
+            }
+
+            // Populate blank non-landmark squares with an interactable common object, person, or animal!
+            const prop = getAmbientPropForTile(x, y);
+            if (prop) {
+                return [{
+                    id: `prop_${x}_${y}`,
+                    name: `${prop.sr}`,
+                    emoji: prop.emoji,
+                    x: 0.26 + ((x * 7 + y * 3) % 5) * 0.11,
+                    y: 0.67,
+                    isEmojiProp: true,
+                    en: `${prop.emoji} ${prop.en}! In Serbian we say: "${prop.sr}"!`,
+                    sr: `${prop.emoji} Ovo je ${prop.sr}! (${prop.en})`
+                }];
+            }
             return [];
+        }
+
+        const AMBIENT_PROPS = [
+            { emoji: '🐶', en: 'Dog', sr: 'Pas' },
+            { emoji: '🐱', en: 'Cat', sr: 'Mačka' },
+            { emoji: '🐦', en: 'Bird', sr: 'Ptica' },
+            { emoji: '🦋', en: 'Butterfly', sr: 'Leptir' },
+            { emoji: '🐝', en: 'Bee', sr: 'Pčela' },
+            { emoji: '🦆', en: 'Duck', sr: 'Patka' },
+            { emoji: '🚗', en: 'Car', sr: 'Auto' },
+            { emoji: '🚲', en: 'Bicycle', sr: 'Bicikl' },
+            { emoji: '🌸', en: 'Flower', sr: 'Cvet' },
+            { emoji: '🌻', en: 'Sunflower', sr: 'Suncokret' },
+            { emoji: '🌳', en: 'Tree', sr: 'Drvo' },
+            { emoji: '🍎', en: 'Apple', sr: 'Jabuka' },
+            { emoji: '🍦', en: 'Ice cream', sr: 'Sladoled' },
+            { emoji: '⚽', en: 'Ball', sr: 'Lopta' },
+            { emoji: '🪑', en: 'Bench', sr: 'Klupa' },
+            { emoji: '☁️', en: 'Cloud', sr: 'Oblak' },
+            { emoji: '🦊', en: 'Fox', sr: 'Lisica' },
+            { emoji: '🐰', en: 'Rabbit', sr: 'Zec' },
+            { emoji: '🐢', en: 'Turtle', sr: 'Kornjača' },
+            { emoji: '🎈', en: 'Balloon', sr: 'Balon' },
+            { emoji: '⛄', en: 'Snowman', sr: 'Sneško' },
+            { emoji: '🌲', en: 'Pine tree', sr: 'Bor' },
+            { emoji: '🥐', en: 'Bread roll', sr: 'Kifla' },
+            { emoji: '☕', en: 'Coffee', sr: 'Kafa' }
+        ];
+
+        function getAmbientPropForTile(x, y) {
+            if (y === OCEAN_Y || LANDMARKS[`${x},${y}`]) return null;
+            // Deterministic selection so every blank square has a memorable Serbian object/animal!
+            const idx = (x * 13 + y * 7) % AMBIENT_PROPS.length;
+            return AMBIENT_PROPS[idx];
         }
 
         // ==========================================
@@ -851,8 +972,10 @@
             const flipX = facing === 'west' ? -1 : 1;
             ctx.scale(flipX, 1);
 
+            const isMono = Boolean(state.toilet && state.toilet.plainClothes && pal === SISTER_PALETTES[state.playerKey] && state.gameRunning);
+
             // Shoes
-            ctx.fillStyle = pal.shoes;
+            ctx.fillStyle = isMono ? '#64748b' : pal.shoes;
             ctx.beginPath();
             ctx.ellipse(-8, 2 + (isWalking ? Math.max(0, step) * -4 : 0), 6.5, 4, 0, 0, Math.PI * 2);
             ctx.ellipse(8,  2 + (isWalking ? Math.max(0, -step) * -4 : 0), 6.5, 4, 0, 0, Math.PI * 2);
@@ -866,7 +989,11 @@
 
             // Dress / Outfit
             const grad = ctx.createLinearGradient(0, -44, 0, 2);
-            grad.addColorStop(0, pal.dressLight); grad.addColorStop(0.5, pal.dressMain); grad.addColorStop(1, pal.dressDark);
+            if (isMono) {
+                grad.addColorStop(0, '#cbd5e1'); grad.addColorStop(0.5, '#94a3b8'); grad.addColorStop(1, '#64748b');
+            } else {
+                grad.addColorStop(0, pal.dressLight); grad.addColorStop(0.5, pal.dressMain); grad.addColorStop(1, pal.dressDark);
+            }
             ctx.fillStyle = grad;
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 2.4;
@@ -963,15 +1090,29 @@
             const tile = getTileInfo(state.x, state.y);
             const horizon = h * 0.48;
 
-            if (state.interior === 'school_classroom') {
-                ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 0, w, h * 0.62);
-                ctx.fillStyle = '#d97706'; ctx.fillRect(0, h * 0.62, w, h * 0.38);
-                // Green chalkboard
-                ctx.fillStyle = '#14532d'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 6;
-                ctx.fillRect(w * 0.25, h * 0.14, w * 0.50, h * 0.30);
-                ctx.strokeRect(w * 0.25, h * 0.14, w * 0.50, h * 0.30);
-                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px Fredoka, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('A B C  •  1 2 3  •  Zdravo! 🎨', w * 0.5, h * 0.30);
+            if (state.interior) {
+                const roomThemes = {
+                    school_classroom: { wall: '#fef3c7', floor: '#d97706', banner: 'A B C  •  1 2 3  •  Zdravo! 🎨' },
+                    home:             { wall: '#fffbeb', floor: '#b45309', banner: '🏡 Home / Naša Kuća' },
+                    deda_baba:        { wall: '#fef2f2', floor: '#92400e', banner: '🏠 Deda & Baba\'s Kitchen / Kuhinja' },
+                    nanna_poppa:      { wall: '#f0f9ff', floor: '#64748b', banner: '🏢 Nanna & Poppa\'s Apartment / Stan' },
+                    alex_lucy:        { wall: '#f0fdfa', floor: '#0f766e', banner: '🏡 Alex, Lucy & Baby Isla' },
+                    sweden_cottage:   { wall: '#eff6ff', floor: '#78350f', banner: '❄️ Cozy Swedish Cottage / Kućica' },
+                    valjevo_village:  { wall: '#f7fee7', floor: '#854d0e', banner: '🌾 Valjevo Country Kitchen / Selo' }
+                };
+                const th = roomThemes[state.interior] || roomThemes.home;
+                ctx.fillStyle = th.wall; ctx.fillRect(0, 0, w, h * 0.62);
+                ctx.fillStyle = th.floor; ctx.fillRect(0, h * 0.62, w, h * 0.38);
+
+                // Wall board / picture frame
+                ctx.fillStyle = state.interior === 'school_classroom' ? '#14532d' : '#ffffff';
+                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.roundRect(w * 0.20, h * 0.14, w * 0.60, h * 0.22, 16);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = state.interior === 'school_classroom' ? '#ffffff' : '#3b0764';
+                ctx.font = 'bold 17px Fredoka, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(th.banner, w * 0.5, h * 0.26);
                 return;
             }
 
@@ -1011,6 +1152,7 @@
 
             // Landmarks
             if (tile.id === 'home') drawHouse(ctx, w * 0.5, horizon + 18, 1.05, '#2563eb', '#fef3c7');
+            if (tile.id === 'alex_lucy') drawHouse(ctx, w * 0.5, horizon + 18, 1.02, '#0d9488', '#f0fdfa');
             if (tile.id === 'deda_baba') drawHouse(ctx, w * 0.5, horizon + 18, 1.0, '#dc2626', '#fffbeb');
             if (tile.id === 'nanna_poppa') drawApartment(ctx, w * 0.5, horizon + 20, 0.95, '#64748b');
             if (tile.id === 'school') {
@@ -1097,15 +1239,18 @@
                 else { btn.classList.remove('hidden'); btn.classList.toggle('disabled-walk', walking); }
             });
 
+            const btnCleanClothes = document.getElementById('btn-clean-clothes');
             if (inRoom) {
                 btnAction.classList.add('hidden');
                 btnExitInterior.classList.remove('hidden');
                 document.getElementById('exit-interior-label').textContent = biText('Step Outside', 'Izađi napolje');
+                if (btnCleanClothes) btnCleanClothes.classList.toggle('hidden', !(state.interior === 'home' && state.toilet.plainClothes));
             } else {
                 btnExitInterior.classList.add('hidden');
-                if (!walking && tile.id === 'school') {
-                    actionIcon.textContent = '🏫';
-                    actionLabel.textContent = biText('Enter Classroom', 'Uđi u učionicu');
+                if (btnCleanClothes) btnCleanClothes.classList.add('hidden');
+                if (!walking && ENTERABLE_HOUSES[tile.id]) {
+                    actionIcon.textContent = tile.icon;
+                    actionLabel.textContent = biText(ENTERABLE_HOUSES[tile.id].en, ENTERABLE_HOUSES[tile.id].sr);
                     btnAction.classList.remove('hidden');
                 } else if (!walking && tile.transport === 'bus') {
                     actionIcon.textContent = '🚌';
@@ -1174,7 +1319,7 @@
                 : biText('Fly overseas to Sweden, Belgrade, Valjevo, or back to Adelaide!', 'Leti u Švedsku, Beograd, Valjevo ili nazad u Adelajd!');
 
             const dests = isBus
-                ? ['9,9', '6,9', '1,9', '5,6', '6,6']
+                ? ['9,9', '6,9', '1,9', '5,6', '9,5', '6,6']
                 : (state.y > OCEAN_Y ? ['1,1', '5,1', '9,1'] : ['6,6', '1,1', '5,1', '9,1']);
 
             dests.forEach(k => {
@@ -1195,11 +1340,14 @@
 
         btnAction.addEventListener('click', () => {
             const tile = getTileInfo(state.x, state.y);
-            if (tile.id === 'school') {
+            if (ENTERABLE_HOUSES[tile.id]) {
                 playChime();
-                state.interior = 'school_classroom';
+                state.interior = tile.id === 'school' ? 'school_classroom' : tile.id;
                 updateUI();
-                showSpeech('🏫 Welcome to the classroom! Tap Ms Kelly or Ms Jing!', '🏫 Dobro došla u učionicu! Dodirni učiteljicu Keli ili Džing!');
+                showSpeech(
+                    `${tile.icon} Welcome inside! Tap any icon to practice daily-life Serbian!`,
+                    `${tile.icon} Dobro došla unutra! Dodirni bilo koju sličicu za dnevnu srpsku lekciju!`
+                );
             } else if (tile.transport) {
                 openTransportModal(tile.transport);
             }
@@ -1281,6 +1429,7 @@
                 if (t >= 1) {
                     state.phase = 'idle'; state.facing = 'front'; state.posX = 0.5; state.posY = 0.72; state.scale = 1.0;
                     stopFootsteps(); updateUI();
+                    handleToiletStep();
                 }
             }
         }
@@ -1316,8 +1465,12 @@
             const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
             for (const hb of state.activeHitBoxes) {
                 if (Math.hypot(tx - hb.x, ty - hb.y) <= hb.r) {
+                    if (hb.npc.lesson) {
+                        openCustomLesson(hb.npc.lesson);
+                        return;
+                    }
                     playChime();
-                    showSpeech(hb.npc.en, hb.npc.sr, 6000);
+                    showSpeech(hb.npc.en, hb.npc.sr);
                     return;
                 }
             }
@@ -1643,6 +1796,228 @@
                 renderLessonBoard();
                 checkLessonAnswer();
             }
+        });
+
+
+        // ==========================================
+        // 11. ENTERABLE HOUSES & DAILY-LIFE INTERIOR LESSONS
+        // ==========================================
+        const ENTERABLE_HOUSES = {
+            home:            { en: 'Go Inside Home',    sr: 'Uđi u kuću' },
+            deda_baba:       { en: 'Go Inside House',   sr: 'Uđi kod Dede i Babe' },
+            nanna_poppa:     { en: 'Enter Apartment',   sr: 'Uđi u stan' },
+            alex_lucy:       { en: 'Go Inside House',   sr: 'Uđi kod Strica Aleksa' },
+            school:          { en: 'Enter Classroom',   sr: 'Uđi u učionicu' },
+            sweden_cottage:  { en: 'Enter Cottage',     sr: 'Uđi u kućicu' },
+            valjevo_village: { en: 'Enter House',       sr: 'Uđi u kuću' }
+        };
+
+        const HOUSE_INTERIOR_LESSONS = {
+            home: [
+                { key: 'in_home_dress', label: 'Get Dressed', emoji: '👗', topic: 'Getting Dressed', type: 'sentence', en: 'Put on your clothes', sr: 'Obuci se', tip: 'Say "Obuci se" when getting dressed in the morning!' },
+                { key: 'in_home_food',  label: 'Ask for Food', emoji: '🥣', topic: 'Asking for Food', type: 'sentence', en: 'Can I eat?', sr: 'Mogu li da jedem', tip: 'Polite way to ask for food!' },
+                { key: 'in_home_play',  label: 'What to Do?', emoji: '🧸', topic: 'Things to Do', type: 'sentence', en: 'Let\'s play together', sr: 'Hajde da se igramo', tip: 'Ask Mama, Daddy, or your sister to play!' }
+            ],
+            deda_baba: [
+                { key: 'in_db_food',  label: 'Palačinke!', emoji: '🥞', topic: 'Asking for Food', type: 'sentence', en: 'I want pancakes', sr: 'Hoću palačinke', tip: 'Baba loves making palačinke!' },
+                { key: 'in_db_thx',   label: 'Thank You',  emoji: '🍽️', topic: 'Table Manners', type: 'sentence', en: 'Thank you for lunch', sr: 'Hvala za ručak', tip: 'Always thank Baba and Deda after eating!' },
+                { key: 'in_db_book',  label: 'Storytime',  emoji: '📖', topic: 'Things to Do', type: 'sentence', en: 'Read me a story', sr: 'Čitaj mi priču', tip: 'Ask Deda or Baba to read a story!' }
+            ],
+            nanna_poppa: [
+                { key: 'in_np_water', label: 'Ask for Water', emoji: '💧', topic: 'Asking for Drink', type: 'sentence', en: 'Give me water please', sr: 'Daj mi vodu molim', tip: 'Polite way to ask for a drink of water.' },
+                { key: 'in_np_out',   label: 'Go Outside',    emoji: '🌳', topic: 'Things to Do', type: 'sentence', en: 'Let\'s go to the park', sr: 'Idemo u park', tip: 'Ask Nanna, Poppa, or Stric Matt to go to the park!' },
+                { key: 'in_np_tv',    label: 'Cartoons',      emoji: '📺', topic: 'Things to Do', type: 'sentence', en: 'Can we watch cartoons?', sr: 'Gledamo crtaće', tip: 'Fun relaxing time at the apartment!' }
+            ],
+            alex_lucy: [
+                { key: 'in_al_baby',  label: 'Baby Isla',  emoji: '👶', topic: 'Meeting Baby', type: 'sentence', en: 'The baby is cute', sr: 'Beba je slatka', tip: 'Compliment Baby Isla!' },
+                { key: 'in_al_gent',  label: 'Be Gentle',  emoji: '💗', topic: 'With Baby', type: 'sentence', en: 'Be gentle', sr: 'Budi nežna', tip: 'Important phrase when holding a baby.' },
+                { key: 'in_al_play',  label: 'Play Time',  emoji: '🧸', topic: 'Things to Do', type: 'sentence', en: 'Come play with me', sr: 'Dođi da se igramo', tip: 'Invite Stric Aleks & Strina Lusi to play!' }
+            ],
+            sweden_cottage: [
+                { key: 'in_sw_cold',  label: 'Warm Up',    emoji: '🔥', topic: 'Feeling Cold', type: 'sentence', en: 'I am cold', sr: 'Hladno mi je', tip: 'Say "Hladno mi je" when coming in from the snow!' },
+                { key: 'in_sw_cocoa', label: 'Hot Cocoa',  emoji: '☕', topic: 'Asking for Drink', type: 'sentence', en: 'I want hot chocolate', sr: 'Hoću toplu čokoladu', tip: 'Ask Aunty Selena for warm cocoa!' },
+                { key: 'in_sw_pjs',   label: 'Pyjamas',    emoji: '🌙', topic: 'Getting Dressed', type: 'sentence', en: 'Put on pyjamas', sr: 'Obuci pidžamu', tip: 'Getting ready for bed in Sweden!' }
+            ],
+            valjevo_village: [
+                { key: 'in_va_fruit', label: 'Fresh Fruit', emoji: '🍓', topic: 'Asking for Food', type: 'sentence', en: 'I love fruit', sr: 'Volim voće', tip: 'Serbian village fruit is delicious!' },
+                { key: 'in_va_help',  label: 'Helping Out', emoji: '🧺', topic: 'Things to Do', type: 'sentence', en: 'Can I help?', sr: 'Mogu li da pomognem', tip: 'Polite phrase when visiting family!' },
+                { key: 'in_va_out',   label: 'Go Outside',  emoji: '🌻', topic: 'Things to Do', type: 'sentence', en: 'Let\'s go outside', sr: 'Idemo napolje', tip: 'Go outside to see the farm animals!' }
+            ]
+        };
+
+        function openCustomLesson(les) {
+            playUiPop(560);
+            const isWord = les.type === 'word';
+            const targetTokens = isWord ? Array.from(les.sr.toUpperCase()) : les.sr.split(/\s+/);
+            activeLesson = {
+                key: les.key,
+                data: les,
+                targetTokens,
+                pool: shuffleTokensNotExact(targetTokens),
+                placed: new Array(targetTokens.length).fill(null),
+                solved: false
+            };
+            document.getElementById('les-emoji').textContent = les.emoji;
+            document.getElementById('les-topic').textContent = les.topic;
+            document.getElementById('les-mode-badge').textContent = isWord ? 'Spell the Serbian Word!' : 'Form the Serbian Sentence!';
+            document.getElementById('les-prompt-en').textContent = les.en;
+            lesFeedbackEl.classList.add('hidden');
+            lesSuccessBox.classList.add('hidden');
+            btnLesDone.classList.add('hidden');
+            btnLesHint.classList.remove('hidden');
+            btnLesClear.classList.remove('hidden');
+            renderLessonBoard();
+            lessonModal.classList.remove('hidden');
+            speakSerbian(les.sr);
+        }
+
+        // ==========================================
+        // 12. TOILET TRAINING MECHANIC + 6-STEP JUMBLED SERBIAN ROUTINE
+        // ==========================================
+        const btnGoToilet = document.getElementById('btn-go-toilet');
+        const toiletBtnLabel = document.getElementById('toilet-btn-label');
+        const btnCleanClothes = document.getElementById('btn-clean-clothes');
+        const toiletModal = document.getElementById('toilet-modal');
+        const toiletStepsGrid = document.getElementById('toilet-steps-grid');
+        const toiletProgressBar = document.getElementById('toilet-progress-bar');
+        const toiletFeedback = document.getElementById('toilet-feedback');
+        const btnToiletDone = document.getElementById('btn-toilet-done');
+
+        let toiletRoutineSteps = [];
+        let toiletNextStepIdx = 0;
+
+        function handleToiletStep() {
+            const tl = state.toilet;
+            tl.stepsSince += 1;
+
+            if (!tl.needType) {
+                if (tl.stepsSince >= 15) {
+                    tl.needType = Math.random() < 0.5 ? 'wee' : 'poo';
+                    tl.stepsOverdue = 0;
+                    toiletBtnLabel.textContent = tl.needType === 'wee'
+                        ? biText('Go Toilet! (Wee)', 'Toalet! (Piški mi se)')
+                        : biText('Go Toilet! (Poo)', 'Toalet! (Kaki mi se)');
+                    btnGoToilet.classList.remove('hidden');
+                    playUiPop(620);
+                    showSpeech(
+                        `🚽 Oh! I have a ${tl.needType} feeling! Tap the Toilet button right away!`,
+                        tl.needType === 'wee' ? '🚽 O! Piški mi se! Dodirni dugme za toalet odmah!' : '🚽 O! Kaki mi se! Dodirni dugme za toalet odmah!'
+                    );
+                }
+                return;
+            }
+
+            tl.stepsOverdue += 1;
+            if (tl.stepsOverdue >= 4) {
+                // 4th step without stopping -> Accident! Teleport home in plain grey monochrome clothes!
+                tl.needType = null;
+                tl.stepsSince = 0;
+                tl.stepsOverdue = 0;
+                tl.plainClothes = true;
+                btnGoToilet.classList.add('hidden');
+                playUiPop(240);
+                teleportTo(
+                    9, 9, '😢',
+                    'Oh no, an accident! We went home in plain grey clothes. Go inside Home to change, and next time stop for the toilet right away!',
+                    'O ne, nezgoda! Vratili smo se kući u sivoj odeći. Uđi u kuću da se presvučeš, a sledeći put stani odmah za toalet!'
+                );
+            } else {
+                const left = 4 - tl.stepsOverdue;
+                showSpeech(
+                    `🚽 I really need a ${tl.needType}! Tap Go Toilet! (${left} ${left === 1 ? 'step' : 'steps'} left!)`,
+                    `🚽 Mnogo mi se ${tl.needType === 'wee' ? 'piški' : 'kaki'}! Dodirni Toalet! (Još ${left} koraka!)`
+                );
+            }
+        }
+
+        function openToiletRoutine() {
+            playUiPop(580);
+            const isWee = state.toilet.needType !== 'poo';
+            const orderedSteps = [
+                { order: 0, emoji: '🩲', en: 'Take off nappy', sr: 'Skini pelenu' },
+                { order: 1, emoji: '🚽', en: 'Sit on toilet',  sr: 'Sedni na toalet' },
+                { order: 2, emoji: isWee ? '💧' : '💩', en: isWee ? 'Do a wee' : 'Do a poo', sr: isWee ? 'Piški' : 'Kaki' },
+                { order: 3, emoji: '🧻', en: 'Wipe',           sr: 'Obriši se' },
+                { order: 4, emoji: '👖', en: 'Pull up pants',  sr: 'Obuci pantalone' },
+                { order: 5, emoji: '🧼', en: 'Wash hands',     sr: 'Operi ruke' }
+            ];
+            toiletRoutineSteps = orderedSteps.map(s => ({ ...s, done: false }));
+            for (let i = toiletRoutineSteps.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [toiletRoutineSteps[i], toiletRoutineSteps[j]] = [toiletRoutineSteps[j], toiletRoutineSteps[i]];
+            }
+            toiletNextStepIdx = 0;
+            toiletFeedback.classList.add('hidden');
+            btnToiletDone.classList.add('hidden');
+            renderToiletRoutine();
+            toiletModal.classList.remove('hidden');
+        }
+
+        function renderToiletRoutine() {
+            document.getElementById('toilet-step-pill').textContent = toiletNextStepIdx >= 6 ? '⭐ Done!' : `Step ${toiletNextStepIdx + 1} / 6`;
+
+            toiletProgressBar.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                const dot = document.createElement('div');
+                dot.className = i < toiletNextStepIdx
+                    ? 'h-3 rounded-full bg-emerald-400 border border-emerald-600'
+                    : 'h-3 rounded-full bg-sky-200 border border-sky-300';
+                toiletProgressBar.appendChild(dot);
+            }
+
+            toiletStepsGrid.innerHTML = '';
+            toiletRoutineSteps.forEach(step => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.disabled = step.done;
+                b.className = step.done
+                    ? 'rounded-2xl bg-emerald-100 border-2 border-emerald-400 p-3 flex flex-col items-center gap-0.5 opacity-60'
+                    : 'squish-btn rounded-2xl bg-white border-3 border-sky-300 shadow-md p-3 flex flex-col items-center gap-0.5 hover:bg-amber-50';
+                b.innerHTML = `
+                    <span class="text-2xl leading-none">${step.done ? '✅' : step.emoji}</span>
+                    <span class="text-xs sm:text-sm font-bold text-purple-950 leading-tight mt-0.5">${step.en}</span>
+                    <span class="text-[11px] sm:text-xs font-semibold text-emerald-700 leading-tight">${step.sr}</span>
+                `;
+                if (!step.done) {
+                    b.addEventListener('click', () => {
+                        if (step.order === toiletNextStepIdx) {
+                            playChime();
+                            speakSerbian(step.sr);
+                            step.done = true;
+                            toiletNextStepIdx++;
+                            toiletFeedback.classList.add('hidden');
+                            renderToiletRoutine();
+                            if (toiletNextStepIdx >= 6) {
+                                state.toilet.needType = null;
+                                state.toilet.stepsSince = 0;
+                                state.toilet.stepsOverdue = 0;
+                                state.toilet.plainClothes = false;
+                                btnGoToilet.classList.add('hidden');
+                                btnToiletDone.classList.remove('hidden');
+                            }
+                        } else {
+                            playUiPop(260);
+                            toiletFeedback.textContent = 'Almost! Think about what comes next on the toilet! 🚽';
+                            toiletFeedback.classList.remove('hidden');
+                        }
+                    });
+                }
+                toiletStepsGrid.appendChild(b);
+            });
+        }
+
+        btnGoToilet.addEventListener('click', openToiletRoutine);
+        btnToiletDone.addEventListener('click', () => {
+            playChime();
+            toiletModal.classList.add('hidden');
+            updateUI();
+            showSpeech('🚽 Bravo! All clean and hands washed! ✨', '🚽 Bravo! Ruke su čiste i oprane! ✨');
+        });
+        btnCleanClothes.addEventListener('click', () => {
+            playChime();
+            state.toilet.plainClothes = false;
+            btnCleanClothes.classList.add('hidden');
+            showSpeech('👗 Yay! Your clean colourful clothes are back on!', '👗 Jupi! Tvoja čista šarena odeća je ponovo na tebi!');
         });
 
         // Boot

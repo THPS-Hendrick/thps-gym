@@ -714,117 +714,168 @@
         // ==========================================
         // 5. PDF EXPORT (Page 1 Cover, Even = Illustration, Odd = Text)
         // ==========================================
-        function downloadBookPdf() {
+        let cachedPdfFonts = null;
+
+        async function loadUnicodeFonts() {
+            if (cachedPdfFonts) return cachedPdfFonts;
+
+            const toBase64 = (buffer) => {
+                const bytes = new Uint8Array(buffer);
+                let binary = '';
+                for (let i = 0; i < bytes.length; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return btoa(binary);
+            };
+
+            const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/fonts/Roboto';
+            const [boldBuf, italicBuf] = await Promise.all([
+                fetch(`${base}/Roboto-Medium.ttf`).then(r => r.arrayBuffer()),
+                fetch(`${base}/Roboto-Italic.ttf`).then(r => r.arrayBuffer())
+            ]);
+
+            cachedPdfFonts = {
+                bold: toBase64(boldBuf),
+                italic: toBase64(italicBuf)
+            };
+            return cachedPdfFonts;
+        }
+
+        async function downloadBookPdf() {
             if (!state.book || !window.jspdf) return;
             if (state.editMode) saveActiveEdits();
 
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }); // 210 x 297 mm
-            const pw = 210, ph = 297;
+            const btn = document.getElementById('btn-download-pdf');
+            const originalLabel = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳</span><span>Building PDF...</span>';
 
-            const drawFitImg = (dataUrl, bx, by, bw, bh) => {
-                const props = doc.getImageProperties(dataUrl);
-                const imgRatio = props.width / props.height;
-                const boxRatio = bw / bh;
-                let dw = bw, dh = bh;
-                if (imgRatio > boxRatio) { dh = bw / imgRatio; }
-                else { dw = bh * imgRatio; }
-                const dx = bx + (bw - dw) / 2;
-                const dy = by + (bh - dh) / 2;
-                doc.setFillColor(255, 255, 255);
-                doc.roundedRect(dx - 2, dy - 2, dw + 4, dh + 4, 4, 4, 'F');
-                doc.addImage(dataUrl, 'JPEG', dx, dy, dw, dh);
-            };
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }); // 210 x 297 mm
+                const pw = 210, ph = 297;
 
-            // PAGE 1: COVER
-            doc.setFillColor(255, 251, 235);
-            doc.rect(0, 0, pw, ph, 'F');
-            doc.setDrawColor(251, 191, 36);
-            doc.setLineWidth(2);
-            doc.roundedRect(12, 12, pw - 24, ph - 24, 8, 8, 'S');
+                // Load & register Unicode font for Serbian diacritics (č, ć, đ, š, ž)
+                let fontName = 'helvetica';
+                try {
+                    const fonts = await loadUnicodeFonts();
+                    doc.addFileToVFS('Roboto-Medium.ttf', fonts.bold);
+                    doc.addFont('Roboto-Medium.ttf', 'Roboto', 'bold');
+                    doc.addFileToVFS('Roboto-Italic.ttf', fonts.italic);
+                    doc.addFont('Roboto-Italic.ttf', 'Roboto', 'italic');
+                    fontName = 'Roboto';
+                } catch (e) {
+                    console.warn('Could not load Unicode font, falling back to helvetica:', e);
+                }
 
-            drawFitImg(state.book.pages[0].dataUrl, 24, 34, 162, 145);
+                const drawFitImg = (dataUrl, bx, by, bw, bh) => {
+                    const props = doc.getImageProperties(dataUrl);
+                    const imgRatio = props.width / props.height;
+                    const boxRatio = bw / bh;
+                    let dw = bw, dh = bh;
+                    if (imgRatio > boxRatio) { dh = bw / imgRatio; }
+                    else { dw = bh * imgRatio; }
+                    const dx = bx + (bw - dw) / 2;
+                    const dy = by + (bh - dh) / 2;
+                    doc.setFillColor(255, 255, 255);
+                    doc.roundedRect(dx - 2, dy - 2, dw + 4, dh + 4, 4, 4, 'F');
+                    doc.addImage(dataUrl, 'JPEG', dx, dy, dw, dh);
+                };
 
-            doc.setTextColor(59, 7, 100);
-            doc.setFont('helvetica', 'bold');
-            let titleY = 210;
-            if (state.langMode !== 'sr') {
-                doc.setFontSize(26);
-                const enLines = doc.splitTextToSize(state.book.titleEn, 165);
-                doc.text(enLines, pw / 2, titleY, { align: 'center' });
-                titleY += enLines.length * 12 + 6;
-            }
-            if (state.langMode !== 'en' && state.book.titleSr) {
-                doc.setTextColor(4, 120, 87);
-                doc.setFontSize(19);
-                const srLines = doc.splitTextToSize(state.book.titleSr, 165);
-                doc.text(srLines, pw / 2, titleY, { align: 'center' });
-            }
-
-            // PAGE 2 (EVEN): DEDICATION PAGE (next to Cover / Page 1)
-            doc.addPage();
-            doc.setFillColor(255, 251, 235);
-            doc.rect(0, 0, pw, ph, 'F');
-            doc.setTextColor(59, 7, 100);
-            doc.setFont('helvetica', 'italic');
-            doc.setFontSize(22);
-            doc.text('Illustrated by Daddy\nfor Zana and Ali', pw / 2, ph / 2 - 10, { align: 'center', lineHeightFactor: 1.4 });
-            doc.setTextColor(146, 64, 14);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11);
-            doc.text('2', 18, ph - 14);
-
-            // ODD PAGES (3, 5, 7...) = ILLUSTRATION | EVEN PAGES (4, 6, 8...) = TEXT
-            state.book.pages.forEach((pg, idx) => {
-                const oddIllusPageNum = (idx + 1) * 2 + 1;
-                const evenTextPageNum = oddIllusPageNum + 1;
-
-                // Odd Page: Full Illustration
-                doc.addPage();
+                // PAGE 1: COVER
                 doc.setFillColor(255, 251, 235);
                 doc.rect(0, 0, pw, ph, 'F');
-                drawFitImg(pg.dataUrl, 16, 28, pw - 32, ph - 62);
-                doc.setTextColor(146, 64, 14);
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(11);
-                doc.text(String(oddIllusPageNum), pw - 18, ph - 14, { align: 'right' });
+                doc.setDrawColor(251, 191, 36);
+                doc.setLineWidth(2);
+                doc.roundedRect(12, 12, pw - 24, ph - 24, 8, 8, 'S');
 
-                // Even Page: English + Optional Serbian Text Underneath
-                doc.addPage();
-                doc.setFillColor(255, 251, 235);
-                doc.rect(0, 0, pw, ph, 'F');
+                drawFitImg(state.book.pages[0].dataUrl, 24, 34, 162, 145);
 
-                const mw = pw - 44;
-                let ty = 78;
-
+                doc.setTextColor(59, 7, 100);
+                doc.setFont(fontName, 'bold');
+                let titleY = 210;
                 if (state.langMode !== 'sr') {
-                    doc.setTextColor(59, 7, 100);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(20);
-                    const linesEn = doc.splitTextToSize(pg.textEn, mw);
-                    doc.text(linesEn, pw / 2, ty, { align: 'center' });
-                    ty += linesEn.length * 10 + 18;
+                    doc.setFontSize(26);
+                    const enLines = doc.splitTextToSize(state.book.titleEn, 165);
+                    doc.text(enLines, pw / 2, titleY, { align: 'center' });
+                    titleY += enLines.length * 12 + 6;
                 }
-                if (state.langMode !== 'en' && pg.textSr) {
-                    doc.setDrawColor(251, 191, 36);
-                    doc.setLineWidth(0.6);
-                    doc.line(pw / 2 - 35, ty - 10, pw / 2 + 35, ty - 10);
-
+                if (state.langMode !== 'en' && state.book.titleSr) {
                     doc.setTextColor(4, 120, 87);
-                    doc.setFont('helvetica', 'italic');
-                    doc.setFontSize(17);
-                    const linesSr = doc.splitTextToSize(pg.textSr, mw);
-                    doc.text(linesSr, pw / 2, ty + 4, { align: 'center' });
+                    doc.setFont(fontName, 'bold');
+                    doc.setFontSize(19);
+                    const srLines = doc.splitTextToSize(state.book.titleSr, 165);
+                    doc.text(srLines, pw / 2, titleY, { align: 'center' });
                 }
 
+                // PAGE 2 (EVEN): DEDICATION PAGE (next to Cover / Page 1)
+                doc.addPage();
+                doc.setFillColor(255, 251, 235);
+                doc.rect(0, 0, pw, ph, 'F');
+                doc.setTextColor(59, 7, 100);
+                doc.setFont(fontName, 'italic');
+                doc.setFontSize(22);
+                doc.text('Illustrated by Daddy\nfor Zana and Ali', pw / 2, ph / 2 - 10, { align: 'center', lineHeightFactor: 1.4 });
                 doc.setTextColor(146, 64, 14);
-                doc.setFont('helvetica', 'bold');
+                doc.setFont(fontName, 'bold');
                 doc.setFontSize(11);
-                doc.text(String(evenTextPageNum), 18, ph - 14);
-            });
+                doc.text('2', 18, ph - 14);
 
-            const safeName = (state.book.titleEn || 'storybook').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-            doc.save(`${safeName || 'storybook'}.pdf`);
+                // ODD PAGES (3, 5, 7...) = ILLUSTRATION | EVEN PAGES (4, 6, 8...) = TEXT
+                state.book.pages.forEach((pg, idx) => {
+                    const oddIllusPageNum = (idx + 1) * 2 + 1;
+                    const evenTextPageNum = oddIllusPageNum + 1;
+
+                    // Odd Page: Full Illustration
+                    doc.addPage();
+                    doc.setFillColor(255, 251, 235);
+                    doc.rect(0, 0, pw, ph, 'F');
+                    drawFitImg(pg.dataUrl, 16, 28, pw - 32, ph - 62);
+                    doc.setTextColor(146, 64, 14);
+                    doc.setFont(fontName, 'bold');
+                    doc.setFontSize(11);
+                    doc.text(String(oddIllusPageNum), pw - 18, ph - 14, { align: 'right' });
+
+                    // Even Page: English + Optional Serbian Text Underneath
+                    doc.addPage();
+                    doc.setFillColor(255, 251, 235);
+                    doc.rect(0, 0, pw, ph, 'F');
+
+                    const mw = pw - 44;
+                    let ty = 78;
+
+                    if (state.langMode !== 'sr') {
+                        doc.setTextColor(59, 7, 100);
+                        doc.setFont(fontName, 'bold');
+                        doc.setFontSize(20);
+                        const linesEn = doc.splitTextToSize(pg.textEn, mw);
+                        doc.text(linesEn, pw / 2, ty, { align: 'center' });
+                        ty += linesEn.length * 10 + 18;
+                    }
+                    if (state.langMode !== 'en' && pg.textSr) {
+                        doc.setDrawColor(251, 191, 36);
+                        doc.setLineWidth(0.6);
+                        doc.line(pw / 2 - 35, ty - 10, pw / 2 + 35, ty - 10);
+
+                        doc.setTextColor(4, 120, 87);
+                        doc.setFont(fontName, 'italic');
+                        doc.setFontSize(17);
+                        const linesSr = doc.splitTextToSize(pg.textSr, mw);
+                        doc.text(linesSr, pw / 2, ty + 4, { align: 'center' });
+                    }
+
+                    doc.setTextColor(146, 64, 14);
+                    doc.setFont(fontName, 'bold');
+                    doc.setFontSize(11);
+                    doc.text(String(evenTextPageNum), 18, ph - 14);
+                });
+
+                const safeName = (state.book.titleEn || 'storybook').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                doc.save(`${safeName || 'storybook'}.pdf`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalLabel;
+            }
         }
 
         // ==========================================

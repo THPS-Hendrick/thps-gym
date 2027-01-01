@@ -67,17 +67,18 @@ Target chunk length per page: ${wordsPerPage} words.
 Number of Illustrations provided: ${images.length}
 
 Task:
-1. Read the complete source story text carefully (from the provided text and/or the photos of book pages).
-2. Split the story cleanly in exact chronological order into EXACTLY ${images.length} page chunks so that every illustration gets its matching piece of the story (keep the original author's wording/meaning intact—do NOT invent a different story, just split it neatly at natural sentence boundaries).
-3. Aim for ${wordsPerPage} words per chunk where possible so a 4-year-old stays engaged. If there are more words than fit neatly in ${wordsPerPage} * ${images.length}, distribute them evenly without dropping important plot points.
-4. For each chunk (1 to ${images.length}), return:
+1. Read the source material carefully (from the provided text and/or photos of book pages) and extract ONLY the actual story narrative.
+2. STRICTLY EXCLUDE all non-story matter: legal disclaimers, copyright/public domain notices, publisher or edition details, website URLs, "About this Book" blurbs, library stamps or due-date slips, ISBNs/barcodes, page numbers, running headers/footers, table of contents, chapter/section headings, footnotes, and back-matter ads.
+3. Split ONLY the clean story narrative in exact chronological order into EXACTLY ${images.length} page chunks so that every illustration gets its matching piece of the story (keep the original author's wording/meaning intact—do NOT invent a different story, just split it neatly at natural sentence boundaries).
+4. Aim for ${wordsPerPage} words per chunk where possible so a 4-year-old stays engaged. If there are more words than fit neatly in ${wordsPerPage} * ${images.length}, distribute them evenly without dropping important plot points.
+5. For each chunk (1 to ${images.length}), return:
    - "pageNumber" (1 to ${images.length})
-   - "textEn": the English story chunk
+   - "textEn": the clean English story chunk
    ${srRule}
-5. ${srTitleRule}
-6. Return EXACTLY ${images.length} items in the "pages" array.
+6. ${srTitleRule}
+7. Return EXACTLY ${images.length} items in the "pages" array.
 
-${hasSourceText ? `SOURCE STORY TEXT:\n"""\n${sourceText.slice(0, 60000)}\n"""` : ''}`;
+${hasSourceText ? `SOURCE STORY TEXT:\n\"\"\"\n${sourceText.slice(0, 60000)}\n\"\"\"` : ''}`;
 
       parts.push({ text: promptText });
 

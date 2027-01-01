@@ -377,9 +377,9 @@
             document.getElementById('reformat-options').classList.toggle('hidden', !isReformat);
             document.getElementById('source-text-card').classList.toggle('hidden', !isReformat);
 
-            document.getElementById('illus-heading').textContent = isReformat ? '🎨 Book Illustrations (Even Pages)' : '📸 Page Illustrations';
+            document.getElementById('illus-heading').textContent = isReformat ? '🎨 Book Illustrations (Odd Pages)' : '📸 Page Illustrations';
             document.getElementById('illus-sub').textContent = isReformat
-                ? 'Upload up to 40 illustrations — image #1 is also used as the Cover!'
+                ? 'Upload up to 40 illustrations — image #1 is also used as the Cover! (Pages 3, 5, 7...)'
                 : 'Add up to 10 photos — each photo becomes one page!';
             document.getElementById('gen-btn-text').textContent = isReformat ? 'Reformat My Book!' : 'Write My Storybook!';
             renderPhotoGrid();
@@ -502,7 +502,7 @@
             photoGrid.innerHTML = '';
 
             state.photos.forEach((p, idx) => {
-                const badgeText = idx === 0 && state.mode === 'reformat' ? 'Cover & Pg 2' : (state.mode === 'reformat' ? `Pg ${(idx + 1) * 2}` : `Page ${idx + 1}`);
+                const badgeText = idx === 0 && state.mode === 'reformat' ? 'Cover & Pg 3' : (state.mode === 'reformat' ? `Pg ${(idx + 1) * 2 + 1}` : `Page ${idx + 1}`);
                 const card = document.createElement('div');
                 card.className = 'relative bg-amber-50 rounded-2xl border-2 border-amber-300 p-1.5 shadow flex flex-col gap-1.5';
                 card.innerHTML = `
@@ -674,13 +674,13 @@
                 document.getElementById('cover-title-sr-edit').value = state.book.titleSr;
             } else {
                 const pg = state.book.pages[state.spreadIdx - 1];
-                const evenPageNum = state.spreadIdx * 2;
-                const oddPageNum = evenPageNum + 1;
+                const oddIllusPageNum = state.spreadIdx * 2 + 1;
+                const evenTextPageNum = oddIllusPageNum + 1;
 
-                document.getElementById('spread-indicator').textContent = `Pages ${evenPageNum}–${oddPageNum} (${state.spreadIdx}/${totalSpreads})`;
+                document.getElementById('spread-indicator').textContent = `Pages ${oddIllusPageNum}–${evenTextPageNum} (${state.spreadIdx}/${totalSpreads})`;
                 document.getElementById('spread-img').src = pg.dataUrl;
-                document.getElementById('spread-even-num').textContent = `Page ${evenPageNum}`;
-                document.getElementById('spread-odd-num').textContent = `Page ${oddPageNum}`;
+                document.getElementById('spread-even-num').textContent = `Page ${oddIllusPageNum} (Illustration)`;
+                document.getElementById('spread-odd-num').textContent = `Page ${evenTextPageNum} (Text)`;
                 document.getElementById('spread-page-badge').textContent = `Spread ${state.spreadIdx}`;
 
                 document.getElementById('spread-read-box').classList.toggle('hidden', state.editMode);
@@ -761,12 +761,25 @@
                 doc.text(srLines, pw / 2, titleY, { align: 'center' });
             }
 
-            // EVEN PAGES (2, 4, 6...) = ILLUSTRATION | ODD PAGES (3, 5, 7...) = TEXT
-            state.book.pages.forEach((pg, idx) => {
-                const evenPageNum = (idx + 1) * 2;
-                const oddPageNum = evenPageNum + 1;
+            // PAGE 2 (EVEN): DEDICATION PAGE (next to Cover / Page 1)
+            doc.addPage();
+            doc.setFillColor(255, 251, 235);
+            doc.rect(0, 0, pw, ph, 'F');
+            doc.setTextColor(59, 7, 100);
+            doc.setFont('helvetica', 'italic');
+            doc.setFontSize(22);
+            doc.text('Illustrated by Daddy\nfor Zana and Ali', pw / 2, ph / 2 - 10, { align: 'center', lineHeightFactor: 1.4 });
+            doc.setTextColor(146, 64, 14);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.text('2', 18, ph - 14);
 
-                // Even Page: Full Illustration
+            // ODD PAGES (3, 5, 7...) = ILLUSTRATION | EVEN PAGES (4, 6, 8...) = TEXT
+            state.book.pages.forEach((pg, idx) => {
+                const oddIllusPageNum = (idx + 1) * 2 + 1;
+                const evenTextPageNum = oddIllusPageNum + 1;
+
+                // Odd Page: Full Illustration
                 doc.addPage();
                 doc.setFillColor(255, 251, 235);
                 doc.rect(0, 0, pw, ph, 'F');
@@ -774,14 +787,13 @@
                 doc.setTextColor(146, 64, 14);
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(11);
-                doc.text(String(evenPageNum), 18, ph - 14);
+                doc.text(String(oddIllusPageNum), pw - 18, ph - 14, { align: 'right' });
 
-                // Odd Page: English + Optional Serbian Text Underneath
+                // Even Page: English + Optional Serbian Text Underneath
                 doc.addPage();
                 doc.setFillColor(255, 251, 235);
                 doc.rect(0, 0, pw, ph, 'F');
 
-                const mx = 22;
                 const mw = pw - 44;
                 let ty = 78;
 
@@ -808,7 +820,7 @@
                 doc.setTextColor(146, 64, 14);
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(11);
-                doc.text(String(oddPageNum), pw - 18, ph - 14, { align: 'right' });
+                doc.text(String(evenTextPageNum), 18, ph - 14);
             });
 
             const safeName = (state.book.titleEn || 'storybook').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

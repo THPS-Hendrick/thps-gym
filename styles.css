@@ -1714,7 +1714,7 @@ html, body {
 
 /* Fun Workouts Switcher & 4x4x4 */
 .fun-tabs {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin-bottom: 12px;
 }
 

@@ -62,7 +62,7 @@
           <h3>Fun Workouts</h3>
           <p class="muted">Infinite-round AMRAPs and high-output assault bike intervals with hands-free audio cues.</p>
           <div class="menu-card-footer">
-            <span id="home-sydney-best" class="menu-meta">Includes: The Sydney • 4x4x4 • Bar Tracker</span>
+            <span id="home-sydney-best" class="menu-meta">Includes: The Sydney • 4x4x4 • Bar Tracker • Min Workout</span>
             <span class="menu-cta fun-cta">Open Fun Menu</span>
           </div>
         </article>
@@ -254,6 +254,7 @@
         <button type="button" class="tab-btn active" data-fun-tab="sydney" role="tab" aria-selected="true">The Sydney</button>
         <button type="button" class="tab-btn" data-fun-tab="fourbyfour" role="tab" aria-selected="false">4x4x4 Bike</button>
         <button type="button" class="tab-btn" data-fun-tab="bartracker" role="tab" aria-selected="false">Bar Tracker</button>
+        <button type="button" class="tab-btn" data-fun-tab="min" role="tab" aria-selected="false">Min Workout</button>
       </nav>
 
       <!-- PANEL 1: THE SYDNEY -->
@@ -539,6 +540,77 @@
             <h3>Tracked Sets</h3>
           </div>
           <div id="bt-history-list" class="history-list"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: MIN WORKOUT (2 CHAIRS) -->
+      <div id="fun-panel-min" class="fun-panel">
+        <div class="day-banner fun-banner">
+          <div>
+            <h2>Min Workout (2 Chairs)</h2>
+            <p class="muted">Intermediate supersets + 6-min EMOM finisher.</p>
+          </div>
+          <span id="min-best-badge" class="pill-badge success">No chair sessions logged yet</span>
+        </div>
+
+        <div class="card">
+          <div class="syd-setup-head">
+            <h3>Preset &amp; Tempo</h3>
+            <button type="button" id="min-setup-cue-btn" class="chip-btn">🎵 Metronome</button>
+          </div>
+
+          <div class="syd-presets">
+            <button type="button" class="chip-btn active" data-min-preset="full">Full (~38m)</button>
+            <button type="button" class="chip-btn" data-min-preset="strength">Supersets</button>
+            <button type="button" class="chip-btn" data-min-preset="emom">6m EMOM</button>
+          </div>
+
+          <div class="syd-timing-grid" style="margin-bottom:10px;">
+            <div class="syd-timing-item">
+              <span class="field-label" style="margin:0;">Lower (s)</span>
+              <div class="stepper-ctrl">
+                <button type="button" id="min-ecc-minus" class="mini-btn">−</button>
+                <span id="min-ecc-val" class="stepper-val-sm">3s</span>
+                <button type="button" id="min-ecc-plus" class="mini-btn">+</button>
+              </div>
+            </div>
+            <div class="syd-timing-item">
+              <span class="field-label" style="margin:0;">Pause (s)</span>
+              <div class="stepper-ctrl">
+                <button type="button" id="min-pause-minus" class="mini-btn">−</button>
+                <span id="min-pause-val" class="stepper-val-sm">1s</span>
+                <button type="button" id="min-pause-plus" class="mini-btn">+</button>
+              </div>
+            </div>
+            <div class="syd-timing-item">
+              <span class="field-label" style="margin:0;">Move Rest</span>
+              <div class="stepper-ctrl">
+                <button type="button" id="min-rest-move-minus" class="mini-btn">−</button>
+                <span id="min-rest-move-val" class="stepper-val-sm">30s</span>
+                <button type="button" id="min-rest-move-plus" class="mini-btn">+</button>
+              </div>
+            </div>
+            <div class="syd-timing-item">
+              <span class="field-label" style="margin:0;">Round Rest</span>
+              <div class="stepper-ctrl">
+                <button type="button" id="min-rest-round-minus" class="mini-btn">−</button>
+                <span id="min-rest-round-val" class="stepper-val-sm">90s</span>
+                <button type="button" id="min-rest-round-plus" class="mini-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-toggles" style="margin-bottom:12px;">
+            <button type="button" id="min-track-toggle-btn" class="chip-btn">📈 Bar Tracker: OFF</button>
+            <button type="button" id="min-cam-toggle-btn" class="chip-btn">📹 Rep Cam: OFF</button>
+          </div>
+
+          <button type="button" id="start-min-btn" class="btn btn-primary full-width">▶ Start Min Workout</button>
+        </div>
+
+        <div class="card history-card">
+          <div class="history-header"><h3>History</h3></div>
+          <div id="min-history-list" class="history-list"></div>
         </div>
       </div>
     </section>
@@ -1156,6 +1228,93 @@
         <div class="modal-actions">
           <button type="button" id="fbf-log-cancel-btn" class="btn btn-secondary">Discard</button>
           <button type="submit" class="btn btn-primary">Save Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MIN WORKOUT PLAYER MODAL -->
+  <div id="min-player-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="min-ex-heading">
+    <div class="modal-surface player-surface">
+      <div class="player-top">
+        <div>
+          <span id="min-block-badge" class="pill-badge">Warm-Up</span>
+          <h2 id="min-ex-heading">Chair Hip Flexor Stretch</h2>
+          <span id="min-ex-cue" class="muted small"></span>
+        </div>
+        <button type="button" id="min-player-close-btn" class="icon-btn" aria-label="Close Min Workout player">✕</button>
+      </div>
+
+      <div class="metronome-stage">
+        <div id="min-pulse-ring" class="pulse-ring phase-prep">
+          <svg class="progress-svg" viewBox="0 0 220 220">
+            <circle class="ring-bg" cx="110" cy="110" r="98"></circle>
+            <circle id="min-ring-progress" class="ring-fg" cx="110" cy="110" r="98"></circle>
+          </svg>
+          <div class="ring-center">
+            <span id="min-phase-label" class="phase-label">GET IN POSITION</span>
+            <strong id="min-big-counter" class="big-counter">5</strong>
+            <span id="min-sub-counter" class="sub-counter"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rest-Phase Bar Tracker ECG -->
+      <div id="min-player-ecg-wrap" class="player-ecg-wrap hidden">
+        <div class="player-ecg-head">
+          <span class="player-ecg-title">Bar Tracker ECG</span>
+          <span id="min-player-ecg-summary" class="player-ecg-summary"></span>
+        </div>
+        <div class="player-ecg-chart-wrap">
+          <canvas id="min-player-ecg-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="player-toggles">
+        <div class="audio-btn-group">
+          <button type="button" id="min-player-cue-btn" class="chip-btn">🎵 Metronome</button>
+          <button type="button" id="min-audio-btn" class="chip-btn active">🔊 On</button>
+        </div>
+        <span id="min-elapsed-clock" class="syd-clock">0:00</span>
+      </div>
+
+      <div class="player-controls">
+        <button type="button" id="min-pause-btn" class="btn btn-secondary">Pause</button>
+        <button type="button" id="min-skip-btn" class="btn btn-secondary">Skip →</button>
+        <button type="button" id="min-stop-btn" class="btn btn-danger">Finish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIN WORKOUT LOG MODAL -->
+  <div id="min-log-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="min-log-title">
+    <div class="modal-surface log-surface">
+      <div class="modal-header">
+        <h2 id="min-log-title">Log Min Workout (<span id="min-log-preset">FULL</span>)</h2>
+        <button type="button" id="min-log-close-btn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="min-log-form" class="log-form">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="min-log-sets">Sets Done</label>
+            <input id="min-log-sets" type="number" min="0" required />
+          </div>
+          <div class="form-field">
+            <label for="min-log-total-sets">Total Sets</label>
+            <input id="min-log-total-sets" type="number" min="1" required />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="min-log-duration">Duration (seconds)</label>
+          <input id="min-log-duration" type="number" min="1" required />
+        </div>
+        <div class="form-field">
+          <label for="min-log-notes">Notes (optional)</label>
+          <input id="min-log-notes" type="text" placeholder="e.g. felt strong on deficit push-ups" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="min-log-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Score</button>
         </div>
       </form>
     </div>

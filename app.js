@@ -4,6 +4,7 @@ import { initSydney, fetchSydneyCloudLogs, getSydneyBestSummary, syncSydneyCueUI
 import { initFourByFour, fetchFourByFourCloudLogs, getFourByFourBestSummary, syncFourByFourCueUI } from "./fourByFour.js";
 import { initBarTracker, fetchBarTrackerCloudLogs, getBarTrackerBestSummary, playerTracker } from "./barTracker.js";
 import { liftCam } from "./liftCam.js";
+import { initMinWorkout, fetchMinWorkoutCloudLogs, getMinWorkoutBestSummary, syncMinWorkoutCueUI } from "./min-workout.js";
 
 // ============================================================
 // 1. TRAINING PERIODS (Session-Based: 4 Cycles × 6 Sessions = 24)
@@ -822,6 +823,7 @@ async function initFirebaseIfConfigured() {
         await fetchSydneyCloudLogs();
         await fetchFourByFourCloudLogs();
         await fetchBarTrackerCloudLogs();
+        await fetchMinWorkoutCloudLogs();
       } else {
         updateSyncBadge("Sign In to Sync", false);
       }
@@ -2185,16 +2187,19 @@ function renderHomeCards() {
     const hasSyd = getSydneyBestSummary() !== "No attempts logged yet";
     const hasFbf = getFourByFourBestSummary() !== "No attempts logged yet";
     const hasBt = getBarTrackerBestSummary() !== "No tracked sets yet";
+    const hasMin = getMinWorkoutBestSummary() !== "No chair sessions logged yet";
     if (hasSyd && hasFbf) {
-      sydBest.textContent = hasBt ? "Sydney • 4x4x4 • Bar Tracker" : "Sydney & 4x4x4 active";
+      sydBest.textContent = hasMin ? "Sydney • 4x4x4 • Bar Tracker • Min" : (hasBt ? "Sydney • 4x4x4 • Bar Tracker" : "Sydney & 4x4x4 active");
     } else if (hasSyd) {
       sydBest.textContent = `Sydney • ${getSydneyBestSummary()}`;
     } else if (hasFbf) {
       sydBest.textContent = `4x4x4 • ${getFourByFourBestSummary()}`;
     } else if (hasBt) {
       sydBest.textContent = `Bar Tracker • ${getBarTrackerBestSummary()}`;
+    } else if (hasMin) {
+      sydBest.textContent = `Min Workout • ${getMinWorkoutBestSummary()}`;
     } else {
-      sydBest.textContent = "Includes: The Sydney • 4x4x4 • Bar Tracker";
+      sydBest.textContent = "Includes: The Sydney • 4x4x4 • Bar Tracker • Min Workout";
     }
   }
 }
@@ -2935,6 +2940,7 @@ function wireEvents() {
     updateCueModeBtnUI();
     syncSydneyCueUI();
     syncFourByFourCueUI();
+    syncMinWorkoutCueUI();
     audio.cancelSpeech();
     showToast(state.settings.cueMode === "voice" ? "Voice rep counting enabled" : "Metronome beeps enabled");
   }
@@ -3010,7 +3016,7 @@ function wireEvents() {
 
   document.getElementById("back-home-btn").addEventListener("click", () => navigateToSection("home"));
 
-  // Fun Workouts tab switcher (The Sydney vs 4x4x4 vs Bar Tracker)
+  // Fun Workouts tab switcher (The Sydney vs 4x4x4 vs Bar Tracker vs Min Workout)
   document.querySelectorAll("[data-fun-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.funTab;
@@ -3022,6 +3028,7 @@ function wireEvents() {
       document.getElementById("fun-panel-sydney").classList.toggle("active", target === "sydney");
       document.getElementById("fun-panel-fourbyfour").classList.toggle("active", target === "fourbyfour");
       document.getElementById("fun-panel-bartracker").classList.toggle("active", target === "bartracker");
+      document.getElementById("fun-panel-min").classList.toggle("active", target === "min");
     });
   });
 
@@ -3045,6 +3052,15 @@ function wireEvents() {
 
   // Initialize Bar & Rep ECG Tracker (Beta) module
   initBarTracker({
+    getSettings: () => state.settings,
+    onToggleCueMode: toggleGlobalCueMode,
+    showToast,
+    getFirebase: () => state.firebase,
+    onLogsChanged: renderHomeCards
+  });
+
+  // Initialize Min Workout (2 Chairs) module
+  initMinWorkout({
     getSettings: () => state.settings,
     onToggleCueMode: toggleGlobalCueMode,
     showToast,
